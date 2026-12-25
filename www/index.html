@@ -65,6 +65,7 @@ main{padding:4px 16px}
 .cnt{font-size:22px;font-weight:700;color:var(--ok);flex:none}
 .ztap{cursor:pointer;user-select:none;-webkit-user-select:none}.zbtn{width:100%;margin-top:8px}
 body.zon{overflow:hidden}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:var(--st);background:var(--deep);z-index:50;pointer-events:none}
 #zm{position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding-top:var(--st);padding-bottom:var(--sb)}
 #zm[hidden]{display:none}
 #zm .zt{display:flex;justify-content:space-between;padding:14px}
@@ -153,7 +154,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 .fld{display:grid;gap:6px;margin:12px 0}
 .fld>span{font-size:14px;color:var(--mute);font-weight:600}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.welcome{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:calc(24px + var(--st)) 24px 24px;text-align:center}
+.welcome{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:safe center;padding:calc(24px + var(--st)) 24px 24px;text-align:center}
 .welcome .logo{width:120px;height:120px;margin:0 auto 18px;border-radius:30px}
 .welcome h1{font-size:34px;color:var(--ok)}
 .welcome p{color:var(--mute);font-size:17px;margin:10px 0}
@@ -230,7 +231,7 @@ const TPL=[
 {tk:'azs',a:'din',n:'أذكار الصباح',f:'d',def:1,e:'Morning adhkar'},
 {tk:'azm',a:'din',n:'أذكار المساء',f:'d',def:1,e:'Evening adhkar'},
 {tk:'istg',a:'din',n:'الاستغفار',f:'c',t:100,u:'مرة',e:'Istighfar',ue:'time'},
-{tk:'slwt',a:'din',n:'الصلاة على النبي ﷺ',f:'c',t:100,u:'مرة',e:'Salawat on the Prophet ﷺ',ue:'time'},
+{tk:'slwt',a:'din',n:'الصلاة على النبي ﷺ',f:'c',t:100,u:'مرة',e:'Salawat upon the Prophet',ue:'time'},
 {tk:'jamaah',a:'din',n:'صلاة الجماعة',f:'p',e:'Prayers in congregation'},
 {tk:'fast',a:'din',n:'صيام الاثنين والخميس',f:'d',days:[1,4],e:'Fasting Mondays and Thursdays'},
 {tk:'kahf',a:'din',n:'سورة الكهف يوم الجمعة',f:'d',days:[5],e:'Surat Al-Kahf on Friday'},
