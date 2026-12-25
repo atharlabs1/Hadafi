@@ -14,6 +14,9 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -69,3 +72,13 @@ jobs:
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish test APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk "hadafi-test-${VERSION_NAME}-${VERSION_CODE}.apk"
+          gh release delete test -y --cleanup-tag || true
+          gh release create test "hadafi-test-${VERSION_NAME}-${VERSION_CODE}.apk" --prerelease \
+            --title "Test build ${VERSION_NAME} (${VERSION_CODE})" \
+            --notes "Test APK for phones. Not for Google Play upload."
