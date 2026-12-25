@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_today_label">Today\'s progress</string>
+    <string name="w_today_desc">How much of today\'s goals you have done</string>
+    <string name="w_list_label">Today\'s goals</string>
+    <string name="w_list_desc">Today\'s percent and the goals still open</string>
+    <string name="w_year_label">Your year and Ramadan</string>
+    <string name="w_year_desc">Your year\'s progress and the Ramadan countdown</string>
+    <string name="w_sample_count">3 of 5 done</string>
+    <string name="w_sample_year">Year 2027</string>
+    <string name="w_sample_day">Day 40 of 365</string>
+    <string name="w_sample_ramadan">Ramadan · day 5</string>
+    <string name="w_sample_g1">○  Daily Quran reading</string>
+    <string name="w_sample_g2">○  Walk 30 minutes</string>
+    <string name="w_sample_g3"></string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_today_label">إنجاز اليوم</string>
+    <string name="w_today_desc">نسبة إنجاز أهدافك اليومية</string>
+    <string name="w_list_label">أهداف اليوم</string>
+    <string name="w_list_desc">النسبة والأهداف الباقية لليوم</string>
+    <string name="w_year_label">عامك ورمضان</string>
+    <string name="w_year_desc">إنجاز العام والعد التنازلي لرمضان</string>
+    <string name="w_sample_count">3 من 5 مكتملة</string>
+    <string name="w_sample_year">عام 2027</string>
+    <string name="w_sample_day">اليوم 40 من 365</string>
+    <string name="w_sample_ramadan">رمضان · اليوم 5</string>
+    <string name="w_sample_g1">○  ورد القرآن اليومي</string>
+    <string name="w_sample_g2">○  المشي 30 دقيقة</string>
+    <string name="w_sample_g3"></string>
+</resources>

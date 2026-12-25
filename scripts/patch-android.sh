@@ -36,4 +36,27 @@ cat > "$APP/src/main/res/values-en/strings.xml" <<'XML'
 </resources>
 XML
 
+# Home-screen widgets: Java sources, layouts and the three widget receivers.
+JAVA="$APP/src/main/java/com/atharlabs/hadafi"
+mkdir -p "$JAVA"
+cp android-extra/java/*.java "$JAVA/"
+cp -r android-extra/res/. "$APP/src/main/res/"
+if ! grep -q 'WidgetToday' "$MANIFEST"; then
+  python3 - "$MANIFEST" <<'PY'
+import sys
+p=sys.argv[1]; s=open(p).read()
+rec=''
+for n,k in (('Today','today'),('List','list'),('Year','year')):
+    rec+=f"""        <receiver android:name=".Widget{n}" android:exported="false" android:label="@string/w_{k}_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_{k}_info" />
+        </receiver>
+"""
+i=s.rindex('</application>'); s=s[:i]+rec+'    '+s[i:]
+open(p,'w').write(s)
+PY
+fi
+
 echo "Patched: versionCode=$VERSION_CODE versionName=$VERSION_NAME"

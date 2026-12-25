@@ -30,7 +30,7 @@ h1{font-size:22px;margin:0;font-weight:700;line-height:1.2}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:11}
 .ring .t{stroke:rgba(255,255,255,.15)}
-.ring .p{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring .p{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .6s ease,stroke .6s ease}
 .ring .c{position:absolute;inset:0;text-align:center}
 .ring b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;line-height:1;font-weight:700;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .ring small{position:absolute;left:10%;right:10%;top:calc(50% + 22px);font-size:13px;line-height:1.2;opacity:.85}
@@ -196,7 +196,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 <script>
 {
 'use strict';
-const VER='1.0.5';
+const VER='1.0.6';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -285,7 +285,13 @@ const isApp=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Cap
 const PC={};
 function plug(n){if(!isApp())return null;if(PC[n])return PC[n];const C=window.Capacitor;let p=null;try{p=(C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){p=null}return PC[n]=p}
 let saveT=0;
-function flushNative(){const Pr=plug('Preferences');if(Pr)try{Pr.set({key:SK,value:JSON.stringify(S)}).catch(()=>{})}catch(e){}}
+function flushNative(){const Pr=plug('Preferences');if(Pr)try{Pr.set({key:SK,value:JSON.stringify(S)}).catch(()=>{})}catch(e){}pushWidget()}
+// Home-screen widgets: a small summary the Android widgets read.
+function widgetData(){const T=now(),gs=[];
+ for(const g of S.goals){if(!isDaily(g))continue;let m=127;if(g.f==='d'&&g.days&&g.days.length){m=0;for(const x of g.days)m|=1<<x}gs.push({n:gN(g),m,x:+dv(T,g).toFixed(3)})}
+ let rs=null,rl=30;const r=rmOf(T);if(r){rs=r.start;rl=r.len}else{for(let i=1;i<=400;i++){const x=add(T,i),h=hj(x);if(h.m===9&&h.d===1){rs=x;rl=hj(add(x,29)).m===9?30:29;break}}}
+ const y=yr();return {v:1,d:key(T),en:EN?1:0,g:gs,yp:pctY(),y,ys:key(D(y,0,1)),ye:key(D(y+1,0,1)),rs:rs?key(rs):'',rl}}
+function pushWidget(){const W=plug('HadafiWidget');if(!W||!W.update)return;try{W.update({data:JSON.stringify(widgetData())}).catch(()=>{})}catch(e){}}
 function save(){S.t=Date.now();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flushNative,400)}
 const buzz=strong=>{const H=plug('Haptics');try{if(H){strong?H.vibrate({duration:350}):H.impact({style:'LIGHT'});return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(strong?[400,120,400]:15)}catch(e){}};
 
@@ -375,8 +381,10 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 function pop(){const r=document.querySelector('.ring');if(r){r.classList.remove('pop');void r.offsetWidth;r.classList.add('pop')}}
 const CK='<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const bar=p=>`<div class="bar"><i style="width:${Math.round(Math.max(0,Math.min(1,p||0))*100)}%"></i></div>`;
+const RCS=[[0,[229,83,61]],[.35,[240,138,44]],[.6,[234,180,63]],[.85,[154,211,90]],[1,[62,207,122]]];
+const ringCol=v=>{v=Math.max(0,Math.min(1,v||0));for(let i=1;i<RCS.length;i++)if(v<=RCS[i][0]){const[a,A]=RCS[i-1],[b,B]=RCS[i],f=(v-a)/(b-a);return `rgb(${A.map((c,j)=>Math.round(c+(B[j]-c)*f)).join(',')})`}return 'rgb(62,207,122)'};
 function ring(p,label){const C=2*Math.PI*52,v=p==null?0:Math.max(0,Math.min(1,p));
- return `<div class="ring"><svg viewBox="0 0 120 120"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-v)).toFixed(1)}"/></svg><div class="c"><b>${P(v)}</b><small>${esc(label)}</small></div></div>`}
+ return `<div class="ring"><svg viewBox="0 0 120 120"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" style="stroke:${ringCol(v)}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-v)).toFixed(1)}"/></svg><div class="c"><b>${P(v)}</b><small>${esc(label)}</small></div></div>`}
 let fG=null,fW=null;
 function cheer(p){return p==null?L('أضف أهدافك وابدأ رحلتك','Add your goals and start'):p>=1?L('يوم مكتمل، بارك الله فيك','A complete day. Well done!'):p>=.7?L('يوم رائع، أكمل الباقي','Great day, finish the rest'):p>=.3?L('أنت في الطريق الصحيح','You are on the right track'):p>0?L('بداية طيبة، واصل','Good start, keep going'):L('كل يوم قوي يبدأ بخطوة واحدة','Every strong day starts with one step')}
 const MSG_AR=['أحسنت، استمر','ما شاء الله، خطوة جميلة','«أحبّ الأعمال إلى الله أدومها وإن قلّ»','بارك الله في وقتك','خطوة صغيرة اليوم، إنجاز كبير غدًا','واصل، أنت تبني عادة','هكذا تُبنى العادات، يومًا بعد يوم'];
@@ -489,7 +497,7 @@ function qadaCard(inRm){const n=S.qd||0;
 
 // ---------- headers ----------
 function hdToday(){const T=now(),sc=dayScore(vd),isT=same(vd,T),MIN=D(T.getFullYear()-1,0,1);let n=0,t=0;
- for(const g of S.goals){if(!isDaily(g)||!onDay(g,vd))continue;t++;if(done(vd,g))n++}
+ for(const g of S.goals){if(!isDaily(g)||!onDay(g,vd))continue;if(g.c&&pk(g.c)>vd)continue;t++;if(done(vd,g))n++}
  return `<div class="dnav"><button data-a="prev" aria-label="${L('اليوم السابق','Previous day')}"${vd<=MIN?' disabled':''}>${EN?'←':'→'}</button>
  <button class="dl" data-a="today" aria-label="${L('العودة إلى اليوم','Back to today')}"><b>${esc(fW.format(vd))}${L('، ',', ')}${esc(fG.format(vd))}</b><small>${esc(hjText(vd))}${isT?'':L(' · اضغط للعودة',' · tap to return')}</small></button>
  <button data-a="next" aria-label="${L('اليوم التالي','Next day')}"${vd>=T?' disabled':''}>${EN?'→':'←'}</button></div>${ring(sc,isT?L('إنجاز اليوم','Today'):L('اليوم المختار','Chosen day'))}<div class="hinfo">
@@ -648,7 +656,7 @@ function shareImage(){const W=1080,H=1350,cv=document.createElement('canvas');cv
  const F=(s,w)=>`${w||600} ${s}px system-ui, "Noto Sans Arabic", sans-serif`;
  x.font=F(64,700);x.fillText(EN?`My progress in ${yr()}`:`إنجازي في ${yr()}`,W/2,170);
  const p=pctY()||0;x.lineWidth=36;x.strokeStyle='rgba(255,255,255,.15)';x.beginPath();x.arc(W/2,420,170,0,Math.PI*2);x.stroke();
- x.strokeStyle='#eab43f';x.lineCap='round';x.beginPath();x.arc(W/2,420,170,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.001,p));x.stroke();
+ x.strokeStyle=ringCol(p);x.lineCap='round';x.beginPath();x.arc(W/2,420,170,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.001,p));x.stroke();
  x.fillStyle='#fff';x.font=F(110,800);x.textBaseline='middle';x.fillText(Math.round(p*100)+'%',W/2,420);x.textBaseline='alphabetic';
  let y=720;for(const a of AR){if(!inA(a).length)continue;const v=pctA(a)||0;x.textAlign=EN?'left':'right';x.font=F(44,600);x.fillStyle='#fff';x.fillText(AN[a],EN?110:W-110,y);x.textAlign=EN?'right':'left';x.fillStyle='#cfeedd';x.fillText(Math.round(v*100)+'%',EN?W-110:110,y);
   x.fillStyle='rgba(255,255,255,.15)';x.fillRect(110,y+22,W-220,18);x.fillStyle='#eab43f';x.fillRect(EN?110:W-110-(W-220)*v,y+22,(W-220)*v,18);y+=110}
@@ -726,9 +734,9 @@ let lastDay=key(now());setInterval(()=>{const k=key(now());if(k!==lastDay){if(ke
 function back(){if(dlEnd(null))return true;if(zh){zh=null;render();return true}if(shOpen){closeSheet();return true}if(!S.onb&&onbStep>0){onbStep=0;render();return true}if(tab!=='today'){go('today');return true}return false}
 async function startNative(){if(!isApp())return;
  const Pr=plug('Preferences');if(Pr){try{const r=await Pr.get({key:SK});if(r&&r.value){const n=norm(JSON.parse(r.value));if((n.t||0)>(S.t||0)){S=n;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}render()}}else if(S.t)flushNative()}catch(e){}}
- const App=plug('App');if(App){try{App.addListener('backButton',()=>{if(!back())App.exitApp()});App.addListener('pause',()=>flushNative());App.addListener('resume',()=>{const k=key(now());if(k!==lastDay){lastDay=k;vd=now();HC={}}render()})}catch(e){}}
+ const App=plug('App');if(App){try{App.addListener('backButton',()=>{if(!back())App.exitApp()});App.addListener('pause',()=>flushNative());App.addListener('resume',()=>{const k=key(now());if(k!==lastDay){lastDay=k;vd=now();HC={}}render();pushWidget()})}catch(e){}}
  try{const SB=plug('SystemBars');if(SB&&SB.setStyle)SB.setStyle({style:'DARK',bar:'StatusBar'}).catch(()=>{})}catch(e){}
- if(S.set.rem.on)syncRem(false)}
+ if(S.set.rem.on)syncRem(false);pushWidget()}
 render();startNative();
 }
 </script>
