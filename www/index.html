@@ -195,7 +195,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 <script>
 {
 'use strict';
-const VER='1.0.2';
+const VER='1.0.3';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -300,7 +300,8 @@ let HC={};
 function hj(d0){const d=add(d0,S.set.hadj||0),k=key(d);if(HC[k])return HC[k];let r=null;
  if(HF){try{const ps=HF.formatToParts(d);const g=t=>parseInt((ps.find(p=>p.type===t)||{}).value,10);r={y:g('year')||g('relatedYear'),m:g('month'),d:g('day')};if(!(r.y>0&&r.m>0&&r.d>0))r=null}catch(e){r=null}}
  if(!r)r=tabHij(d);return HC[k]=r}
-const hjText=d=>{if(fHij)try{const t=fHij.formatToParts(add(d,S.set.hadj||0)).filter(x=>x.type!=='era').map(x=>x.value).join('').replace(/\s+/g,' ').replace(/[\s,،]+$/,'').trim();return EN?t:t+' هـ'}catch(e){}const h=hj(d);return `${h.d}/${h.m}/${h.y}`+L(' هـ','')};
+const HMN_AR=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'],HMN_EN=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab','Shaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah'];
+const hjText=d=>{const h=hj(d);return EN?`${h.d} ${HMN_EN[h.m-1]} ${h.y}`:`${h.d} ${HMN_AR[h.m-1]} ${h.y} هـ`};
 // Ramadan info for a date: {y, day, len, start}
 function rmOf(d){const h=hj(d);if(h.m!==9)return null;const start=add(d,-(h.d-1));let len=29;if(hj(add(start,29)).m===9)len=30;return {y:h.y,day:h.d,len,start}}
 function nextRm(d){for(let i=1;i<=60;i++){const x=add(d,i),h=hj(x);if(h.m===9&&h.d===1)return i}return null}
@@ -356,7 +357,7 @@ const NAVT={today:['اليوم','Today'],goals:['الأهداف','Goals'],year:[
 let curLang=null;
 function applyLang(){const lg=lang();if(lg===curLang)return;curLang=lg;EN=lg==='en';const W=EN?EN_W:AR_W;
  DN=W.DN;DS=W.DS;MN=W.MN;PR=W.PR;AN=W.AN;FN=W.FN;
- try{fG=new Intl.DateTimeFormat(EN?'en-GB':'ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){fG=new Intl.DateTimeFormat(undefined,{dateStyle:'full'})}
+ try{fG=new Intl.DateTimeFormat(EN?'en-GB':'ar-EG-u-nu-latn',{day:'numeric',month:EN?'short':'long',year:'numeric'});fW=new Intl.DateTimeFormat(EN?'en-GB':'ar-EG',{weekday:'long'})}catch(e){fG=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'});fW=new Intl.DateTimeFormat(undefined,{weekday:'long'})}
  mkHij();const R0=document.documentElement;R0.lang=lg;R0.dir=EN?'ltr':'rtl';document.title=L('هدفي','Hadafi');
  document.querySelectorAll('[data-t]').forEach(x=>{const t=NAVT[x.dataset.t];if(t)x.textContent=t[EN?1:0]});
  const no=document.getElementById('dlno');if(no)no.textContent=L('إلغاء','Cancel');const nv=document.getElementById('nav');if(nv)nv.setAttribute('aria-label',L('الأقسام','Sections'))}
@@ -374,7 +375,7 @@ const CK='<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const bar=p=>`<div class="bar"><i style="width:${Math.round(Math.max(0,Math.min(1,p||0))*100)}%"></i></div>`;
 function ring(p,label){const C=2*Math.PI*52,v=p==null?0:Math.max(0,Math.min(1,p));
  return `<div class="ring"><svg viewBox="0 0 120 120"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-v)).toFixed(1)}"/></svg><div class="c"><b>${P(v)}</b><small>${esc(label)}</small></div></div>`}
-let fG=null;
+let fG=null,fW=null;
 function cheer(p){return p==null?L('أضف أهدافك وابدأ رحلتك','Add your goals and start'):p>=1?L('يوم مكتمل، بارك الله فيك','A complete day. Well done!'):p>=.7?L('يوم رائع، أكمل الباقي','Great day, finish the rest'):p>=.3?L('أنت في الطريق الصحيح','You are on the right track'):p>0?L('بداية طيبة، واصل','Good start, keep going'):L('كل يوم قوي يبدأ بخطوة واحدة','Every strong day starts with one step')}
 const MSG_AR=['أحسنت، استمر','ما شاء الله، خطوة جميلة','«أحبّ الأعمال إلى الله أدومها وإن قلّ»','بارك الله في وقتك','خطوة صغيرة اليوم، إنجاز كبير غدًا','واصل، أنت تبني عادة','هكذا تُبنى العادات، يومًا بعد يوم'];
 const MSG_EN=['Well done, keep it up','MashaAllah, a nice step','“The most beloved deeds to Allah are the most consistent, even if small”','May Allah bless your time','A small step today, a big win tomorrow','Keep going, you are building a habit','This is how habits are built, day after day'];
@@ -489,7 +490,7 @@ function hdToday(){const T=now(),sc=dayScore(vd),isT=same(vd,T),MIN=D(T.getFullY
  for(const g of S.goals){if(!isDaily(g)||!onDay(g,vd))continue;t++;if(done(vd,g))n++}
  return `${ring(sc,isT?L('إنجاز اليوم','Today'):L('اليوم المختار','Chosen day'))}<div class="hinfo">
  <div class="dnav"><button data-a="prev" aria-label="${L('اليوم السابق','Previous day')}"${vd<=MIN?' disabled':''}>${EN?'←':'→'}</button>
- <button class="dl" data-a="today" aria-label="${L('العودة إلى اليوم','Back to today')}"><b>${esc(fG.format(vd))}</b><small>${esc(hjText(vd))}${isT?'':L(' · اضغط للعودة',' · tap to return')}</small></button>
+ <button class="dl" data-a="today" aria-label="${L('العودة إلى اليوم','Back to today')}"><b>${esc(fW.format(vd))}<br>${esc(fG.format(vd))}</b><small>${esc(hjText(vd))}${isT?'':L(' · اضغط للعودة',' · tap to return')}</small></button>
  <button data-a="next" aria-label="${L('اليوم التالي','Next day')}"${vd>=T?' disabled':''}>${EN?'→':'←'}</button></div>
  <p class="cheer">${esc(cheer(sc))}</p><p class="sub">${t?(EN?`${n} of ${t} goals done today`:`${n} من ${t} من أهداف اليوم مكتملة`):L('لا توجد أهداف يومية بعد','No daily goals yet')}</p></div>`}
 function hdGoals(){const p=pctY(),n=S.goals.length;const na=AR.filter(a=>inA(a).length).length;return `${ring(p,L('إنجاز السنة','This year'))}<div class="hinfo"><p class="big">${EN?`Goals ${yr()}`:`أهداف ${yr()}`}</p><p class="cheer">${n?(EN?`${n} goal${n===1?'':'s'} in ${na} area${na===1?'':'s'}`:`${n} ${n<=10&&n>2?'أهداف':'هدفًا'} في ${na} مجالات`):L('لم تضف أهدافًا بعد','No goals added yet')}</p><p class="sub">${L('النسبة = الالتزام منذ بداية السنة أو منذ إضافة الهدف','Percent = consistency since the start of the year or since you added the goal')}</p></div>`}
