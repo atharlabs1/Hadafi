@@ -22,8 +22,18 @@ for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   cp "resources/ic_stat_hadafi-$d.png" "$APP/src/main/res/drawable-$d/ic_stat_hadafi.png"
 done
 
-# Arabic is the only UI language; keep RTL support on.
+# Arabic by default, English also offered; keep RTL support on.
 grep -q 'android:supportsRtl="true"' "$MANIFEST" || \
   sed -i 's#<application#<application android:supportsRtl="true"#' "$MANIFEST"
+
+# Show the launcher name "Hadafi" on phones set to English.
+mkdir -p "$APP/src/main/res/values-en"
+cat > "$APP/src/main/res/values-en/strings.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hadafi</string>
+    <string name="title_activity_main">Hadafi</string>
+</resources>
+XML
 
 echo "Patched: versionCode=$VERSION_CODE versionName=$VERSION_NAME"
