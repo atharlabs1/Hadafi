@@ -196,7 +196,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 <script>
 {
 'use strict';
-const VER='1.0.4';
+const VER='1.0.5';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -421,7 +421,7 @@ function dmsg(d){const ix=(doy(d)+d.getFullYear()*7)%DM.length,m=EN?DM_EN[ix]:DM
 function metaOf(g){const st=streak(g),u=su(g);
  if(g.f==='w'){const c=wCount(wStart(vd),g);return EN?`This week ${c} of ${g.t||1}${c>=(g.t||1)?' (done)':''} · Streak: ${unit(st,'w')}`:`هذا الأسبوع ${c} من ${g.t||1}${c>=(g.t||1)?' (تم)':''} · السلسلة: ${unit(st,'w')}`}
  if(g.f==='m'){const c=mCount(vd.getFullYear(),vd.getMonth(),g);return EN?`This month ${c} of ${g.t||1}${c>=(g.t||1)?' (done)':''} · Streak: ${unit(st,'m')}`:`هذا الشهر ${c} من ${g.t||1}${c>=(g.t||1)?' (تم)':''} · السلسلة: ${unit(st,'m')}`}
- return EN?`Streak: ${unit(st,u)} · Consistency ${P(pctG(g))}`:`السلسلة: ${unit(st,u)} · الالتزام ${P(pctG(g))}`}
+ return EN?`Streak: ${unit(st,u)} · Consistency ${P(pctG(g))}`:`السلسلة: ${unit(st,u)} · الالتزام ⁦${P(pctG(g))}⁩`}
 function goalCard(g){const on=done(vd,g),id=g.id;
  if(g.f==='p'){const b=cell(vd,id),c=bits(b);
   return `<div class="hb prc${c===5?' on':''}"><div class="prh">${IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${esc(metaOf(g))}</small></div><span class="cnt">${c}/5</span></div>
