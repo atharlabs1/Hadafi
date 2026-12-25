@@ -50,20 +50,34 @@ jobs:
       - name: Sync
         run: npx cap sync android
 
+      - name: Create upload key on first run
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_PASS" ]; then echo "No KEYSTORE_PASSWORD secret yet: the Play bundle will be unsigned."; exit 0; fi
+          if [ ! -f keys/upload.jks ]; then
+            mkdir -p keys
+            keytool -genkeypair -keystore keys/upload.jks -alias upload -keyalg RSA -keysize 4096 \
+              -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Athar Labs, O=Athar Labs"
+            git config user.name "Athar Labs build"
+            git config user.email "atharlabs1@users.noreply.github.com"
+            git add -f keys/upload.jks
+            git commit -m "Add Google Play upload key (protected by the KEYSTORE_PASSWORD secret)"
+            git push
+          fi
+
       - name: Build
         working-directory: android
         env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease assembleDebug
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > app/upload.jks
+          if [ -n "$KS_PASS" ]; then
             jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
-              -keystore app/upload.jks -storepass "$KS_PASS" \
-              app/build/outputs/bundle/release/app-release.aab "$KS_ALIAS"
+              -keystore ../keys/upload.jks -storepass "$KS_PASS" -keypass "$KS_PASS" \
+              app/build/outputs/bundle/release/app-release.aab upload
+            jarsigner -verify app/build/outputs/bundle/release/app-release.aab | tail -1
           fi
 
       - uses: actions/upload-artifact@v4
@@ -82,3 +96,16 @@ jobs:
           gh release create test "hadafi-test-${VERSION_NAME}-${VERSION_CODE}.apk" --prerelease \
             --title "Test build ${VERSION_NAME} (${VERSION_CODE})" \
             --notes "Test APK for phones. Not for Google Play upload."
+
+      - name: Publish signed Play bundle as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_PASS" ]; then echo "Unsigned bundle: not published."; exit 0; fi
+          TAG="v${VERSION_NAME}-${VERSION_CODE}"
+          cp android/app/build/outputs/bundle/release/app-release.aab "hadafi-${VERSION_NAME}-${VERSION_CODE}.aab"
+          gh release delete "$TAG" -y --cleanup-tag || true
+          gh release create "$TAG" "hadafi-${VERSION_NAME}-${VERSION_CODE}.aab" --prerelease \
+            --title "Google Play bundle ${VERSION_NAME} (${VERSION_CODE})" \
+            --notes "Signed bundle to upload to Google Play Console."
