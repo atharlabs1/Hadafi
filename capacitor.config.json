@@ -1,0 +1,17 @@
+{
+  "appId": "com.atharlabs.hadafi",
+  "appName": "هدفي",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0c4a40"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_hadafi",
+      "iconColor": "#0b7a59"
+    }
+  }
+}
