@@ -24,15 +24,16 @@ header{background:var(--deep);color:#fff;padding:calc(14px + var(--st)) 16px 22p
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:22px;margin:0;font-weight:700;line-height:1.2}
 .sv{font-size:13px;opacity:.8;text-align:end}
-.hero{display:flex;align-items:center;gap:18px;margin-top:16px}
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:16px}
+.hero>.dnav{flex:1 0 100%}
 .ring{position:relative;width:132px;height:132px;flex:none}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:11}
 .ring .t{stroke:rgba(255,255,255,.15)}
 .ring .p{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
-.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.ring b{font-size:34px;line-height:1;font-weight:700}
-.ring small{font-size:13px;opacity:.85;margin-top:4px}
+.ring .c{position:absolute;inset:0;text-align:center}
+.ring b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;line-height:1;font-weight:700;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.ring small{position:absolute;left:10%;right:10%;top:calc(50% + 22px);font-size:13px;line-height:1.2;opacity:.85}
 .ring.pop{animation:pop .7s ease}
 @keyframes pop{40%{transform:scale(1.08)}}
 .hinfo{flex:1}
@@ -175,7 +176,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 .ck .tk{width:44px;height:44px}
 .dua{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 14%,transparent);font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media(max-width:380px){.ring{width:112px;height:112px}.ring b{font-size:28px}.hero{gap:12px}}
+@media(max-width:380px){.ring{width:112px;height:112px}.ring b{font-size:28px}.ring small{top:calc(50% + 18px);font-size:12px}.hero{gap:12px}}
 </style>
 </head>
 <body>
@@ -195,7 +196,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 <script>
 {
 'use strict';
-const VER='1.0.3';
+const VER='1.0.4';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -266,6 +267,7 @@ const TM=Object.fromEntries(TPL.map(t=>[t.tk,t]));
 const tN=t=>EN?t.e:t.n;
 const tU=t=>t.u==null?t.u:(EN&&t.ue!=null?t.ue:t.u);
 const gN=g=>{const t=g&&g.tk&&TM[g.tk];return t&&(g.n===t.n||g.n===t.e)?tN(t):(g?g.n:'')};
+const plU=(u,n)=>{if(!EN||!u||n===1||/[sz]$/i.test(u)||/\s/.test(u))return u;if(/[^aeiou]y$/i.test(u))return u.slice(0,-1)+'ies';if(/(x|ch|sh)$/i.test(u))return u+'es';return u+'s'};
 const gU=g=>{const t=g&&g.tk&&TM[g.tk];return t&&t.u!=null&&(g.u===t.u||g.u===t.ue)?tU(t):(g?g.u:'')};
 let FN={d:'يومي',c:'عدد يومي',w:'مرات في الأسبوع',m:'مرات في الشهر',y:'هدف السنة',p:'الصلوات الخمس',q:'صفحات قرآن يومية'};
 
@@ -324,9 +326,9 @@ const ycV=(g,y)=>+((S.yc[y||yr()]||{})[g.id])||0;
 function setYc(g,v){const y=yr();const o=Object.assign({},S.yc[y]);v=Math.max(0,Math.round(v*100)/100);if(v)o[g.id]=v;else delete o[g.id];S.yc[y]=o;save()}
 const gStart=g=>{const Y0=D(yr(),0,1),c=g.c?pk(g.c):Y0;return c>Y0?c:Y0};
 function pctG(g){const T=now(),y=yr(),Y1=D(y,11,31);if(g.f==='y')return Math.min(ycV(g)/tgt(g),1);
- const st=gStart(g);if(T<st)return null;const end=T<Y1?T:Y1;let num=0,den=0;
+ let st=gStart(g),end=T<Y1?T:Y1;if(T<D(y,0,1)){const c=g.c?pk(g.c):D(T.getFullYear(),11,15),w0=D(T.getFullYear(),11,15);st=c>w0?c:w0;end=T}if(T<st)return null;let num=0,den=0;
  if(g.f==='w'){for(let ws=wStart(st);ws<=end;ws=add(ws,7)){const c=Math.min(wCount(ws,g),g.t||1);if(add(ws,6)>=T&&c<(g.t||1))continue;num+=c/(g.t||1);den++}}
- else if(g.f==='m'){for(let m=st.getMonth();m<=end.getMonth();m++){const c=Math.min(mCount(y,m,g),g.t||1);if(m===T.getMonth()&&c<(g.t||1))continue;num+=c/(g.t||1);den++}}
+ else if(g.f==='m'){for(let m=st.getMonth();m<=end.getMonth();m++){const c=Math.min(mCount(st.getFullYear(),m,g),g.t||1);if(m===T.getMonth()&&c<(g.t||1))continue;num+=c/(g.t||1);den++}}
  else{for(let d=st;d<=end;d=add(d,1)){if(!onDay(g,d))continue;const v=dv(d,g);if(same(d,T)&&v===0)continue;num+=v;den++}}
  return den?num/den:null}
 function streak(g){const T=now(),MINd=add(T,-800);let n=0;
@@ -488,10 +490,9 @@ function qadaCard(inRm){const n=S.qd||0;
 // ---------- headers ----------
 function hdToday(){const T=now(),sc=dayScore(vd),isT=same(vd,T),MIN=D(T.getFullYear()-1,0,1);let n=0,t=0;
  for(const g of S.goals){if(!isDaily(g)||!onDay(g,vd))continue;t++;if(done(vd,g))n++}
- return `${ring(sc,isT?L('إنجاز اليوم','Today'):L('اليوم المختار','Chosen day'))}<div class="hinfo">
- <div class="dnav"><button data-a="prev" aria-label="${L('اليوم السابق','Previous day')}"${vd<=MIN?' disabled':''}>${EN?'←':'→'}</button>
- <button class="dl" data-a="today" aria-label="${L('العودة إلى اليوم','Back to today')}"><b>${esc(fW.format(vd))}<br>${esc(fG.format(vd))}</b><small>${esc(hjText(vd))}${isT?'':L(' · اضغط للعودة',' · tap to return')}</small></button>
- <button data-a="next" aria-label="${L('اليوم التالي','Next day')}"${vd>=T?' disabled':''}>${EN?'→':'←'}</button></div>
+ return `<div class="dnav"><button data-a="prev" aria-label="${L('اليوم السابق','Previous day')}"${vd<=MIN?' disabled':''}>${EN?'←':'→'}</button>
+ <button class="dl" data-a="today" aria-label="${L('العودة إلى اليوم','Back to today')}"><b>${esc(fW.format(vd))}${L('، ',', ')}${esc(fG.format(vd))}</b><small>${esc(hjText(vd))}${isT?'':L(' · اضغط للعودة',' · tap to return')}</small></button>
+ <button data-a="next" aria-label="${L('اليوم التالي','Next day')}"${vd>=T?' disabled':''}>${EN?'→':'←'}</button></div>${ring(sc,isT?L('إنجاز اليوم','Today'):L('اليوم المختار','Chosen day'))}<div class="hinfo">
  <p class="cheer">${esc(cheer(sc))}</p><p class="sub">${t?(EN?`${n} of ${t} goals done today`:`${n} من ${t} من أهداف اليوم مكتملة`):L('لا توجد أهداف يومية بعد','No daily goals yet')}</p></div>`}
 function hdGoals(){const p=pctY(),n=S.goals.length;const na=AR.filter(a=>inA(a).length).length;return `${ring(p,L('إنجاز السنة','This year'))}<div class="hinfo"><p class="big">${EN?`Goals ${yr()}`:`أهداف ${yr()}`}</p><p class="cheer">${n?(EN?`${n} goal${n===1?'':'s'} in ${na} area${na===1?'':'s'}`:`${n} ${n<=10&&n>2?'أهداف':'هدفًا'} في ${na} مجالات`):L('لم تضف أهدافًا بعد','No goals added yet')}</p><p class="sub">${L('النسبة = الالتزام منذ بداية السنة أو منذ إضافة الهدف','Percent = consistency since the start of the year or since you added the goal')}</p></div>`}
 function hdYear(){const T=now(),y=yr(),p=pctY(),el=Math.round((T-D(y,0,1))/864e5)+1,len=Math.round((D(y+1,0,1)-D(y,0,1))/864e5),left=1-el;
@@ -507,14 +508,14 @@ function bodyToday(){let out=rmSection();
  if(ys.length)out+=`<h2 class="sec">${IC('ilm')}${L('أهداف السنة','Yearly goals')}</h2>`+ys.map(ycCard).join('');
  out+=`<p class="small">${L('يمكنك تسجيل أي يوم سابق بالأسهم في الأعلى. الأسبوع يبدأ يوم السبت.','Use the arrows at the top to log any earlier day. Weeks start on Saturday.')}</p>`;
  return out}
-function ycCard(g){const c=ycV(g),t=tgt(g),u=gU(g)?' '+esc(gU(g)):'';
+function ycCard(g){const c=ycV(g),t=tgt(g),u=gU(g)?' '+esc(plU(gU(g),t)):'';
  return `<div class="hb prc${c>=t?' on':''}"><div class="prh">${IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${EN?`${fmtN(c)} of ${fmtN(t)}${u} in ${yr()}`:`${fmtN(c)} من ${fmtN(t)}${u} في ${yr()}`}</small></div><span class="cnt">${P(c/t)}</span></div>
  <div style="margin-top:10px">${bar(c/t)}</div>
  ${g.amt?`<div class="wr"><input type="number" inputmode="decimal" min="0" step="any" placeholder="${L('أضف مبلغًا','Add an amount')}" data-k="yin-${g.id}" aria-label="${L('مبلغ يضاف إلى','Amount to add to')} ${esc(gN(g))}"><button data-a="yadd" data-g="${g.id}">${L('إضافة','Add')}</button></div>`:
  `<div class="cr"><button data-a="yc" data-g="${g.id}" data-n="-1" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="cbig" data-a="yc" data-g="${g.id}" data-n="1" aria-label="${L('زيادة واحد','Plus one')}: ${esc(gN(g))}">+1${u}</button></div>`}</div>`}
 function goalRow(g){const p=pctG(g);let meta;
  const SL=L('السلسلة','Streak');
- if(g.f==='y')meta=`${fmtN(ycV(g))} ${L('من','of')} ${fmtN(tgt(g))}${gU(g)?' '+gU(g):''}`;
+ if(g.f==='y')meta=`${fmtN(ycV(g))} ${L('من','of')} ${fmtN(tgt(g))}${gU(g)?' '+plU(gU(g),tgt(g)):''}`;
  else if(g.f==='d'&&g.days&&g.days.length&&g.days.length<7)meta=`${g.days.map(i=>DN[i]).join(L(' و',', '))} · ${SL}: ${unit(streak(g),su(g))}`;
  else if(g.f==='w'||g.f==='m')meta=`${EN?((g.t||1)===1?'Once':(g.t||1)+' times'):(g.t||1)} ${g.f==='w'?L('في الأسبوع','a week'):L('في الشهر','a month')} · ${SL}: ${unit(streak(g),su(g))}`;
  else if(g.f==='c'||g.f==='q')meta=`${nu(g.t,gU(g))} ${L('يوميًا','a day')} · ${SL}: ${unit(streak(g),'d')}`;
@@ -536,7 +537,7 @@ function bodyYear(){const T=now(),y=yr(),Y0=D(y,0,1),end=T;let full=0,logged=0;
  <div><b>${full}</b><small>${L('يوم مكتمل بالكامل','fully complete days')}</small></div><div><b>${logged}</b><small>${L('يوم سجّلت فيه','days logged')}</small></div>
  <div><b>${S.kh.n||0}</b><small>${L('ختمة قرآن','Quran khatms')}</small></div><div><b>${S.goals.filter(g=>g.f==='y'&&ycV(g)>=tgt(g)).length}</b><small>${L('هدف سنوي اكتمل','yearly goals reached')}</small></div></div>
  ${best.length?`<p class="small" style="margin:12px 0 0">${L('أقوى سلاسلك الآن','Your best streaks now')}: ${best.map(([g,n])=>esc(gN(g))+' ('+esc(unit(n,su(g)))+')').join(L('، ',', '))}</p>`:''}</div>
- <div class="card"><h3>${L('تقويم الالتزام اليومي','Daily consistency calendar')}</h3>${hm}<div class="lg"><span>${L('أقل','Less')}</span><i style="background:var(--track)"></i><i style="background:color-mix(in srgb,var(--ok) 50%,var(--track))"></i><i style="background:var(--ok)"></i><span>${L('يوم مكتمل','Complete day')}</span></div></div>
+ <div class="card"><h3>${L('الالتزام الشهري','Monthly consistency')}</h3>${hm}<div class="lg"><span>${L('أقل','Less')}</span><i style="background:var(--track)"></i><i style="background:color-mix(in srgb,var(--ok) 50%,var(--track))"></i><i style="background:var(--ok)"></i><span>${L('يوم مكتمل','Complete day')}</span></div></div>
  <div class="card"><h3>${L('شارك إنجازك','Share your progress')}</h3><p class="small" style="margin:0 0 4px">${L('صورة جميلة بنسب إنجازك ترسلها لمن تحب. لا تحتوي إلا على النسب، وبياناتك تبقى على جهازك.','A nice image of your progress to send to anyone. It only shows percentages, and your data stays on your phone.')}</p><button class="fin pri full" data-a="share">${L('شارك صورة الإنجاز','Share progress image')}</button></div>`}
 function bodyMore(){const r=S.set.rem,th=S.set.theme,hadj=S.set.hadj||0;
  const lg=lang();return `<div class="card"><h3>اللغة · Language</h3><div class="chips"><button data-a="lang" data-v="ar" aria-pressed="${lg==='ar'}" lang="ar">العربية</button><button data-a="lang" data-v="en" aria-pressed="${lg==='en'}" lang="en">English</button></div></div>
