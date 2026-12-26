@@ -1,5 +1,7 @@
 name: shots
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -10,7 +12,10 @@ jobs:
           node-version: 22
       - run: npm i --no-save puppeteer-core@23
       - run: mkdir -p shots && CHROME=$(which google-chrome) node tools/shots.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shots
-          path: shots
+      - name: Push screenshots to the shots branch
+        run: |
+          cd shots
+          git init -q -b shots
+          git -c user.name=ci -c user.email=ci@example.invalid add -A
+          git -c user.name=ci -c user.email=ci@example.invalid commit -qm shots
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots
