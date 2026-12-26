@@ -352,7 +352,7 @@ smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0M9 9.5h.
 const ICL=['din','mosque','kaaba','beads','ilm','give','sih','gym','run','apple','drop','sleep','ail','friends','baby','home','cap','pen','globe','laptop','work','mal','piggy','chart','star','target','trophy','flame','leaf','art','music','camera','travel','car','smile'];
 const COLS={ok:null,coral:['#c0503a','#f28d75','#e2614a'],purple:['#8a4fb0','#d2a8f0','#9a5ccc'],blue:['#2f5fa8','#8db2f0','#3c76d2'],amber:['#a8730c','#eab43f','#d99a1c'],teal:['#0a7480','#5ccfd9','#14a0ae'],pink:['#b23a63','#f29abb','#d8507f'],green:['#2e7d32','#8bd48f','#3d9e45'],brown:['#8a5a2b','#e0b07c','#a8733e'],slate:['#4a5a6a','#aab8c6','#607590']};
 const COLK=Object.keys(COLS);
-const COLN=()=>({ok:L('لون التطبيق','App colour'),coral:L('مرجاني','Coral'),purple:L('بنفسجي','Purple'),blue:L('أزرق','Blue'),amber:L('كهرماني','Amber'),teal:L('فيروزي','Teal'),pink:L('وردي','Pink'),green:L('أخضر','Green'),brown:L('بني','Brown'),slate:L('رمادي','Slate')});
+const COLN=()=>({ok:L('الأساسي','Default'),coral:L('مرجاني','Coral'),purple:L('بنفسجي','Purple'),blue:L('أزرق','Blue'),amber:L('كهرماني','Amber'),teal:L('فيروزي','Teal'),pink:L('وردي','Pink'),green:L('أخضر','Green'),brown:L('بني','Brown'),slate:L('رمادي','Slate')});
 const DEFC={din:'ok',sih:'coral',ail:'purple',ilm:'blue',mal:'amber',rm:'amber'};
 function areaInfo(a){if(a==='rm')return {ic:'rm',c:'amber'};const o=(S.ax&&S.ax[a])||{};if(BASE.includes(a))return {ic:AIC[o.ic]?o.ic:a,c:COLK.includes(o.c)?o.c:DEFC[a]};
  const x=(S.areas||[]).find(z=>z.k===a);return x?{ic:AIC[x.ic]?x.ic:'star',c:COLK.includes(x.c)?x.c:'slate'}:{ic:'din',c:'ok'}}
@@ -712,7 +712,7 @@ function trendPts(){const T=now(),out=[];
  else{for(let i=11;i>=0;i--){const s=D(T.getFullYear(),T.getMonth()-i,1),e=D(s.getFullYear(),s.getMonth()+1,0);out.push({lb:MN[s.getMonth()],v:scopeScore(TRS,s,e),cur:i===0})}}
  while(out.length>4&&out[0].v==null)out.shift();
  return out}
-function chartSvg(pt){const W=320,H=178,x0=EN?34:8,x1=EN?312:286,y0=14,y1=136,n=pt.length,X=i=>{const f=i/(n-1);return EN?x0+f*(x1-x0):x1-f*(x1-x0)},Y=v=>y1-v*(y1-y0);
+function chartSvg(pt){const W=320,H=178,x0=EN?36:20,x1=EN?300:284,y0=14,y1=136,n=pt.length,X=i=>{const f=i/(n-1);return EN?x0+f*(x1-x0):x1-f*(x1-x0)},Y=v=>y1-v*(y1-y0);
  let g='';for(const v of [0,.5,1]){g+=`<line class="gr" x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${EN?x0-6:x1+6}" y="${Y(v)+4}" text-anchor="${EN?'end':'start'}">${Math.round(v*100)}%</text>`}
  const segs=[];let cur=[];pt.forEach((p,i)=>{if(p.v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([X(i),Y(p.v)])});if(cur.length)segs.push(cur);
  let ar='',ln='';for(const sg of segs){const d=sg.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');ln+=`<path class="ln" pathLength="1" d="${d}"/>`;if(sg.length>1)ar+=`<path class="ar" d="${d} L${sg[sg.length-1][0].toFixed(1)} ${y1} L${sg[0][0].toFixed(1)} ${y1} Z"/>`}
