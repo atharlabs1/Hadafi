@@ -169,6 +169,13 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 .pick small{display:block;color:var(--mute);font-size:13px}
 .addrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .addrow .hx b{font-size:15px}
+ #cf{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+#cf i{position:absolute;top:-6vh;display:block;animation-name:cff;animation-timing-function:cubic-bezier(.25,.6,.45,1);animation-fill-mode:both}
+#cf .ce{font-size:26px;font-style:normal;line-height:1}
+#cf .cp{width:9px;height:14px;border-radius:2px}
+@keyframes cff{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:0}}
+#cf .cfb{position:absolute;left:50%;top:38%;font-size:86px;transform:translate(-50%,-50%) scale(0);animation:cfb 1.6s ease-out both}
+@keyframes cfb{0%{transform:translate(-50%,-50%) scale(0);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}45%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
 .stp{display:inline-flex;align-items:center;gap:2px;flex:none;border:1px solid var(--line);border-radius:12px;padding:2px}
 .stp button{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--ok);font-size:20px;font-weight:600;cursor:pointer;line-height:1}
 .stp button:disabled{opacity:.3;cursor:default}
@@ -231,7 +238,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 <script>
 {
 'use strict';
-const VER='1.0.9';
+const VER='1.0.10';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -615,6 +622,7 @@ function bodyMore(){const r=S.set.rem,th=S.set.theme,hadj=S.set.hadj||0;
  const lg=lang();return `<div class="card"><h3>اللغة · Language</h3><div class="chips"><button data-a="lang" data-v="ar" aria-pressed="${lg==='ar'}" lang="ar">العربية</button><button data-a="lang" data-v="en" aria-pressed="${lg==='en'}" lang="en">English</button></div></div>
  <div class="card"><h3>${L('التذكير اليومي','Daily reminder')}</h3><label class="sw"><span>${L('ذكّرني بمتابعة أهدافي كل يوم','Remind me to check my goals every day')}</span><input type="checkbox" data-a="remon"${r.on?' checked':''}></label>
  <div class="fld"><span>${L('وقت التذكير','Reminder time')}</span><input type="time" data-a="remt" value="${pad(r.h)}:${pad(r.m)}"${r.on?'':' disabled'}></div>${isApp()?'':`<p class="small" style="margin:0">${L('التذكير يعمل في تطبيق الموبايل فقط.','Reminders work in the phone app only.')}</p>`}</div>
+ <div class="card"><h3>${L('التهنئة','Celebration')}</h3><label class="sw"><span>${L('صوت تهنئة عند إكمال أهداف اليوم 100%','Play a sound when you finish 100% of the day')}</span><input type="checkbox" data-a="sndon"${S.set.snd===false?'':' checked'}></label></div>
  <div class="card"><h3>${L('المظهر','Appearance')}</h3><div class="chips">${[['auto',L('تلقائي','Auto')],['light',L('فاتح','Light')],['dark',L('داكن','Dark')]].map(([k,n])=>`<button data-a="theme" data-v="${k}" aria-pressed="${th===k}">${n}</button>`).join('')}</div></div>
  <div class="card"><h3>${L('التاريخ الهجري','Hijri date')}</h3><p class="small" style="margin:0">${EN?`Today is ${esc(hjText(now()))}. If the month starts on a different day where you live than the Umm al-Qura calendar, adjust by one day.`:`اليوم ${esc(hjText(now()))}. لو بداية الشهر في بلدك مختلفة عن تقويم أم القرى، عدّل بيوم.`}</p><div class="chips">${[[-1,L('−1 يوم','−1 day')],[0,L('بدون تعديل','No change')],[1,L('+1 يوم','+1 day')]].map(([k,n])=>`<button data-a="hadj" data-v="${k}" aria-pressed="${hadj===k}">${n}</button>`).join('')}</div></div>
  <div class="card"><h3>${L('نسخة احتياطية','Backup')}</h3><p class="small" style="margin:0">${L('بياناتك محفوظة على هذا الجهاز فقط. احفظ نسخة في ملف قبل تغيير الموبايل، ثم استرجعها على الموبايل الجديد.','Your data is saved on this phone only. Save a backup file before changing phones, then restore it on the new one.')}</p>
@@ -727,9 +735,23 @@ function render(){
  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  zUpd();applyQ();
  if(ak){const el=document.querySelector(`[data-k="${CSS.escape(ak)}"]`);if(el){el.focus({preventScroll:true});if(ak==='fq'){try{const n=el.value.length;el.setSelectionRange(n,n)}catch(e){}}}}}
+// ---------- 100% celebration ----------
+let ACX=null;
+function chime(){if(S.set.snd===false)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ACX=ACX||new C();const x=ACX;if(x.state==='suspended')x.resume();const t0=x.currentTime+.02;
+ const mst=x.createGain();mst.gain.value=.22;mst.connect(x.destination);
+ [[523.25,0],[659.25,.13],[783.99,.26],[1046.5,.39]].forEach(([f,d],i)=>{const o=x.createOscillator(),g=x.createGain(),o2=x.createOscillator();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
+  const st=t0+d,len=i===3?1.1:.45;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(1,st+.015);g.gain.exponentialRampToValueAtTime(.001,st+len);
+  const g2=x.createGain();g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(mst);o.start(st);o2.start(st);o.stop(st+len+.05);o2.stop(st+len+.05)})}catch(e){}}
+function confetti(){const old=document.getElementById('cf');if(old)old.remove();const w=document.createElement('div');w.id='cf';w.setAttribute('aria-hidden','true');
+ const em=['🎉','✨','⭐','🌙','🎊','💚'],cols=['#3ecf7a','#eab43f','#f08a2c','#9ad35a','#5ab0e8','#e5533d'];let h='';
+ for(let i=0;i<46;i++){const l=Math.random()*100,dl=Math.random()*.6,du=2.2+Math.random()*1.6,dx=(Math.random()*2-1)*90,r=Math.round(Math.random()*720-360);
+  h+=i<14?`<i class="ce" style="left:${l}%;animation-delay:${dl}s;animation-duration:${du}s;--dx:${dx}px;--r:${r}deg">${em[i%em.length]}</i>`:`<i class="cp" style="left:${l}%;background:${cols[i%cols.length]};animation-delay:${dl}s;animation-duration:${du}s;--dx:${dx}px;--r:${r}deg;${i%3?'':'border-radius:50%;'}"></i>`}
+ w.innerHTML=h+`<div class="cfb">🎉</div>`;document.body.appendChild(w);setTimeout(()=>w.remove(),4400)}
+function celebrate(k){if(!S.cel)S.cel={};if(S.cel[k])return;S.cel={[k]:1};save();chime();
+ const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm)try{confetti()}catch(e){}}
 function afterGoal(g,on,before){if(!on)return;const T=now();
+ const af=dayScore(vd);if((before==null||before<1)&&af!=null&&af>=1){toast(L('اكتمل يومك بالكامل، بارك الله فيك','Your whole day is complete. Well done!'));pop();buzz(true);celebrate(key(vd));return}
  if(same(vd,T)){const st=streak(g);if(STK.includes(st)&&st>1){toast(EN?`${unit(st,su(g))} streak in “${gN(g)}”. Great consistency`:`سلسلة ${unit(st,su(g))} في «${gN(g)}»، ثبات رائع`);pop();return}}
- const af=dayScore(vd);if((before==null||before<1)&&af!=null&&af>=1){toast(L('اكتمل يومك بالكامل، بارك الله فيك','Your whole day is complete. Well done!'));pop();buzz(true);return}
  if(g.f==='p'&&val(vd,g)===5){toast(L('الصلوات الخمس، ما شاء الله','All five prayers, MashaAllah'));pop();return}
  if(g.f==='c'){toast(EN?`Done ${nu(tgt(g),gU(g)||'time')}: ${gN(g)}`:`أتممت ${tgt(g)} ${gU(g)||'مرة'}: ${gN(g)}`);return}
  if(g.f==='w'&&wCount(wStart(vd),g)===(g.t||1)){toast(EN?`Weekly target reached in “${gN(g)}”`:`أكملت هدف الأسبوع في «${gN(g)}»`);return}
@@ -837,6 +859,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.k==='fq'){FQ=t.value;applyQ()}});
 document.addEventListener('change',e=>{const i=e.target;
  if(i.dataset.ob){i.checked?onbSel.add(i.dataset.ob):onbSel.delete(i.dataset.ob);const btn=document.querySelector('[data-a="onb2"]');if(btn)btn.textContent=onbTxt();return}
+ if(i.dataset.a==='sndon'){S.set.snd=i.checked;save();if(i.checked)chime();return}
  if(i.dataset.a==='remon'){S.set.rem.on=i.checked;save();render();syncRem(true);return}
  if(i.dataset.a==='remt'){const p=(i.value||'').split(':');const h=+p[0],m=+p[1];if(h>=0&&h<24&&m>=0&&m<60){S.set.rem.h=h;S.set.rem.m=m;save();syncRem(true)}return}
  if(i.id==='imp'&&i.files&&i.files[0]){importData(i.files[0]);i.value='';return}});
