@@ -169,6 +169,10 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 .pick small{display:block;color:var(--mute);font-size:13px}
 .addrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .addrow .hx b{font-size:15px}
+.stp{display:inline-flex;align-items:center;gap:2px;flex:none;border:1px solid var(--line);border-radius:12px;padding:2px}
+.stp button{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--ok);font-size:20px;font-weight:600;cursor:pointer;line-height:1}
+.stp button:disabled{opacity:.3;cursor:default}
+.stp b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums;font-size:16px}
 .addbtn{min-height:40px;border-radius:12px;border:1px solid var(--ok);background:transparent;color:var(--ok);padding:0 14px;cursor:pointer;font-weight:600;flex:none}
 #sh{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
 #sh[hidden]{display:none}
@@ -227,7 +231,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 <script>
 {
 'use strict';
-const VER='1.0.7';
+const VER='1.0.8';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -619,21 +623,28 @@ function onbRender(){document.body.classList.add('onb');document.getElementById(
  <p style="font-size:15px">${L('مجاني بالكامل، يعمل بدون إنترنت، بدون حساب وبدون إعلانات. بياناتك تبقى على جهازك.','Completely free. Works offline, no account and no ads. Your data stays on your phone.')}</p>
  <button class="fin pri full" data-a="onb1" style="min-height:54px;font-size:18px">${L('ابدأ','Start')}</button></div>`;return}
  if(!onbSel)onbSel=new Set(TPL.filter(t=>t.def).map(t=>t.tk));
- mn.innerHTML=`<div style="padding-top:calc(16px + var(--st))"><h1 style="font-size:24px;margin:8px 4px 4px">${L('اختر أهدافك','Choose your goals')}</h1><p class="small">${L('اخترنا لك أهدافًا للبداية، غيّرها كما تحب. تقدر تعدّل الأرقام أو تضيف أهدافًا خاصة بك لاحقًا.','We picked some goals to start with. Change them as you like. You can edit the numbers or add your own goals later.')}</p>
- ${AR.map(a=>`<section class="area"><div class="ah"><h2>${IC(a)}${AN[a]}</h2></div>${TPL.filter(t=>t.a===a).map(t=>`<label class="pick"><input type="checkbox" data-ob="${t.tk}"${onbSel.has(t.tk)?' checked':''}><span class="hx"><b style="font-weight:500">${esc(tN(t))}</b><small>${esc(tplDesc(t))}</small></span></label>`).join('')}</section>`).join('')}
+ mn.innerHTML=`<div style="padding-top:calc(16px + var(--st))"><h1 style="font-size:24px;margin:8px 4px 4px">${L('اختر أهدافك','Choose your goals')}</h1><p class="small">${L('اخترنا لك أهدافًا للبداية، غيّرها كما تحب. غيّر الرقم بـ − و + ليناسبك، مثلًا عدد العمرات أو الكتب في السنة. وتقدر تضيف أهدافًا خاصة بك لاحقًا.','We picked some goals to start with. Change them as you like. Use − and + to set your own number, like how many books a year. You can add your own goals later.')}</p>
+ ${AR.map(a=>`<section class="area"><div class="ah"><h2>${IC(a)}${AN[a]}</h2></div>${TPL.filter(t=>t.a===a).map(t=>`<label class="pick"><input type="checkbox" data-ob="${t.tk}"${onbSel.has(t.tk)?' checked':''}><span class="hx"><b style="font-weight:500">${esc(tN(t))}</b><small data-dsc="${t.tk}">${esc(tplDesc(tvT(t)))}</small></span>${stp(t)}</label>`).join('')}</section>`).join('')}
  <button class="fin pri full" data-a="onb2" style="min-height:54px;font-size:18px;margin-bottom:24px">${onbTxt()}</button></div>`}
+const TV={};
+const tvOk=t=>t.t&&!t.amt&&'cqwmy'.includes(t.f);
+const tvMax=t=>({w:7,m:31,q:604,c:10000,y:999})[t.f];
+const tvStep=(t,v,d)=>t.f==='c'&&(d>0?v>=50:v>50)?10:1;
+const tvOf=t=>TV[t.tk]||t.t;
+const tvT=t=>tvOk(t)?{...t,t:tvOf(t)}:t;
+const stp=t=>{if(!tvOk(t))return '';const v=tvOf(t),nm=tN(t);return `<span class="stp" data-stp="${t.tk}"><button type="button" data-a="tv" data-t="${t.tk}" data-d="-1" aria-label="${esc(L('أقل','Less')+': '+nm)}"${v<=1?' disabled':''}>−</button><b aria-live="polite">${v}</b><button type="button" data-a="tv" data-t="${t.tk}" data-d="1" aria-label="${esc(L('أكثر','More')+': '+nm)}"${v>=tvMax(t)?' disabled':''}>+</button></span>`};
 const onbTxt=()=>`${L('ابدأ رحلتي','Start my journey')} (${onbSel.size})`;
 function tplDesc(t){const u=tU(t);if(t.f==='d')return t.days?t.days.map(i=>DN[i]).join(L(' و',', ')):L('كل يوم','Every day');if(t.f==='c'||t.f==='q')return `${nu(t.t,u)} ${L('يوميًا','a day')}`;if(t.f==='p')return PR.join(L(' و',', '));if(t.f==='w')return EN?(t.t===1?'Once a week':`${t.t} times a week`):(t.t===1?'مرة في الأسبوع':`${t.t} مرات في الأسبوع`);if(t.f==='m')return EN?(t.t===1?'Once a month':`${t.t} times a month`):(t.t===1?'مرة في الشهر':`${t.t} مرات في الشهر`);if(t.f==='y')return t.amt?L('تحدد المبلغ وتضيف له خلال السنة','Set an amount and add to it through the year'):`${nu(t.t,u)} ${L('في السنة','this year')}`;return ''}
 function logoSvg(){return `<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#0c4a40"/><circle cx="56.4" cy="63.6" r="43.2" fill="#fff"/><circle cx="56.4" cy="63.6" r="33.6" fill="#508377"/><circle cx="56.4" cy="63.6" r="24.0" fill="#fff"/><circle cx="56.4" cy="63.6" r="14.4" fill="#508377"/><circle cx="56.4" cy="63.6" r="6.6" fill="#eab43f"/><line x1="56.4" y1="63.6" x2="81.9" y2="38.1" stroke="#eab43f" stroke-width="3.8"/><polygon points="73.4,46.6 81.9,38.1 90.8,39.4 82.3,47.9" fill="#eab43f"/><polygon points="73.4,46.6 81.9,38.1 80.6,29.2 72.1,37.7" fill="#eab43f"/></svg>`}
 const newId=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function fromTpl(t){const g={id:newId(),tk:t.tk,a:t.a,n:tN(t),f:t.f,c:key(now())};if(t.t)g.t=t.t;if(t.u!=null)g.u=tU(t);if(t.days)g.days=t.days.slice();if(t.amt)g.amt=1;return g}
+function fromTpl(t){const g={id:newId(),tk:t.tk,a:t.a,n:tN(t),f:t.f,c:key(now())};if(t.t)g.t=tvOk(t)?tvOf(t):t.t;if(t.u!=null)g.u=tU(t);if(t.days)g.days=t.days.slice();if(t.amt)g.amt=1;return g}
 
 // ---------- sheets (add / edit) ----------
 let shOpen=false,ed=null,addArea=null;
 function openSheet(title,html){const b=document.getElementById('shb');b.innerHTML=`<div class="shh"><h2>${esc(title)}</h2><button class="x" data-a="shx" aria-label="${L('إغلاق','Close')}">✕</button></div>${html}`;document.getElementById('sh').hidden=false;shOpen=true}
 function closeSheet(){document.getElementById('sh').hidden=true;shOpen=false;ed=null}
 function addSheet(area){addArea=area||null;const list=AR.filter(a=>!area||a===area).map(a=>{const ts=TPL.filter(t=>t.a===a&&!S.goals.some(g=>g.tk===t.tk));
-  return ts.length?`<div class="sec">${IC(a)}${AN[a]}</div>${ts.map(t=>`<div class="addrow"><div class="hx"><b>${esc(tN(t))}</b><small>${esc(tplDesc(t))}</small></div><button class="addbtn" data-a="addt" data-t="${t.tk}">${L('أضف','Add')}</button></div>`).join('')}`:''}).join('');
+  return ts.length?`<div class="sec">${IC(a)}${AN[a]}</div>${ts.map(t=>`<div class="addrow"><div class="hx"><b>${esc(tN(t))}</b><small data-dsc="${t.tk}">${esc(tplDesc(tvT(t)))}</small></div>${stp(t)}<button class="addbtn" data-a="addt" data-t="${t.tk}">${L('أضف','Add')}</button></div>`).join('')}`:''}).join('');
  openSheet(area?(EN?`${AN[area]} goals`:`أهداف ${AN[area]}`):L('إضافة هدف','Add a goal'),`<button class="fin pri full" data-a="custom">＋ ${L('هدف خاص بي','My own goal')}</button>${list||`<p class="small">${L('أضفت كل الاقتراحات في هذا المجال. أضف هدفًا خاصًا بك.','You added all suggestions in this area. Add your own goal.')}</p>`}`)}
 function editSheet(g){ed=g?JSON.parse(JSON.stringify(g)):{id:null,a:addArea||'din',n:'',f:'d',t:1,u:'',c:key(now())};drawEdit()}
 function drawEdit(){const g=ed,isNew=!g.id,fixed=g.f==='p'||g.f==='q';
@@ -764,6 +775,11 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){go(b.dataset.tab);return}
  const a=b.dataset.a;if(!a)return;const T=now();
+ if(a==='tv'){const t=TM[b.dataset.t];if(!t)return;e.preventDefault();const d=+b.dataset.d,v=tvOf(t),n=Math.max(1,Math.min(tvMax(t),v+d*tvStep(t,v,d)));TV[t.tk]=n;
+  const w=document.querySelector(`[data-stp="${t.tk}"]`);if(w){w.querySelector('b').textContent=n;const bs=w.querySelectorAll('button');bs[0].disabled=n<=1;bs[1].disabled=n>=tvMax(t)}
+  const ds=document.querySelector(`[data-dsc="${t.tk}"]`);if(ds)ds.textContent=tplDesc(tvT(t));
+  if(onbSel&&!S.onb&&!onbSel.has(t.tk)){onbSel.add(t.tk);const cb=document.querySelector(`[data-ob="${t.tk}"]`);if(cb)cb.checked=true;const ob=document.querySelector('[data-a="onb2"]');if(ob)ob.textContent=onbTxt()}
+  buzz();return}
  if(a==='onb1'){onbStep=1;render();scrollTo(0,0);return}
  if(a==='onb2'){if(!onbSel.size){toast(L('اختر هدفًا واحدًا على الأقل','Pick at least one goal'));return}S.goals=TPL.filter(t=>onbSel.has(t.tk)).map(fromTpl);S.onb=true;save();tab='today';render();scrollTo(0,0);toast(L('بداية موفقة، بارك الله فيك','A great start. May Allah bless it'));return}
  if(a==='prev'){vd=add(vd,-1);render();return}
