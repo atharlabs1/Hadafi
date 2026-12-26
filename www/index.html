@@ -14,9 +14,10 @@
 --hbg:var(--deep);--hink:#fff;--hline:rgba(255,255,255,.35);--hsoft:rgba(255,255,255,.09);--htrack:rgba(255,255,255,.15);--hsel:#fff;--hselink:var(--deep);--focus:light-dark(#0b7a59,#e6d5b0);
 --st:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sb:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 :root[data-theme=dark]{color-scheme:dark}
-:root[data-theme=light]{color-scheme:light;--bg:#fbf8f1;--line:#e8e0cc;--track:#ece5d3;--hbg:#efe5cf;--hink:#0c4a40;--hline:rgba(12,74,64,.3);--hsoft:rgba(12,74,64,.07);--htrack:rgba(12,74,64,.13);--hsel:#0c4a40;--hselink:#fff;--mint:#2f6b5c;--gold:#b0905a}
+:root[data-theme=light]{color-scheme:light;--bg:#fbf8f1;--line:#e8e0cc;--track:#ece5d3;--hbg:#efe5cf;--hink:var(--deep);--hline:rgba(12,74,64,.3);--hsoft:rgba(12,74,64,.07);--htrack:rgba(12,74,64,.13);--hsel:var(--deep);--hselink:#fff;--mint:var(--ok);--gold:#b0905a}
 :root[data-theme=ramadan]{color-scheme:dark;--bg:#0a1226;--card:#111c36;--ink:#eef0f6;--mute:#a9b2ca;--line:#25324f;--track:#1e2a46;--ok:#6fcfa5;--hbg:linear-gradient(160deg,#0f1d42,#1b2d5c);--deep:#13234d;--gold:#e9d6a7;--mint:#e9d6a7;--hsel:#e9d6a7;--hselink:#13234d;--focus:#e9d6a7}
 header .deco{display:none}
+:root[data-amoled]{--bg:light-dark(#f3f0e6,#000);--card:light-dark(#fff,#0b0b0b);--line:light-dark(#e1dccd,#232323);--track:light-dark(#e7e2d4,#1c1c1c);--hbg:light-dark(var(--deep),#000)}
 :root[data-theme=ramadan] header{position:relative;overflow:hidden}
 :root[data-theme=ramadan] header .deco{display:block;position:absolute;top:calc(2px + var(--st));left:50%;transform:translateX(-50%);width:84px;height:52px;opacity:.85;pointer-events:none}
 :root[data-theme=ramadan] header>*:not(.deco){position:relative}
@@ -183,6 +184,10 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 @keyframes cff{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:0}}
 #cf .cfb{position:absolute;left:50%;top:38%;font-size:86px;transform:translate(-50%,-50%) scale(0);animation:cfb 1.6s ease-out both}
 @keyframes cfb{0%{transform:translate(-50%,-50%) scale(0);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}45%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.accs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.accs button{display:flex;align-items:center;gap:8px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:0 10px;cursor:pointer;font-size:14px}
+.accs button i{width:22px;height:22px;border-radius:50%;flex:none}
+.accs button[aria-pressed=true]{border-color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok);font-weight:600}
 .thc button{display:inline-flex;align-items:center;gap:7px}
 .sw2{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--line)}
 .stp{display:inline-flex;align-items:center;gap:2px;flex:none;border:1px solid var(--line);border-radius:12px;padding:2px}
@@ -247,7 +252,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 <script>
 {
 'use strict';
-const VER='1.0.11';
+const VER='1.0.12';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -627,11 +632,17 @@ function bodyYear(){const T=now(),y=yr(),Y0=D(y,0,1),end=T;let full=0,logged=0;
  ${best.length?`<p class="small" style="margin:12px 0 0">${L('أقوى سلاسلك الآن','Your best streaks now')}: ${best.map(([g,n])=>esc(gN(g))+' ('+esc(unit(n,su(g)))+')').join(L('، ',', '))}</p>`:''}</div>
  <div class="card"><h3>${L('الالتزام الشهري','Monthly consistency')}</h3>${hm}<div class="lg"><span>${L('أقل','Less')}</span><i style="background:var(--track)"></i><i style="background:color-mix(in srgb,var(--ok) 50%,var(--track))"></i><i style="background:var(--ok)"></i><span>${L('يوم مكتمل','Complete day')}</span></div></div>
  <div class="card"><h3>${L('شارك إنجازك','Share your progress')}</h3><p class="small" style="margin:0 0 4px">${L('صورة جميلة بنسب إنجازك ترسلها لمن تحب. لا تحتوي إلا على النسب، وبياناتك تبقى على جهازك.','A nice image of your progress to send to anyone. It only shows percentages, and your data stays on your phone.')}</p><button class="fin pri full" data-a="share">${L('شارك صورة الإنجاز','Share progress image')}</button></div>`}
+const ACC=()=>[['green',L('أخضر','Green'),'#0b7a59','#58d0a0','#0c4a40'],['teal',L('فيروزي','Teal'),'#0a7480','#5ccfd9','#0b4650'],['blue',L('أزرق','Blue'),'#2a62b8','#8db4f2','#173a6e'],['purple',L('بنفسجي','Purple'),'#7046b0','#c3a4f0','#3d2766'],['rose',L('وردي','Rose'),'#b23a63','#f29abb','#5c1f36'],['brown',L('بني','Brown'),'#8a5a2b','#e0b07c','#4a3018']];
+const accOf=()=>{const A=ACC();return A.find(a=>a[0]===(S.set.acc||'green'))||A[0]};
+const isDarkNow=eth=>eth==='dark'||eth==='ramadan'||(eth==='auto'&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches));
+function applyLook(root,eth){const st=root.style,a=accOf();
+ if(st&&st.setProperty){if(a[0]==='green'){st.removeProperty('--ok');st.removeProperty('--deep')}else if(eth==='ramadan'){st.setProperty('--ok',a[3]);st.removeProperty('--deep')}else{st.setProperty('--ok',`light-dark(${a[2]},${a[3]})`);st.setProperty('--deep',a[4])}}
+ if(S.set.amoled&&(eth==='auto'||eth==='dark'))root.dataset.amoled='1';else root.removeAttribute&&root.removeAttribute('data-amoled')}
 const rmWin=d=>{const h=hj(d||now());return h.m===9||(h.m===10&&h.d<=3)};
 const rmYear=()=>hj(now()).y;
 function effTheme(){const t=S.set.theme||'auto';if(t!=='ramadan'&&S.set.rmAuto!==false&&rmWin()&&S.set.rmSkip!==rmYear())return 'ramadan';return t}
 let lastBars='';
-function setBars(eth){const dk=eth==='light'?'LIGHT':'DARK',col=eth==='light'?'#efe5cf':eth==='ramadan'?'#0f1d42':'#0c4a40';
+function setBars(eth){const dk=eth==='light'?'LIGHT':'DARK',col=eth==='light'?'#efe5cf':eth==='ramadan'?'#0f1d42':S.set.amoled&&isDarkNow(eth)?'#000000':accOf()[4];
  const m=document.querySelector('meta[name=theme-color]');if(m&&m.setAttribute)m.setAttribute('content',col);
  if(lastBars===dk)return;lastBars=dk;try{const SB=plug('SystemBars');if(SB&&SB.setStyle)SB.setStyle({style:dk,bar:'StatusBar'}).catch(()=>{})}catch(e){}}
 const THS=()=>[['auto',L('أخضر','Green'),'#0c4a40','#e6d5b0'],['light',L('فاتح','Light'),'#efe5cf','#0c4a40'],['dark',L('داكن','Dark'),'#0d1614','#58d0a0'],['ramadan',L('رمضان','Ramadan'),'#13234d','#e9d6a7']];
@@ -642,6 +653,8 @@ function bodyMore(){const r=S.set.rem,th=S.set.theme,hadj=S.set.hadj||0;
  <div class="card"><h3>${L('التهنئة','Celebration')}</h3><label class="sw"><span>${L('صوت تهنئة عند إكمال أهداف اليوم 100%','Play a sound when you finish 100% of the day')}</span><input type="checkbox" data-a="sndon"${S.set.snd===false?'':' checked'}></label></div>
  <div class="card"><h3>${L('الثيم','Theme')}</h3><div class="chips thc">${THS().map(([k,n,a,b])=>`<button data-a="theme" data-v="${k}" aria-pressed="${effTheme()===k}"><i class="sw2" style="background:linear-gradient(135deg,${a} 55%,${b} 55%)"></i>${n}</button>`).join('')}</div>
  <p class="small" style="margin:8px 0 0">${L('«أخضر» يتبع وضع الموبايل الفاتح أو الداكن.','“Green” follows your phone’s light or dark mode.')}</p>
+ <h3 style="margin-top:16px">${L('لون التطبيق','App colour')}</h3><div class="accs">${ACC().map(([k,n,a,b,c])=>`<button data-a="acc" data-v="${k}" aria-pressed="${accOf()[0]===k}" aria-label="${esc(n)}" title="${esc(n)}"><i style="background:${c}"></i><span>${n}</span></button>`).join('')}</div>
+ <label class="sw" style="margin-top:12px"><span>${L('أسود صافي في الوضع الداكن، يريّح العين بالليل ويوفّر البطارية','Pure black in dark mode, easier on the eyes at night and saves battery')}</span><input type="checkbox" data-a="amoled"${S.set.amoled?' checked':''}></label>
  <label class="sw" style="margin-top:10px"><span>${L('ثيم رمضان تلقائيًا من أول رمضان حتى ثالث أيام العيد','Use the Ramadan theme from the first day of Ramadan to the third day of Eid')}</span><input type="checkbox" data-a="rmauto"${S.set.rmAuto===false?'':' checked'}></label></div>
  <div class="card"><h3>${L('التاريخ الهجري','Hijri date')}</h3><p class="small" style="margin:0">${EN?`Today is ${esc(hjText(now()))}. If the month starts on a different day where you live than the Umm al-Qura calendar, adjust by one day.`:`اليوم ${esc(hjText(now()))}. لو بداية الشهر في بلدك مختلفة عن تقويم أم القرى، عدّل بيوم.`}</p><div class="chips">${[[-1,L('−1 يوم','−1 day')],[0,L('بدون تعديل','No change')],[1,L('+1 يوم','+1 day')]].map(([k,n])=>`<button data-a="hadj" data-v="${k}" aria-pressed="${hadj===k}">${n}</button>`).join('')}</div></div>
  <div class="card"><h3>${L('نسخة احتياطية','Backup')}</h3><p class="small" style="margin:0">${L('بياناتك محفوظة على هذا الجهاز فقط. احفظ نسخة في ملف قبل تغيير الموبايل، ثم استرجعها على الموبايل الجديد.','Your data is saved on this phone only. Save a backup file before changing phones, then restore it on the new one.')}</p>
@@ -744,7 +757,7 @@ function setCount(g,n){const before=dayScore(vd),cur=val(vd,g),nv=Math.max(0,Mat
 
 // ---------- render ----------
 function render(){
- applyLang();const root=document.documentElement,eth=effTheme();if(eth==='auto')root.removeAttribute('data-theme');else root.dataset.theme=eth;setBars(eth);
+ applyLang();const root=document.documentElement,eth=effTheme();if(eth==='auto')root.removeAttribute('data-theme');else root.dataset.theme=eth;applyLook(root,eth);setBars(eth);
  if(!S.onb){onbRender();return}
  document.body.classList.remove('onb');document.getElementById('hdr').hidden=false;
  const ak=document.activeElement?.dataset?.k;
@@ -859,6 +872,7 @@ document.addEventListener('click',e=>{
   const addY=v=>{if(!(v>0)){toast(L('اكتب مبلغًا أكبر من صفر','Type an amount above zero'));return}const c=ycV(g);setYc(g,c+v);render();const hit=c<tgt(g)&&c+v>=tgt(g);buzz(hit);toast(hit?(EN?`MashaAllah, you reached “${gN(g)}”`:`ما شاء الله، وصلت لهدف «${gN(g)}»`):(EN?`Added ${fmtN(v)}, total ${fmtN(c+v)}`:`أضفت ${fmtN(v)}، المجموع ${fmtN(c+v)}`))};
   const num=x=>parseFloat(String(x||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/,'.'));
   if(a==='yadd'){const inp=document.querySelector(`[data-k="yin-${CSS.escape(g.id)}"]`);addY(num(inp&&inp.value))}else ask(EN?`How much to add to “${gN(g)}”?`:`كم تضيف إلى «${gN(g)}»؟`,{ok:L('إضافة','Add'),input:1}).then(s=>{if(s!=null&&s!==false)addY(num(s))});return}
+ if(a==='acc'){S.set.acc=b.dataset.v;save();lastBars='x';render();return}
  if(a==='theme'){const v=b.dataset.v;S.set.theme=v;if(rmWin()&&v!=='ramadan')S.set.rmSkip=rmYear();else if(v==='ramadan')delete S.set.rmSkip;save();render();return}
  if(a==='lang'){S.set.lang=b.dataset.v;HC={};save();render();syncRem(false);return}
  if(a==='hadj'){S.set.hadj=+b.dataset.v;HC={};save();render();return}
@@ -878,6 +892,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.k==='fq'){FQ=t.value;applyQ()}});
 document.addEventListener('change',e=>{const i=e.target;
  if(i.dataset.ob){i.checked?onbSel.add(i.dataset.ob):onbSel.delete(i.dataset.ob);const btn=document.querySelector('[data-a="onb2"]');if(btn)btn.textContent=onbTxt();return}
+ if(i.dataset.a==='amoled'){S.set.amoled=i.checked;save();lastBars='x';render();return}
  if(i.dataset.a==='rmauto'){S.set.rmAuto=i.checked;if(i.checked)delete S.set.rmSkip;save();render();return}
  if(i.dataset.a==='sndon'){S.set.snd=i.checked;save();if(i.checked)chime();return}
  if(i.dataset.a==='remon'){S.set.rem.on=i.checked;save();render();syncRem(true);return}
