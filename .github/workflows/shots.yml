@@ -12,6 +12,7 @@ jobs:
           node-version: 22
       - run: npm i --no-save puppeteer-core@23
       - run: mkdir -p shots && CHROME=$(which google-chrome) node tools/shots.js
+      - run: CHROME=$(which google-chrome) node tools/render.js
       - name: Push screenshots to the shots branch
         run: |
           cd shots
