@@ -4,13 +4,13 @@ const path = require('path');
 (async () => {
   const b = await puppeteer.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
   const url = 'file://' + path.resolve('www/index.html');
-  for (const lang of ['ar']) for (const th of ['auto', 'light', 'dark', 'ramadan']) for (const scheme of th === 'auto' ? ['light', 'dark'] : ['light']) {
+  for (const lang of ['ar']) for (const th of ['ramadan', 'light']) for (const scheme of th === 'auto' ? ['light', 'dark'] : ['light']) {
     const p = await b.newPage();
     await p.setViewport({ width: 400, height: 860, deviceScaleFactor: 2 });
     await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }]);
     await p.goto(url);
     const click = s => p.evaluate(s => { const e = document.querySelector(s); if (e) e.click(); }, s);
-    await click('[data-a="onb1"]'); await click('[data-a="onb2"]');
+    await click('[data-a="lang"][data-v="ar"]'); await click('[data-a="onb1"]'); await click('[data-a="onb2"]');
     await p.evaluate(() => { const t = [...document.querySelectorAll('[data-a="tick"]')]; t.slice(0, 4).forEach(e => e.click()); });
     await click('[data-tab="more"]');
     await click(`[data-a="theme"][data-v="${th}"]`);

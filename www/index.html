@@ -18,7 +18,7 @@
 :root[data-theme=ramadan]{color-scheme:dark;--bg:#0a1226;--card:#111c36;--ink:#eef0f6;--mute:#a9b2ca;--line:#25324f;--track:#1e2a46;--ok:#6fcfa5;--hbg:linear-gradient(160deg,#0f1d42,#1b2d5c);--deep:#13234d;--gold:#e9d6a7;--mint:#e9d6a7;--hsel:#e9d6a7;--hselink:#13234d;--focus:#e9d6a7}
 header .deco{display:none}
 :root[data-theme=ramadan] header{position:relative;overflow:hidden}
-:root[data-theme=ramadan] header .deco{display:block;position:absolute;top:calc(4px + var(--st));inset-inline-end:58px;width:120px;height:86px;opacity:.85;pointer-events:none}
+:root[data-theme=ramadan] header .deco{display:block;position:absolute;top:calc(2px + var(--st));left:50%;transform:translateX(-50%);width:84px;height:52px;opacity:.85;pointer-events:none}
 :root[data-theme=ramadan] header>*:not(.deco){position:relative}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -230,7 +230,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 </style>
 </head>
 <body>
-<header id="hdr"><svg class="deco" viewBox="0 0 120 86" aria-hidden="true"><path d="M30 10a22 22 0 1 0 22 30a17 17 0 1 1-22-30z" fill="#e9d6a7" opacity=".9"/><g fill="#e9d6a7"><circle cx="62" cy="14" r="1.6"/><circle cx="8" cy="52" r="1.2"/><circle cx="56" cy="44" r="1.1" opacity=".7"/><path d="M74 26l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" opacity=".8"/></g><g stroke="#e9d6a7" fill="none" stroke-width="1.4"><line x1="98" y1="0" x2="98" y2="20"/><path d="M92 24h12l-2-4h-8z" fill="#e9d6a7"/><path d="M91 24q-3 14 2 24h10q5-10 2-24z" fill="rgba(233,214,167,.18)"/><line x1="98" y1="24" x2="98" y2="48"/><line x1="93.5" y1="34" x2="102.5" y2="34"/><path d="M93 48h10l-2 4h-6z" fill="#e9d6a7"/></g><circle cx="98" cy="38" r="3" fill="#f5d77e" opacity=".75"/></svg><div class="wrap" id="hd"><div class="top"><h1>هدفي</h1></div></div></header>
+<header id="hdr"><svg class="deco" viewBox="0 0 120 74" aria-hidden="true"><path d="M30 10a22 22 0 1 0 22 30a17 17 0 1 1-22-30z" fill="#e9d6a7" opacity=".9"/><g fill="#e9d6a7"><circle cx="62" cy="14" r="1.6"/><circle cx="8" cy="52" r="1.2"/><circle cx="56" cy="44" r="1.1" opacity=".7"/><path d="M74 26l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" opacity=".8"/></g><g stroke="#e9d6a7" fill="none" stroke-width="1.4"><line x1="98" y1="0" x2="98" y2="20"/><path d="M92 24h12l-2-4h-8z" fill="#e9d6a7"/><path d="M91 24q-3 14 2 24h10q5-10 2-24z" fill="rgba(233,214,167,.18)"/><line x1="98" y1="24" x2="98" y2="48"/><line x1="93.5" y1="34" x2="102.5" y2="34"/><path d="M93 48h10l-2 4h-6z" fill="#e9d6a7"/></g><circle cx="98" cy="38" r="3" fill="#f5d77e" opacity=".75"/></svg><div class="wrap" id="hd"><div class="top"><h1>هدفي</h1></div></div></header>
 <main><div class="wrap" id="mn"></div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="zm" hidden></div>
@@ -634,13 +634,13 @@ let lastBars='';
 function setBars(eth){const dk=eth==='light'?'LIGHT':'DARK',col=eth==='light'?'#efe5cf':eth==='ramadan'?'#0f1d42':'#0c4a40';
  const m=document.querySelector('meta[name=theme-color]');if(m&&m.setAttribute)m.setAttribute('content',col);
  if(lastBars===dk)return;lastBars=dk;try{const SB=plug('SystemBars');if(SB&&SB.setStyle)SB.setStyle({style:dk,bar:'StatusBar'}).catch(()=>{})}catch(e){}}
-const THS=[['auto',L('أخضر','Green'),'#0c4a40','#e6d5b0'],['light',L('فاتح','Light'),'#efe5cf','#0c4a40'],['dark',L('داكن','Dark'),'#0d1614','#58d0a0'],['ramadan',L('رمضان','Ramadan'),'#13234d','#e9d6a7']];
+const THS=()=>[['auto',L('أخضر','Green'),'#0c4a40','#e6d5b0'],['light',L('فاتح','Light'),'#efe5cf','#0c4a40'],['dark',L('داكن','Dark'),'#0d1614','#58d0a0'],['ramadan',L('رمضان','Ramadan'),'#13234d','#e9d6a7']];
 function bodyMore(){const r=S.set.rem,th=S.set.theme,hadj=S.set.hadj||0;
  const lg=lang();return `<div class="card"><h3>اللغة · Language</h3><div class="chips"><button data-a="lang" data-v="ar" aria-pressed="${lg==='ar'}" lang="ar">العربية</button><button data-a="lang" data-v="en" aria-pressed="${lg==='en'}" lang="en">English</button></div></div>
  <div class="card"><h3>${L('التذكير اليومي','Daily reminder')}</h3><label class="sw"><span>${L('ذكّرني بمتابعة أهدافي كل يوم','Remind me to check my goals every day')}</span><input type="checkbox" data-a="remon"${r.on?' checked':''}></label>
  <div class="fld"><span>${L('وقت التذكير','Reminder time')}</span><input type="time" data-a="remt" value="${pad(r.h)}:${pad(r.m)}"${r.on?'':' disabled'}></div>${isApp()?'':`<p class="small" style="margin:0">${L('التذكير يعمل في تطبيق الموبايل فقط.','Reminders work in the phone app only.')}</p>`}</div>
  <div class="card"><h3>${L('التهنئة','Celebration')}</h3><label class="sw"><span>${L('صوت تهنئة عند إكمال أهداف اليوم 100%','Play a sound when you finish 100% of the day')}</span><input type="checkbox" data-a="sndon"${S.set.snd===false?'':' checked'}></label></div>
- <div class="card"><h3>${L('الثيم','Theme')}</h3><div class="chips thc">${THS.map(([k,n,a,b])=>`<button data-a="theme" data-v="${k}" aria-pressed="${effTheme()===k}"><i class="sw2" style="background:linear-gradient(135deg,${a} 55%,${b} 55%)"></i>${n}</button>`).join('')}</div>
+ <div class="card"><h3>${L('الثيم','Theme')}</h3><div class="chips thc">${THS().map(([k,n,a,b])=>`<button data-a="theme" data-v="${k}" aria-pressed="${effTheme()===k}"><i class="sw2" style="background:linear-gradient(135deg,${a} 55%,${b} 55%)"></i>${n}</button>`).join('')}</div>
  <p class="small" style="margin:8px 0 0">${L('«أخضر» يتبع وضع الموبايل الفاتح أو الداكن.','“Green” follows your phone’s light or dark mode.')}</p>
  <label class="sw" style="margin-top:10px"><span>${L('ثيم رمضان تلقائيًا من أول رمضان حتى ثالث أيام العيد','Use the Ramadan theme from the first day of Ramadan to the third day of Eid')}</span><input type="checkbox" data-a="rmauto"${S.set.rmAuto===false?'':' checked'}></label></div>
  <div class="card"><h3>${L('التاريخ الهجري','Hijri date')}</h3><p class="small" style="margin:0">${EN?`Today is ${esc(hjText(now()))}. If the month starts on a different day where you live than the Umm al-Qura calendar, adjust by one day.`:`اليوم ${esc(hjText(now()))}. لو بداية الشهر في بلدك مختلفة عن تقويم أم القرى، عدّل بيوم.`}</p><div class="chips">${[[-1,L('−1 يوم','−1 day')],[0,L('بدون تعديل','No change')],[1,L('+1 يوم','+1 day')]].map(([k,n])=>`<button data-a="hadj" data-v="${k}" aria-pressed="${hadj===k}">${n}</button>`).join('')}</div></div>
