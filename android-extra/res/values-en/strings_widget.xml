@@ -13,4 +13,7 @@
     <string name="w_sample_g1">○  Daily Quran reading</string>
     <string name="w_sample_g2">○  Walk 30 minutes</string>
     <string name="w_sample_g3"></string>
+    <string name="w_goal_label">One goal</string>
+    <string name="w_goal_desc">Progress of one goal you pick</string>
+    <string name="w_sample_goal">Perform Umrah</string>
 </resources>

@@ -231,7 +231,7 @@ body.onb nav{display:none}body.onb{padding-bottom:24px}
 <script>
 {
 'use strict';
-const VER='1.0.8';
+const VER='1.0.9';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -325,7 +325,14 @@ function flushNative(){const Pr=plug('Preferences');if(Pr)try{Pr.set({key:SK,val
 function widgetData(){const T=now(),gs=[];
  for(const g of S.goals){if(!isDaily(g))continue;let m=127;if(g.f==='d'&&g.days&&g.days.length){m=0;for(const x of g.days)m|=1<<x}gs.push({n:gN(g),m,x:+dv(T,g).toFixed(3)})}
  let rs=null,rl=30;const r=rmOf(T);if(r){rs=r.start;rl=r.len}else{for(let i=1;i<=400;i++){const x=add(T,i),h=hj(x);if(h.m===9&&h.d===1){rs=x;rl=hj(add(x,29)).m===9?30:29;break}}}
- const y=yr();return {v:1,d:key(T),en:EN?1:0,g:gs,yp:pctY(),y,ys:key(D(y,0,1)),ye:key(D(y+1,0,1)),rs:rs?key(rs):'',rl}}
+ const al=[];for(const g of S.goals){if(g.c&&pk(g.c)>T)continue;const t=tgt(g);let c,e,o=0;
+  if(g.f==='y'){c=ycV(g);e=key(D(yr(),11,31))}
+  else if(g.f==='w'){const ws=wStart(T);c=wCount(ws,g);e=key(add(ws,6))}
+  else if(g.f==='m'){c=mCount(T.getFullYear(),T.getMonth(),g);e=key(D(T.getFullYear(),T.getMonth()+1,0))}
+  else{c=val(T,g);e=key(T);o=onDay(g,T)?0:1}
+  const pr=g.f==='y'||g.f==='w'||g.f==='m'?Math.min(c/t,1):dv(T,g);
+  al.push({i:g.id,n:gN(g),a:AN[g.a]||'',f:g.f,c:+(+c).toFixed(2),t,p:+pr.toFixed(3),e,o,dl:g.f==='d'?1:0})}
+ const y=yr();return {v:2,d:key(T),en:EN?1:0,g:gs,al,yp:pctY(),y,ys:key(D(y,0,1)),ye:key(D(y+1,0,1)),rs:rs?key(rs):'',rl}}
 function pushWidget(){const W=plug('HadafiWidget');if(!W||!W.update)return;try{W.update({data:JSON.stringify(widgetData())}).catch(()=>{})}catch(e){}}
 function save(){S.t=Date.now();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flushNative,400)}
 const buzz=strong=>{const H=plug('Haptics');try{if(H){strong?H.vibrate({duration:350}):H.impact({style:'LIGHT'});return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(strong?[400,120,400]:15)}catch(e){}};
@@ -383,7 +390,7 @@ const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0
 const inA=a=>S.goals.filter(g=>g.a===a);
 const pctA=a=>avg(inA(a).map(pctG));
 const pctY=()=>avg(AR.map(pctA));
-function dayScore(d){let n=0,t=0;for(const g of S.goals){if(!isDaily(g)||!onDay(g,d))continue;if(g.c&&pk(g.c)>d)continue;t++;n+=dv(d,g)}return t?n/t:null}
+function dayScore(d){let n=0,t=0;for(const g of S.goals){if(!isDaily(g)||!onDay(g,d))continue;if(g.c&&pk(g.c)>d)continue;t++;if(done(d,g))n++}return t?n/t:null}
 const P=x=>x==null?'—':Math.round(x*100)+'%';
 function unit(n,u){if(EN){const w={d:'day',w:'week',m:'month',min:'minute'}[u];return n===0?'0':n+' '+w+(n===1?'':'s')}const W={d:['يوم','يومان','أيام','يومًا'],w:['أسبوع','أسبوعان','أسابيع','أسبوعًا'],m:['شهر','شهران','أشهر','شهرًا'],min:['دقيقة','دقيقتان','دقائق','دقيقة']}[u];if(n===0)return '0';if(n===1)return W[0]+' واحد';if(n===2)return W[1];if(n<=10)return n+' '+W[2];return n+' '+W[3]}
 const su=g=>g.f==='w'||(g.f==='d'&&g.days&&g.days.length===1)?'w':g.f==='m'?'m':'d';

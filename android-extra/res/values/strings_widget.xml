@@ -13,4 +13,7 @@
     <string name="w_sample_g1">○  ورد القرآن اليومي</string>
     <string name="w_sample_g2">○  المشي 30 دقيقة</string>
     <string name="w_sample_g3"></string>
+    <string name="w_goal_label">هدف واحد</string>
+    <string name="w_goal_desc">تقدّم هدف واحد تختاره</string>
+    <string name="w_sample_goal">أداء العمرة</string>
 </resources>

@@ -26,7 +26,7 @@ import org.json.JSONObject;
 /** Draws the three home-screen widgets from the summary the app saves. */
 public final class HadafiWidgets {
     static final String PREFS = "hadafi_widget";
-    static final int TODAY = 0, LIST = 1, YEAR = 2;
+    static final int TODAY = 0, LIST = 1, YEAR = 2, GOAL = 3;
 
     private HadafiWidgets() {}
 
@@ -41,13 +41,14 @@ public final class HadafiWidgets {
         update(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetToday.class)), TODAY);
         update(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetList.class)), LIST);
         update(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetYear.class)), YEAR);
+        update(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetGoal.class)), GOAL);
     }
 
     static void update(Context c, AppWidgetManager m, int[] ids, int kind) {
         if (ids == null || ids.length == 0) return;
         for (int id : ids) {
             try {
-                m.updateAppWidget(id, build(c, kind));
+                m.updateAppWidget(id, kind == GOAL ? buildGoal(c, id) : build(c, kind));
             } catch (Exception e) {
                 // keep the last good view
             }
@@ -112,6 +113,10 @@ public final class HadafiWidgets {
     }
 
     static Bitmap ring(Context c, double p) {
+        return ring(c, p, null);
+    }
+
+    static Bitmap ring(Context c, double p, String sub) {
         float dp = c.getResources().getDisplayMetrics().density;
         int s = Math.max(64, Math.round(92 * dp));
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
@@ -136,7 +141,20 @@ public final class HadafiWidgets {
         tp.setTextSize(23 * dp);
         String txt = p < 0 ? "—" : Math.round(v * 100) + "%";
         Paint.FontMetrics fm = tp.getFontMetrics();
-        cv.drawText(txt, s / 2f, s / 2f - (fm.ascent + fm.descent) / 2f, tp);
+        if (sub == null || sub.isEmpty()) {
+            cv.drawText(txt, s / 2f, s / 2f - (fm.ascent + fm.descent) / 2f, tp);
+            return b;
+        }
+        tp.setTextSize(21 * dp);
+        fm = tp.getFontMetrics();
+        cv.drawText(txt, s / 2f, s / 2f - 3 * dp, tp);
+        Paint sp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        sp.setColor(0xCCFFFFFF);
+        sp.setTextAlign(Paint.Align.CENTER);
+        sp.setTextSize(12 * dp);
+        float maxW = 2 * r - 2 * w;
+        while (sp.measureText(sub) > maxW && sp.getTextSize() > 7 * dp) sp.setTextSize(sp.getTextSize() - dp);
+        cv.drawText(sub, s / 2f, s / 2f + 13 * dp, sp);
         return b;
     }
 
@@ -180,7 +198,7 @@ public final class HadafiWidgets {
                 else left.add(g.optString("n", ""));
             }
         }
-        double p = t > 0 ? sum / t : -1;
+        double p = t > 0 ? (double) n / t : -1;
         rv.setImageViewBitmap(R.id.w_ring, ring(c, p));
 
         String count;
@@ -260,5 +278,72 @@ public final class HadafiWidgets {
         rv.setViewVisibility(R.id.w_l2, l2.isEmpty() ? View.GONE : View.VISIBLE);
         rv.setTextViewText(R.id.w_l3, l3);
         rv.setViewVisibility(R.id.w_l3, l3.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    // ---------- one goal (1x1) ----------
+    static String goalKey(int id) {
+        return "goal_" + id;
+    }
+
+    static void setGoal(Context c, int id, String goalId) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(goalKey(id), goalId).apply();
+    }
+
+    static void forget(Context c, int[] ids) {
+        android.content.SharedPreferences.Editor e = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        for (int id : ids) e.remove(goalKey(id));
+        e.apply();
+    }
+
+    static JSONObject findGoal(JSONObject d, String gid) {
+        JSONArray al = d != null ? d.optJSONArray("al") : null;
+        if (al == null || gid == null) return null;
+        for (int i = 0; i < al.length(); i++) {
+            JSONObject g = al.optJSONObject(i);
+            if (g != null && gid.equals(g.optString("i"))) return g;
+        }
+        return null;
+    }
+
+    static String num(double v) {
+        if (Math.abs(v - Math.rint(v)) < 0.005) return String.valueOf((long) Math.rint(v));
+        return String.format(Locale.US, "%.1f", v);
+    }
+
+    static RemoteViews buildGoal(Context c, int id) {
+        JSONObject d = data(c);
+        boolean en = d != null ? d.optInt("en", 0) == 1 : !"ar".equals(Locale.getDefault().getLanguage());
+        RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_goal);
+        Intent it = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (it == null) it = new Intent(c, MainActivity.class);
+        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent pi = PendingIntent.getActivity(c, 1000 + id, it,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        rv.setOnClickPendingIntent(R.id.w_root, pi);
+
+        String gid = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(goalKey(id), null);
+        JSONObject g = findGoal(d, gid);
+        if (g == null) {
+            rv.setImageViewBitmap(R.id.w_ring, ring(c, -1));
+            rv.setTextViewText(R.id.w_l1, d == null ? (en ? "Open Hadafi" : "افتح هدفي") : (en ? "Pick a goal" : "اختر هدفًا"));
+            return rv;
+        }
+        String tk = today();
+        boolean stale = dayNum(tk) > dayNum(g.optString("e", tk));
+        double p = stale ? 0 : g.optDouble("p", 0);
+        double cnt = stale ? 0 : g.optDouble("c", 0);
+        double t = g.optDouble("t", 1);
+        String sub;
+        if (g.optInt("o", 0) == 1 && !stale) {
+            p = -1;
+            sub = en ? "Rest day" : "راحة اليوم";
+        } else if (g.optInt("dl", 0) == 1) {
+            sub = p >= 0.999 ? "✓" : "";
+        } else {
+            sub = num(Math.min(cnt, 999999)) + "/" + num(t);
+        }
+        rv.setImageViewBitmap(R.id.w_ring, ring(c, p, sub));
+        rv.setTextViewText(R.id.w_l1, g.optString("n", ""));
+        return rv;
     }
 }

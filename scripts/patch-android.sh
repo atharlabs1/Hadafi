@@ -46,7 +46,7 @@ if ! grep -q 'WidgetToday' "$MANIFEST"; then
 import sys
 p=sys.argv[1]; s=open(p).read()
 rec=''
-for n,k in (('Today','today'),('List','list'),('Year','year')):
+for n,k in (('Today','today'),('List','list'),('Year','year'),('Goal','goal')):
     rec+=f"""        <receiver android:name=".Widget{n}" android:exported="false" android:label="@string/w_{k}_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -54,6 +54,12 @@ for n,k in (('Today','today'),('List','list'),('Year','year')):
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_{k}_info" />
         </receiver>
 """
+rec+='''        <activity android:name=".WidgetGoalConfig" android:exported="true" android:label="@string/w_goal_label" android:theme="@android:style/Theme.Material.NoActionBar" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+'''
 i=s.rindex('</application>'); s=s[:i]+rec+'    '+s[i:]
 open(p,'w').write(s)
 PY
