@@ -1,0 +1,16 @@
+name: shots
+on: workflow_dispatch
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save puppeteer-core@23
+      - run: mkdir -p shots && CHROME=$(which google-chrome) node tools/shots.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
