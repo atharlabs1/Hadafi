@@ -63,8 +63,14 @@ public class DailyService extends RemoteViewsService {
                 Intent fill = new Intent();
                 fill.putExtra("gid", w.i);
                 fill.putExtra("day", w.day);
+                fill.putExtra("m", "tap");
                 rv.setOnClickFillInIntent(R.id.w_chk, fill);
             }
+            Intent ed = new Intent();
+            ed.putExtra("gid", w.i);
+            ed.putExtra("day", w.day);
+            ed.putExtra("m", "edit");
+            rv.setOnClickFillInIntent(R.id.w_txt, ed);
             return rv;
         }
 

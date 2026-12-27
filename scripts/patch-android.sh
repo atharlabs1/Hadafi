@@ -64,6 +64,8 @@ rec+='''        <service android:name=".DailyService" android:exported="false" a
             </intent-filter>
         </receiver>
 '''
+rec+='''        <activity android:name=".WidgetInput" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="" android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+'''
 rec+='''        <activity android:name=".WidgetGoalConfig" android:exported="true" android:label="@string/w_goal_label" android:theme="@android:style/Theme.Material.NoActionBar" android:excludeFromRecents="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />

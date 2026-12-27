@@ -130,13 +130,23 @@ public final class HadafiWidgets {
     }
 
     static double xOf(String f, double r, double t) {
-        if ("d".equals(f)) return r > 0 ? 1 : 0;
+        if ("d".equals(f) || "w".equals(f) || "m".equals(f)) return r > 0 ? 1 : 0;
         if ("p".equals(f)) return Integer.bitCount((int) r) / 5.0;
         return t > 0 ? Math.min(r / t, 1) : 0;
     }
 
     static String steps(double v) {
         return String.format(Locale.US, "%,d", Math.round(v));
+    }
+
+    /** Weekly and monthly goals show on a day only when they are still due that day, or were done that day. */
+    static boolean due(JSONObject d, JSONObject g, String dk) {
+        String f = g.optString("f", "d");
+        if (!"w".equals(f) && !"m".equals(f)) return true;
+        long idx = dayNum(d.optString("d", "")) - dayNum(dk);
+        if (idx < 0) return true;
+        JSONArray u = g.optJSONArray("u");
+        return u != null && idx < u.length() && u.optInt((int) idx, 0) == 1;
     }
 
     static class Row {
@@ -197,6 +207,7 @@ public final class HadafiWidgets {
             JSONObject g = gs.optJSONObject(k);
             if (g == null || !g.has("i")) continue;
             if ((g.optInt("m", 127) & (1 << dow)) == 0) continue;
+            if (!due(d, g, tk)) continue;
             String gc = g.optString("c", "");
             if (!gc.isEmpty() && gc.compareTo(tk) > 0) continue;
             Row w = new Row();
@@ -208,7 +219,7 @@ public final class HadafiWidgets {
             w.t = g.optDouble("t", 1);
             w.r = rawOn(c, d, g, tk);
             w.x = xOf(w.f, w.r, w.t);
-            if ("d".equals(w.f)) w.prog = g.optString("a", "");
+            if ("d".equals(w.f) || "w".equals(w.f) || "m".equals(w.f)) w.prog = g.optString("a", "");
             else if ("p".equals(w.f)) w.prog = Integer.bitCount((int) w.r) + "/5";
             else if ("s".equals(w.f)) w.prog = steps(w.r) + "/" + steps(w.t);
             else w.prog = num(w.r) + "/" + num(w.t);
@@ -230,7 +241,7 @@ public final class HadafiWidgets {
         for (Row w : rows(c, off)) {
             if (!gid.equals(w.i)) continue;
             double v;
-            if ("d".equals(w.f)) v = w.r > 0 ? 0 : 1;
+            if ("d".equals(w.f) || "w".equals(w.f) || "m".equals(w.f)) v = w.r > 0 ? 0 : 1;
             else if ("c".equals(w.f) || "q".equals(w.f)) v = w.r + 1;
             else if ("p".equals(w.f)) {
                 int b = (int) w.r;
@@ -282,9 +293,9 @@ public final class HadafiWidgets {
         rv.setRemoteAdapter(R.id.w_list, svc);
         rv.setEmptyView(R.id.w_list, R.id.w_empty);
 
-        Intent tp = new Intent(c, WidgetDaily.class).setAction(TAP);
+        Intent tp = new Intent(c, WidgetInput.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         int fl = PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-        rv.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(c, 3000 + id, tp, fl));
+        rv.setPendingIntentTemplate(R.id.w_list, PendingIntent.getActivity(c, 3000 + id, tp, fl));
         return rv;
     }
 
@@ -447,6 +458,7 @@ public final class HadafiWidgets {
                 JSONObject g = gs.optJSONObject(i);
                 if (g == null) continue;
                 if ((g.optInt("m", 127) & (1 << dow)) == 0) continue;
+                if (!due(d, g, tk)) continue;
                 double x = g.has("i") ? xOf(g.optString("f", "d"), raw(c, g, tk, fresh), g.optDouble("t", 1)) : (fresh ? g.optDouble("x", 0) : 0);
                 t++;
                 sum += x;
