@@ -13,6 +13,8 @@ sed -i -E "s/versionName \"[^\"]*\"/versionName \"${VERSION_NAME}\"/" "$APP/buil
 MANIFEST="$APP/src/main/AndroidManifest.xml"
 grep -q POST_NOTIFICATIONS "$MANIFEST" || \
   sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' "$MANIFEST"
+grep -q ACTIVITY_RECOGNITION "$MANIFEST" || \
+  sed -i 's#</manifest>#    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />\n</manifest>#' "$MANIFEST"
 grep -q RECEIVE_BOOT_COMPLETED "$MANIFEST" || \
   sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n</manifest>#' "$MANIFEST"
 
@@ -46,7 +48,7 @@ if ! grep -q 'WidgetToday' "$MANIFEST"; then
 import sys
 p=sys.argv[1]; s=open(p).read()
 rec=''
-for n,k in (('Today','today'),('List','list'),('Year','year'),('Goal','goal')):
+for n,k in (('Today','today'),('List','list'),('Year','year'),('Goal','goal'),('Daily','daily')):
     rec+=f"""        <receiver android:name=".Widget{n}" android:exported="false" android:label="@string/w_{k}_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -54,6 +56,14 @@ for n,k in (('Today','today'),('List','list'),('Year','year'),('Goal','goal')):
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_{k}_info" />
         </receiver>
 """
+rec+='''        <service android:name=".DailyService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <receiver android:name=".StepsReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+'''
 rec+='''        <activity android:name=".WidgetGoalConfig" android:exported="true" android:label="@string/w_goal_label" android:theme="@android:style/Theme.Material.NoActionBar" android:excludeFromRecents="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />

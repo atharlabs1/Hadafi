@@ -26,7 +26,8 @@ import org.json.JSONObject;
 /** Draws the three home-screen widgets from the summary the app saves. */
 public final class HadafiWidgets {
     static final String PREFS = "hadafi_widget";
-    static final int TODAY = 0, LIST = 1, YEAR = 2, GOAL = 3;
+    static final int TODAY = 0, LIST = 1, YEAR = 2, GOAL = 3, DAILY = 4;
+    static final String TAP = "com.atharlabs.hadafi.WIDGET_TAP";
 
     private HadafiWidgets() {}
 
@@ -42,6 +43,170 @@ public final class HadafiWidgets {
         update(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetList.class)), LIST);
         update(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetYear.class)), YEAR);
         update(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetGoal.class)), GOAL);
+        updateDaily(c, m, m.getAppWidgetIds(new ComponentName(c, WidgetDaily.class)));
+    }
+
+    static void updateDaily(Context c, AppWidgetManager m, int[] ids) {
+        if (ids == null || ids.length == 0) return;
+        for (int id : ids) {
+            try {
+                m.updateAppWidget(id, buildDaily(c, id));
+            } catch (Exception e) {
+                // keep the last good view
+            }
+        }
+        try {
+            m.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
+        } catch (Exception e) {
+            // ignore
+        }
+    }
+
+    // ---------- taps on the widget, waiting for the app to pick them up ----------
+    static JSONArray pend(Context c) {
+        try {
+            String s = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("pend", null);
+            return s == null ? new JSONArray() : new JSONArray(s);
+        } catch (Exception e) {
+            return new JSONArray();
+        }
+    }
+
+    static synchronized void addPend(Context c, String d, String gid, double v) {
+        JSONArray a = pend(c), out = new JSONArray();
+        try {
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                if (d.equals(o.optString("d")) && gid.equals(o.optString("i"))) continue;
+                out.put(o);
+            }
+            JSONObject o = new JSONObject();
+            o.put("d", d);
+            o.put("i", gid);
+            o.put("v", v);
+            out.put(o);
+        } catch (Exception e) {
+            // ignore
+        }
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("pend", out.toString()).apply();
+    }
+
+    static synchronized JSONArray takePend(Context c) {
+        JSONArray a = pend(c);
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("pend").apply();
+        return a;
+    }
+
+    /** Today's raw value for one goal: a tap on the widget wins, then what the app saved today. */
+    static double raw(Context c, JSONObject g, String tk, boolean fresh) {
+        String gid = g.optString("i", "");
+        double r = fresh ? g.optDouble("r", 0) : 0;
+        if (!gid.isEmpty()) {
+            JSONArray a = pend(c);
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o != null && tk.equals(o.optString("d")) && gid.equals(o.optString("i"))) r = o.optDouble("v", r);
+            }
+        }
+        if ("s".equals(g.optString("f"))) r = Math.max(r, StepStore.todaySteps(c));
+        return r;
+    }
+
+    static double xOf(String f, double r, double t) {
+        if ("d".equals(f)) return r > 0 ? 1 : 0;
+        if ("p".equals(f)) return Integer.bitCount((int) r) / 5.0;
+        return t > 0 ? Math.min(r / t, 1) : 0;
+    }
+
+    static String steps(double v) {
+        return String.format(Locale.US, "%,d", Math.round(v));
+    }
+
+    static class Row {
+        String i, n, f, prog;
+        double r, t, x;
+    }
+
+    /** Today's daily goals, in the app's order. */
+    static List<Row> rows(Context c) {
+        List<Row> out = new ArrayList<>();
+        JSONObject d = data(c);
+        JSONArray gs = d != null ? d.optJSONArray("g") : null;
+        if (gs == null) return out;
+        String tk = today();
+        boolean fresh = tk.equals(d.optString("d", ""));
+        int dow = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1;
+        for (int k = 0; k < gs.length(); k++) {
+            JSONObject g = gs.optJSONObject(k);
+            if (g == null || !g.has("i")) continue;
+            if ((g.optInt("m", 127) & (1 << dow)) == 0) continue;
+            Row w = new Row();
+            w.i = g.optString("i");
+            w.n = g.optString("n", "");
+            w.f = g.optString("f", "d");
+            w.t = g.optDouble("t", 1);
+            w.r = raw(c, g, tk, fresh);
+            w.x = xOf(w.f, w.r, w.t);
+            if ("d".equals(w.f)) w.prog = "";
+            else if ("p".equals(w.f)) w.prog = Integer.bitCount((int) w.r) + "/5";
+            else if ("s".equals(w.f)) w.prog = steps(w.r) + "/" + steps(w.t);
+            else w.prog = num(w.r) + "/" + num(w.t);
+            out.add(w);
+        }
+        return out;
+    }
+
+    /** A tap on a goal's circle: tick or untick, add one to a count, or mark the next prayer. */
+    static void tap(Context c, String gid) {
+        if (gid == null) return;
+        for (Row w : rows(c)) {
+            if (!gid.equals(w.i)) continue;
+            double v;
+            if ("d".equals(w.f)) v = w.r > 0 ? 0 : 1;
+            else if ("c".equals(w.f) || "q".equals(w.f)) v = w.r + 1;
+            else if ("p".equals(w.f)) {
+                int b = (int) w.r;
+                if (b >= 31) return;
+                int bit = 0;
+                while (bit < 5 && (b & (1 << bit)) != 0) bit++;
+                v = b | (1 << bit);
+            } else return;
+            addPend(c, today(), gid, v);
+            updateAll(c);
+            return;
+        }
+    }
+
+    static RemoteViews buildDaily(Context c, int id) {
+        JSONObject d = data(c);
+        boolean en = d != null ? d.optInt("en", 0) == 1 : !"ar".equals(Locale.getDefault().getLanguage());
+        RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_daily);
+        Intent it = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (it == null) it = new Intent(c, MainActivity.class);
+        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent open = PendingIntent.getActivity(c, 2000 + id, it,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        rv.setOnClickPendingIntent(R.id.w_head, open);
+        rv.setOnClickPendingIntent(R.id.w_empty, open);
+
+        List<Row> rs = rows(c);
+        int n = 0;
+        for (Row w : rs) if (w.x >= 0.999) n++;
+        rv.setTextViewText(R.id.w_title, en ? "Today" : "أهداف اليوم");
+        rv.setTextViewText(R.id.w_sub, rs.isEmpty() ? "" : n + "/" + rs.size());
+        rv.setTextViewText(R.id.w_empty, d == null ? (en ? "Open Hadafi" : "افتح هدفي") : (en ? "No goals today" : "لا أهداف اليوم"));
+
+        Intent svc = new Intent(c, DailyService.class);
+        svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+        svc.setData(android.net.Uri.parse("hadafi://daily/" + id));
+        rv.setRemoteAdapter(R.id.w_list, svc);
+        rv.setEmptyView(R.id.w_list, R.id.w_empty);
+
+        Intent tp = new Intent(c, WidgetDaily.class).setAction(TAP);
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+        rv.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(c, 3000 + id, tp, fl));
+        return rv;
     }
 
     static void update(Context c, AppWidgetManager m, int[] ids, int kind) {
@@ -191,7 +356,7 @@ public final class HadafiWidgets {
                 JSONObject g = gs.optJSONObject(i);
                 if (g == null) continue;
                 if ((g.optInt("m", 127) & (1 << dow)) == 0) continue;
-                double x = fresh ? g.optDouble("x", 0) : 0;
+                double x = g.has("i") ? xOf(g.optString("f", "d"), raw(c, g, tk, fresh), g.optDouble("t", 1)) : (fresh ? g.optDouble("x", 0) : 0);
                 t++;
                 sum += x;
                 if (x >= 0.999) n++;
@@ -333,8 +498,16 @@ public final class HadafiWidgets {
         double p = stale ? 0 : g.optDouble("p", 0);
         double cnt = stale ? 0 : g.optDouble("c", 0);
         double t = g.optDouble("t", 1);
+        String f = g.optString("f", "");
+        if (g.has("r") && "dcpqs".contains(f) && f.length() == 1) {
+            double r = raw(c, g, tk, !stale);
+            p = xOf(f, r, t);
+            cnt = "p".equals(f) ? Integer.bitCount((int) r) : r;
+        }
         String sub;
-        if (g.optInt("o", 0) == 1 && !stale) {
+        if ("s".equals(f) && !(g.optInt("o", 0) == 1 && !stale)) {
+            sub = steps(cnt);
+        } else if (g.optInt("o", 0) == 1 && !stale) {
             p = -1;
             sub = en ? "Rest day" : "راحة اليوم";
         } else if (g.optInt("dl", 0) == 1) {

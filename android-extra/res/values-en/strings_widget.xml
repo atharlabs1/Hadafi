@@ -16,4 +16,10 @@
     <string name="w_goal_label">One goal</string>
     <string name="w_goal_desc">Progress of one goal you pick</string>
     <string name="w_sample_goal">Perform Umrah</string>
+    <string name="w_daily_label">Today\'s goals with ticks</string>
+    <string name="w_daily_desc">All of today\'s goals, tick them from the home screen</string>
+    <string name="w_open">Open Hadafi</string>
+    <string name="w_sample_d1">✓  Morning azkar</string>
+    <string name="w_sample_d2">○  Drink water  5/8</string>
+    <string name="w_sample_d3">○  Daily steps  4,210/8,000</string>
 </resources>

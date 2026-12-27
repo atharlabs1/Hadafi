@@ -270,6 +270,16 @@ nav button[aria-current] svg{animation:navb .45s cubic-bezier(.3,1.6,.5,1)}@keyf
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:380px){.ring{width:112px;height:112px}.ring b{font-size:28px}.ring small{top:calc(50% + 18px);font-size:12px}.hero{gap:12px}}
+.stv{margin:10px 0 6px;font-size:14px}.stv b{font-size:28px;font-weight:700;direction:ltr;unicode-bidi:isolate}
+.gbt{display:flex;gap:6px;flex:none}
+.det .ring{margin:2px auto 8px}
+.mbars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:118px;margin-top:6px}
+.mbars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.mbars i{display:block;width:72%;border-radius:4px 4px 2px 2px;background:var(--ok)}
+.mbars i.no{background:var(--track)}
+.mbars b{font-size:9px;font-weight:600;opacity:.8;margin-bottom:2px;direction:ltr}
+.mbars span{font-size:9px;opacity:.75;margin-top:3px;white-space:nowrap;overflow:hidden;max-width:100%}
+.chart .tg{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:5 4;opacity:.9}
 </style>
 </head>
 <body>
@@ -290,7 +300,7 @@ nav button[aria-current] svg{animation:navb .45s cubic-bezier(.3,1.6,.5,1)}@keyf
 <script>
 {
 'use strict';
-const VER='1.0.15';
+const VER='1.0.16';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -376,6 +386,8 @@ const TPL=[
 {tk:'sadaqa',a:'din',n:'الصدقة',f:'w',t:1,e:'Charity (Sadaqah)'},
 {tk:'umrah',a:'din',n:'أداء العمرة',f:'y',t:1,u:'عمرة',e:'Perform Umrah',ue:'umrah'},
 {tk:'walk',a:'sih',n:'المشي 30 دقيقة',f:'d',tm:30,def:1,e:'Walk 30 minutes'},
+{tk:'steps',a:'sih',n:'خطوات اليوم',f:'s',t:8000,u:'خطوة',e:'Daily steps',ue:'step'},
+{tk:'weight',a:'sih',n:'الوصول للوزن المستهدف',f:'k',u:'كجم',e:'Reach my target weight',ue:'kg'},
 {tk:'sport',a:'sih',n:'الرياضة',f:'w',t:3,def:1,e:'Exercise'},
 {tk:'water',a:'sih',n:'شرب الماء',f:'c',t:8,u:'كوب',def:1,e:'Drink water',ue:'cup'},
 {tk:'sleep',a:'sih',n:'النوم مبكرًا',f:'d',e:'Sleep early'},
@@ -404,7 +416,7 @@ const tU=t=>t.u==null?t.u:(EN&&t.ue!=null?t.ue:t.u);
 const gN=g=>{const t=g&&g.tk&&TM[g.tk];return t&&(g.n===t.n||g.n===t.e)?tN(t):(g?g.n:'')};
 const plU=(u,n)=>{if(!EN||!u||n===1||/[sz]$/i.test(u)||/\s/.test(u))return u;if(/[^aeiou]y$/i.test(u))return u.slice(0,-1)+'ies';if(/(x|ch|sh)$/i.test(u))return u+'es';return u+'s'};
 const gU=g=>{const t=g&&g.tk&&TM[g.tk];return t&&t.u!=null&&(g.u===t.u||g.u===t.ue)?tU(t):(g?g.u:'')};
-let FN={d:'يومي',c:'عدد يومي',w:'مرات في الأسبوع',m:'مرات في الشهر',y:'هدف السنة',p:'الصلوات الخمس',q:'صفحات قرآن يومية'};
+let FN={d:'يومي',c:'عدد يومي',w:'مرات في الأسبوع',m:'مرات في الشهر',y:'هدف السنة',p:'الصلوات الخمس',q:'صفحات قرآن يومية',s:'خطوات يومية',k:'متابعة الوزن'};
 
 // ---------- state ----------
 const SK='hadafi-v1';
@@ -424,15 +436,16 @@ let saveT=0;
 function flushNative(){const Pr=plug('Preferences');if(Pr)try{Pr.set({key:SK,value:JSON.stringify(S)}).catch(()=>{})}catch(e){}pushWidget()}
 // Home-screen widgets: a small summary the Android widgets read.
 function widgetData(){const T=now(),gs=[];
- for(const g of S.goals){if(!isDaily(g))continue;let m=127;if(g.f==='d'&&g.days&&g.days.length){m=0;for(const x of g.days)m|=1<<x}gs.push({n:gN(g),m,x:+dv(T,g).toFixed(3)})}
+ for(const g of S.goals){if(!isDaily(g))continue;let m=127;if(g.f==='d'&&g.days&&g.days.length){m=0;for(const x of g.days)m|=1<<x}gs.push({i:g.id,f:g.f,n:gN(g),m,x:+dv(T,g).toFixed(3),r:+cell(T,g.id)||0,t:tgt(g)})}
  let rs=null,rl=30;const r=rmOf(T);if(r){rs=r.start;rl=r.len}else{for(let i=1;i<=400;i++){const x=add(T,i),h=hj(x);if(h.m===9&&h.d===1){rs=x;rl=hj(add(x,29)).m===9?30:29;break}}}
  const al=[];for(const g of S.goals){if(g.c&&pk(g.c)>T)continue;const t=tgt(g);let c,e,o=0;
   if(g.f==='y'){c=ycV(g);e=key(D(yr(),11,31))}
+  else if(g.f==='k'){c=wCur(g)||0;e='9999-12-31'}
   else if(g.f==='w'){const ws=wStart(T);c=wCount(ws,g);e=key(add(ws,6))}
   else if(g.f==='m'){c=mCount(T.getFullYear(),T.getMonth(),g);e=key(D(T.getFullYear(),T.getMonth()+1,0))}
   else{c=val(T,g);e=key(T);o=onDay(g,T)?0:1}
-  const pr=g.f==='y'||g.f==='w'||g.f==='m'?Math.min(c/t,1):dv(T,g);
-  al.push({i:g.id,n:gN(g),a:AN[g.a]||'',f:g.f,c:+(+c).toFixed(2),t,p:+pr.toFixed(3),e,o,dl:g.f==='d'?1:0})}
+  const pr=g.f==='k'?(wProg(g)||0):g.f==='y'||g.f==='w'||g.f==='m'?Math.min(c/t,1):dv(T,g);
+  al.push({i:g.id,n:gN(g),a:AN[g.a]||'',f:g.f,c:+(+c).toFixed(2),t,p:+pr.toFixed(3),e,o,dl:g.f==='d'?1:0,r:+cell(T,g.id)||0})}
  const y=yr();return {v:2,d:key(T),en:EN?1:0,g:gs,al,yp:pctY(),y,ys:key(D(y,0,1)),ye:key(D(y+1,0,1)),rs:rs?key(rs):'',rl}}
 function pushWidget(){const W=plug('HadafiWidget');if(!W||!W.update)return;try{W.update({data:JSON.stringify(widgetData())}).catch(()=>{})}catch(e){}}
 function save(){S.t=Date.now();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flushNative,400)}
@@ -465,7 +478,7 @@ const val=(d,g)=>g.f==='p'?bits(cell(d,g.id)):cell(d,g.id);
 const tgt=g=>g.f==='p'?5:(g.t||1);
 const done=(d,g)=>val(d,g)>=(g.f==='d'||g.f==='w'||g.f==='m'?1:tgt(g));
 const dv=(d,g)=>(g.f==='d'||g.f==='w'||g.f==='m')?(val(d,g)>0?1:0):Math.min(val(d,g)/tgt(g),1);
-const isDaily=g=>'dcpq'.includes(g.f);
+const isDaily=g=>'dcpqs'.includes(g.f);
 const onDay=(g,d)=>g.f!=='d'||!g.days||!g.days.length||g.days.includes(d.getDay());
 function put(d,id,v){const k=key(d);const x=Object.assign({},S.log[k]);if(v)x[id]=v;else delete x[id];if(Object.keys(x).length)S.log[k]=x;else delete S.log[k];save()}
 function wCount(ws,g){let c=0;for(let i=0;i<7;i++)c+=val(add(ws,i),g)>0?1:0;return c}
@@ -474,14 +487,21 @@ const yr=()=>{const t=now();return t.getFullYear()+(t.getMonth()===11&&t.getDate
 const ycV=(g,y)=>+((S.yc[y||yr()]||{})[g.id])||0;
 function setYc(g,v){const y=yr();const o=Object.assign({},S.yc[y]);v=Math.max(0,Math.round(v*100)/100);if(v)o[g.id]=v;else delete o[g.id];S.yc[y]=o;save()}
 const gStart=g=>{const Y0=D(yr(),0,1),c=g.c?pk(g.c):Y0;return c>Y0?c:Y0};
-function pctG(g){const T=now(),y=yr(),Y1=D(y,11,31);if(g.f==='y')return Math.min(ycV(g)/tgt(g),1);
+// weight: entries live in the daily log as kilograms
+const wLog=g=>{const o=[];for(const k in S.log){const v=+S.log[k][g.id];if(v>0)o.push([k,v])}return o.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)};
+const wCur=g=>{const l=wLog(g);return l.length?l[l.length-1][1]:(+g.s0||null)};
+const wProg=g=>{const s0=+g.s0,t=+g.t,c=wCur(g);if(!(s0>0)||!(t>0)||s0===t||c==null)return null;return Math.max(0,Math.min(1,(s0-c)/(s0-t)))};
+const kg=n=>fmtN(Math.round((+n||0)*10)/10);
+const wU=g=>gU(g)||L('كجم','kg');
+const numIn=x=>parseFloat(String(x==null?'':x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/,'.'));
+function pctG(g){if(g.f==='k')return wProg(g);const T=now(),y=yr(),Y1=D(y,11,31);if(g.f==='y')return Math.min(ycV(g)/tgt(g),1);
  let st=gStart(g),end=T<Y1?T:Y1;if(T<D(y,0,1)){const c=g.c?pk(g.c):D(T.getFullYear(),11,15),w0=D(T.getFullYear(),11,15);st=c>w0?c:w0;end=T}if(T<st)return null;let num=0,den=0;
  if(g.f==='w'){for(let ws=wStart(st);ws<=end;ws=add(ws,7)){const c=Math.min(wCount(ws,g),g.t||1);if(add(ws,6)>=T&&c<(g.t||1))continue;num+=c/(g.t||1);den++}}
  else if(g.f==='m'){for(let m=st.getMonth();m<=end.getMonth();m++){const c=Math.min(mCount(st.getFullYear(),m,g),g.t||1);if(m===T.getMonth()&&c<(g.t||1))continue;num+=c/(g.t||1);den++}}
  else{for(let d=st;d<=end;d=add(d,1)){if(!onDay(g,d))continue;const v=dv(d,g);if(same(d,T)&&v===0)continue;num+=v;den++}}
  return den?num/den:null}
 function streak(g){const T=now(),MINd=add(T,-800);let n=0;
- if(g.f==='y')return 0;
+ if(g.f==='y'||g.f==='k')return 0;
  if(g.f==='w'){const t=g.t||1;let ws=wStart(T);if(wCount(ws,g)<t)ws=add(ws,-7);while(n<200&&wCount(ws,g)>=t){n++;ws=add(ws,-7)}return n}
  if(g.f==='m'){const t=g.t||1;let y=T.getFullYear(),m=T.getMonth();const back=()=>{m--;if(m<0){m=11;y--}};if(mCount(y,m,g)<t)back();while(n<60&&mCount(y,m,g)>=t){n++;back()}return n}
  const prev=d=>{d=add(d,-1);let i=0;while(!onDay(g,d)&&i++<7)d=add(d,-1);return d};
@@ -495,15 +515,15 @@ function dayScore(d){let n=0,t=0;for(const g of S.goals){if(!isDaily(g)||!onDay(
 const P=x=>x==null?'—':Math.round(x*100)+'%';
 function unit(n,u){if(EN){const w={d:'day',w:'week',m:'month',min:'minute'}[u];return n===0?'0':n+' '+w+(n===1?'':'s')}const W={d:['يوم','يومان','أيام','يومًا'],w:['أسبوع','أسبوعان','أسابيع','أسبوعًا'],m:['شهر','شهران','أشهر','شهرًا'],min:['دقيقة','دقيقتان','دقائق','دقيقة']}[u];if(n===0)return '0';if(n===1)return W[0]+' واحد';if(n===2)return W[1];if(n<=10)return n+' '+W[2];return n+' '+W[3]}
 const su=g=>g.f==='w'||(g.f==='d'&&g.days&&g.days.length===1)?'w':g.f==='m'?'m':'d';
-const PLU={'صفحة':'صفحات','كوب':'أكواب','مرة':'مرات','كتاب':'كتب','رحلة':'رحلات','دورة':'دورات','جزء':'أجزاء','عمرة':'عمرات','فحص':'فحوصات'};
-const PLE={page:'pages',cup:'cups',time:'times',book:'books',trip:'trips',course:'courses',juz:'juz',umrah:'umrahs',checkup:'checkups'};
+const PLU={'صفحة':'صفحات','كوب':'أكواب','مرة':'مرات','كتاب':'كتب','رحلة':'رحلات','دورة':'دورات','جزء':'أجزاء','عمرة':'عمرات','فحص':'فحوصات','خطوة':'خطوات'};
+const PLE={page:'pages',cup:'cups',time:'times',book:'books',trip:'trips',course:'courses',juz:'juz',umrah:'umrahs',checkup:'checkups',step:'steps'};
 const nu=(n,u)=>{u=u||'';if(!u)return fmtN(n);if(EN)return `${fmtN(n)} ${n!==1&&PLE[u]?PLE[u]:u}`;return `${fmtN(n)} ${n>=3&&n<=10&&PLU[u]?PLU[u]:u}`};
 const fmtN=n=>{try{return new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(n)}catch(e){return String(n)}};
 
 // ---------- language ----------
 const lang=()=>S.set.lang||((navigator.language||'ar').toLowerCase().startsWith('ar')?'ar':'en');
-const AR_W={DN:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DS:['ح','ن','ث','ر','خ','ج','س'],MN:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],PR:['الفجر','الظهر','العصر','المغرب','العشاء'],AN:{din:'دينية',sih:'صحية',ail:'عائلية',ilm:'علمية',mal:'مالية'},FN:{d:'يومي',c:'عدد يومي',w:'مرات في الأسبوع',m:'مرات في الشهر',y:'هدف السنة',p:'الصلوات الخمس',q:'صفحات قرآن يومية'}};
-const EN_W={DN:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],DS:['S','M','T','W','T','F','S'],MN:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],PR:['Fajr','Dhuhr','Asr','Maghrib','Isha'],AN:{din:'Faith',sih:'Health',ail:'Family',ilm:'Learning',mal:'Money'},FN:{d:'Daily',c:'Daily count',w:'Times a week',m:'Times a month',y:'Yearly goal',p:'Five prayers',q:'Daily Quran pages'}};
+const AR_W={DN:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DS:['ح','ن','ث','ر','خ','ج','س'],MN:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],PR:['الفجر','الظهر','العصر','المغرب','العشاء'],AN:{din:'دينية',sih:'صحية',ail:'عائلية',ilm:'علمية',mal:'مالية'},FN:{d:'يومي',c:'عدد يومي',w:'مرات في الأسبوع',m:'مرات في الشهر',y:'هدف السنة',p:'الصلوات الخمس',q:'صفحات قرآن يومية',s:'خطوات يومية',k:'متابعة الوزن'}};
+const EN_W={DN:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],DS:['S','M','T','W','T','F','S'],MN:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],PR:['Fajr','Dhuhr','Asr','Maghrib','Isha'],AN:{din:'Faith',sih:'Health',ail:'Family',ilm:'Learning',mal:'Money'},FN:{d:'Daily',c:'Daily count',w:'Times a week',m:'Times a month',y:'Yearly goal',p:'Five prayers',q:'Daily Quran pages',s:'Daily steps',k:'Weight tracking'}};
 const NAVT={today:['اليوم','Today'],goals:['الأهداف','Goals'],year:['السنة','Year'],more:['الإعدادات','Settings']};
 let curLang=null;
 function applyLang(){const lg=lang();if(lg===curLang)return;curLang=lg;EN=lg==='en';const W=EN?EN_W:AR_W;
@@ -596,6 +616,7 @@ function metaOf(g){const st=streak(g),u=su(g);
  if(g.f==='m'){const c=mCount(vd.getFullYear(),vd.getMonth(),g);return EN?`This month ${c} of ${g.t||1}${c>=(g.t||1)?' (done)':''}`:`هذا الشهر ${c} من ${g.t||1}${c>=(g.t||1)?' (تم)':''}`}
  return EN?`Consistency ${P(pctG(g))}`:`الالتزام ⁦${P(pctG(g))}⁩`}
 function goalCard(g){const on=done(vd,g),id=g.id;
+ if(g.f==='s')return stCard(g);
  if(g.f==='p'){const b=cell(vd,id),c=bits(b);
   return `<div class="hb prc${c===5?' on':''}"><div class="prh">${IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${stkB(g)}${esc(metaOf(g))}${tmB(g)}</small></div><span class="cnt">${c}/5</span></div>
   <div class="pr">${PR.map((p,i)=>`<button data-a="pr" data-g="${id}" data-i="${i}" aria-pressed="${!!(b&(1<<i))}">${p}</button>`).join('')}</div></div>`}
@@ -614,6 +635,73 @@ function goalCard(g){const on=done(vd,g),id=g.id;
  if(off){let d=add(vd,1),i=0;while(!onDay(g,d)&&i++<7)d=add(d,1);meta=EN?`Next: ${DN[d.getDay()]}`:`القادم يوم ${DN[d.getDay()]}`}
  return `<div class="hb${on?' on':''}${off?' off':''}">${IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${stkB(g)}${esc(meta)}${off?'':tmB(g)}</small></div>
  <button class="tk" data-a="tick" data-g="${id}" aria-pressed="${on}" aria-label="${esc(gN(g))}"${off?' disabled':''}>${CK}</button></div>`}
+
+// ---------- steps and weight ----------
+let STP={av:null,gr:false};
+function stCard(g){const id=g.id,c=val(vd,g),t=tgt(g),isT=same(vd,now()),auto=STP.av&&STP.gr&&isT;
+ let hint='';
+ if(isT&&STP.av&&!STP.gr)hint=`<button class="fin pri full" data-a="stperm" style="margin-top:10px">${L('شغّل عدّ الخطوات من الهاتف','Count my steps with the phone')}</button>`;
+ else if(auto)hint=`<p class="small" style="margin:8px 0 0">${L('تُعدّ تلقائيًا من حسّاس الهاتف.','Counted by your phone’s sensor.')}</p>`;
+ else if(isApp()&&STP.av===false&&isT)hint=`<p class="small" style="margin:8px 0 0">${L('هاتفك لا يحتوي على حسّاس خطوات، فاكتب العدد بنفسك.','Your phone has no step sensor, so type your steps.')}</p>`;
+ const inp=auto?'':`<div class="wr"><input type="number" inputmode="numeric" min="0" max="100000" placeholder="${L('اكتب عدد الخطوات','Type your steps')}" data-k="sin-${id}" aria-label="${L('عدد الخطوات','Steps')}"><button data-a="sset" data-g="${id}">${L('تسجيل','Save')}</button></div>`;
+ return `<div class="hb prc${c>=t?' on':''}"><div class="prh">${IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${stkB(g)}${esc(metaOf(g))}</small></div><span class="cnt">${P(Math.min(c/t,1))}</span></div>
+ <p class="stv"><b>${fmtN(c)}</b> ${L('من','of')} ${fmtN(t)} ${L('خطوة','steps')}</p>${bar(c/t)}${hint}${inp}</div>`}
+function wLine(g){const s0=+g.s0,t=+g.t,c=wCur(g),u=wU(g),p=wProg(g);if(!(s0>0&&t>0&&c!=null))return '';
+ if(p!=null&&p>=1)return L('وصلت إلى وزنك المستهدف، ما شاء الله','You reached your target weight. MashaAllah');
+ if(t<s0){if(c>s0)return EN?`${kg(c-s0)} ${u} above your starting weight`:`زاد وزنك ${kg(c-s0)} ${u} عن البداية`;return EN?`Lost ${kg(s0-c)} of ${kg(s0-t)} ${u}, ${kg(c-t)} to go`:`نقص ${kg(s0-c)} من ${kg(s0-t)} ${u}، والباقي ${kg(c-t)}`}
+ if(c<s0)return EN?`${kg(s0-c)} ${u} below your starting weight`:`نقص وزنك ${kg(s0-c)} ${u} عن البداية`;return EN?`Gained ${kg(c-s0)} of ${kg(t-s0)} ${u}, ${kg(t-c)} to go`:`زاد ${kg(c-s0)} من ${kg(t-s0)} ${u}، والباقي ${kg(t-c)}`}
+function wChart(g){const l=wLog(g).slice(-30);if(l.length<2)return '';const W=320,H=150,x0=EN?40:16,x1=EN?304:280,y0=14,y1=116,t=+g.t,s0=+g.s0;
+ const vs=l.map(x=>x[1]).concat(t>0?[t]:[]);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<2){lo-=1;hi+=1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+ const n=l.length,X=i=>{const f=i/(n-1);return EN?x0+f*(x1-x0):x1-f*(x1-x0)},Y=v=>y1-(v-lo)/(hi-lo)*(y1-y0);
+ const d=l.map((q,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' ');
+ const lab=k=>{const z=pk(k);return `${z.getDate()}/${z.getMonth()+1}`};
+ const tl=t>0?`<line class="tg" x1="${x0}" x2="${x1}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}"/><text class="ax" x="${EN?x0-6:x1+6}" y="${(Y(t)+4).toFixed(1)}" text-anchor="${EN?'end':'start'}">${kg(t)}</text>`:'';
+ const dots=l.map((q,i)=>`<circle class="dt${i===n-1?' lst':''}" cx="${X(i).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="${i===n-1?4.5:3}"/>`).join('');
+ const last=l[n-1];
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(l.map(q=>lab(q[0])+': '+kg(q[1])).join(L('، ',', ')))}">${tl}<path class="ln" pathLength="1" d="${d}"/>${dots}<text class="vl" x="${X(n-1).toFixed(1)}" y="${Math.max(12,Y(last[1])-10).toFixed(1)}" text-anchor="middle">${kg(last[1])}</text><text class="ax" x="${X(0).toFixed(1)}" y="${H-12}" text-anchor="middle">${lab(l[0][0])}</text><text class="ax" x="${X(n-1).toFixed(1)}" y="${H-12}" text-anchor="middle">${lab(last[0])}</text></svg>`}
+function wCard(g){const id=g.id,c=wCur(g),p=wProg(g),u=wU(g),tv=cell(vd,id),isT=same(vd,now());
+ return `<div class="hb prc${p!=null&&p>=1?' on':''}"><div class="prh">${IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${L('البداية','Start')} ${kg(g.s0)} · ${L('الهدف','Target')} ${kg(g.t)} ${esc(u)}</small></div><span class="cnt">${P(p)}</span></div>
+ <p class="stv"><b>${c!=null?kg(c):'—'}</b> ${esc(u)}</p><p class="small" style="margin:0 0 8px">${esc(wLine(g))}</p>${bar(p)}
+ <div class="wr"><input type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="${isT?L('وزن اليوم','Today’s weight'):L('الوزن في هذا اليوم','Weight on this day')}" value="${tv>0?tv:''}" data-k="win-${id}" aria-label="${L('الوزن','Weight')}"><button data-a="wset" data-g="${id}">${L('تسجيل','Save')}</button></div>
+ ${wChart(g)}<button class="ed" data-a="gdet" data-g="${id}" style="margin-top:6px">${L('التفاصيل','Details')}</button></div>`}
+const SP=()=>plug('HadafiSteps');
+async function stInit(){const Q=SP();if(!Q)return;try{const r=await Q.status();STP.av=!!r.available;STP.gr=!!r.granted}catch(e){STP.av=false}if(STP.gr)await stSync(true);if(S.goals.some(g=>g.f==='s')&&!shOpen&&!zh)render()}
+async function stSync(quiet){const Q=SP();if(!Q||!STP.av||!STP.gr)return;const gs=S.goals.filter(g=>g.f==='s');if(!gs.length)return;let r;try{r=await Q.read()}catch(e){return}if(!r||!r.days)return;if(r.granted===false){STP.gr=false;return}
+ const T=now(),tk=key(T),before=dayScore(T);let ch=false,hit=null;
+ for(const k in r.days){const n=Math.round(+r.days[k]||0);if(!(n>0))continue;for(const g of gs){if(g.c&&k<g.c)continue;const cur=+((S.log[k]||{})[g.id])||0;if(n>cur){const x=Object.assign({},S.log[k]);x[g.id]=n;S.log[k]=x;ch=true;if(k===tk&&cur<tgt(g)&&n>=tgt(g))hit=g}}}
+ if(!ch)return;save();if(!shOpen&&!zh)render();
+ if(hit&&!quiet&&same(vd,T)&&document.visibilityState==='visible')afterGoal(hit,true,before)}
+async function stReq(){const Q=SP();if(!Q){toast(L('عدّ الخطوات يعمل في تطبيق هدفي على أندرويد. اكتب العدد هنا بنفسك.','Step counting works in the Hadafi Android app. Type your steps here.'));return}
+ try{const r=await Q.request();STP.av=!!r.available;STP.gr=!!r.granted}catch(e){}
+ if(STP.gr){toast(L('تم تشغيل عدّ الخطوات، ويبدأ العدّ من الآن','Step counting is on. It counts from now'));await stSync(true)}
+ else if(STP.av)toast(L('لم يُسمح بعدّ الخطوات. يمكنك السماح من إعدادات الهاتف، أو كتابة العدد بنفسك.','Step counting was not allowed. You can allow it in phone settings, or type your steps.'));
+ render()}
+setInterval(()=>{if(STP.gr&&document.visibilityState==='visible')stSync(false)},30000);
+// taps made on the 2x2 widget while the app was closed
+async function wPull(){const W=plug('HadafiWidget');if(!W||!W.pending)return 0;let r;try{r=await W.pending()}catch(e){return 0}const it=(r&&r.items)||[];let n=0;
+ for(const x of it){const g=G(x.i);if(!g||!x.d||!/^\d{4}-\d\d-\d\d$/.test(x.d))continue;const v=Math.max(0,+x.v||0);
+  if(g.f==='q'){setPages(pk(x.d),v);n++;continue}
+  const o=Object.assign({},S.log[x.d]);if(v)o[g.id]=v;else delete o[g.id];if(Object.keys(o).length)S.log[x.d]=o;else delete S.log[x.d];n++}
+ if(n)save();return n}
+// one goal in detail: progress since the start of the year
+function detSheet(g){const T=now(),y=yr(),p=pctG(g),st=gStart(g);let facts='',extra='';
+ const F=(b,sm)=>`<div><b>${b}</b><small>${sm}</small></div>`;
+ if(g.f==='k'){const c=wCur(g),u=wU(g);facts=F(kg(g.s0),L('وزن البداية','Starting weight')+' ('+esc(u)+')')+F(c!=null?kg(c):'—',L('الوزن الحالي','Current weight'))+F(kg(g.t),L('الوزن المستهدف','Target weight'))+F(String(wLog(g).length),L('مرات التسجيل','Times logged'));
+  extra=`<p class="small" style="margin:10px 0 0">${esc(wLine(g))}</p>${wChart(g)||`<p class="small">${L('سجّل وزنك مرتين أو أكثر وسيظهر هنا رسم لتغيّره.','Log your weight twice or more and a chart will show here.')}</p>`}`}
+ else if(g.f==='y'){const c=ycV(g),t=tgt(g),u=gU(g)?' '+plU(gU(g),t):'';facts=F(fmtN(c),L('أنجزت','Done'))+F(fmtN(t)+esc(u),L('المستهدف في السنة','Target for the year'))+F(fmtN(Math.max(0,t-c)),L('الباقي','Left'))+F(String(Math.max(0,Math.round((D(y,11,31)-T)/864e5))),L('يومًا باقية في السنة','days left in the year'))}
+ else{let n=0,due=0,run=0,best=0,sum=0;
+  if(g.f==='w'||g.f==='m'){const t=g.t||1;
+   if(g.f==='w'){for(let ws=wStart(st);ws<=T;ws=add(ws,7)){const c=wCount(ws,g),ok=c>=t;if(add(ws,6)>=T&&!ok)continue;due++;if(ok){n++;run++;best=Math.max(best,run)}else run=0}}
+   else{for(let m=st.getMonth();m<=T.getMonth()&&st.getFullYear()===T.getFullYear();m++){const c=mCount(T.getFullYear(),m,g),ok=c>=t;if(m===T.getMonth()&&!ok)continue;due++;if(ok){n++;run++;best=Math.max(best,run)}else run=0}}
+   const w=g.f==='w'?L('أسبوع حققت فيه الهدف','weeks on target'):L('شهر حققت فيه الهدف','months on target');
+   facts=F(`${n}/${due}`,w)+F(unit(streak(g),su(g)),L('السلسلة الحالية','Current streak'))+F(unit(best,su(g)),L('أطول سلسلة هذا العام','Longest streak this year'))+F(P(p),L('نسبة الإنجاز','Progress'))}
+  else{for(let d=st;d<=T;d=add(d,1)){if(!onDay(g,d))continue;const ok=done(d,g);if(same(d,T)&&!ok){sum+=val(d,g);continue}due++;sum+=val(d,g);if(ok){n++;run++;best=Math.max(best,run)}else run=0}
+   best=Math.max(best,streak(g));facts=F(`${n}/${due}`,L('يوم أنجزته بالكامل','days fully done'))+F(unit(streak(g),'d'),L('السلسلة الحالية','Current streak'))+F(unit(best,'d'),L('أطول سلسلة هذا العام','Longest streak this year'))+
+    ('cqs'.includes(g.f)?F(fmtN(sum),g.f==='s'?L('خطوة منذ البداية','steps so far'):g.f==='q'?L('صفحة منذ البداية','pages so far'):(gU(g)?esc(plU(gU(g),sum)):L('مرة','times'))+' '+L('منذ البداية','so far')):g.f==='p'?F(fmtN(sum),L('صلاة سجّلتها','prayers logged')):F(P(p),L('نسبة الإنجاز','Progress')))}
+  let mb='';for(let m=0;m<12;m++){const s=D(y,m,1),e=D(y,m+1,0);const v=s>T||e<st?null:gScore(g,s,e);mb+=`<div><b>${v==null?'':Math.round(v*100)}</b><i class="${v==null?'no':''}" style="height:${v==null?2:Math.max(2,Math.round(v*80))}px${v!=null?';background:'+ringCol(v):''}"></i><span>${MN[m]}</span></div>`}
+  extra=`<h3 style="margin:16px 0 4px">${L('الإنجاز شهرًا بشهر','Month by month')}</h3><div class="mbars" role="img" aria-label="${L('الإنجاز شهرًا بشهر','Month by month')}">${mb}</div>`}
+ openSheet(gN(g),`<div class="det">${ring(p,L('من بداية العام','since Jan 1'))}<p class="small" style="text-align:center;margin:0 0 12px">${g.f==='k'?L('نسبة ما حققته من فرق الوزن المستهدف.','How much of your weight goal you have reached.'):g.f==='y'?L('ما أنجزته من هدف السنة.','How much of the yearly target you have done.'):EN?`Your progress in this goal since ${st.getDate()} ${MN[st.getMonth()]}.`:`إنجازك في هذا الهدف منذ ${st.getDate()} ${MN[st.getMonth()]}.`}</p><div class="st">${facts}</div>${extra}
+ <div class="row2" style="margin-top:14px">${g.f==='k'||g.f==='y'?'':`<button class="fin full" data-a="gtr" data-g="${g.id}">${L('رسم التطور','Progress chart')}</button>`}<button class="fin full" data-a="edit" data-g="${g.id}">${L('تعديل الهدف','Edit goal')}</button></div></div>`)}
 
 // ---------- Ramadan ----------
 const rmD=y=>S.rm[y]||(S.rm[y]={kt:1,pg:{},ck:{},nt:{}});
@@ -675,11 +763,13 @@ function hdYear(){const T=now(),y=yr(),p=pctY(),el=Math.round((T-D(y,0,1))/864e5
 function bodyToday(){let out=rmSection();
  if(!S.goals.length)return out+`<div class="card"><h3>${L('لا توجد أهداف','No goals')}</h3><p class="small">${L('أضف أهدافك من تبويب الأهداف.','Add your goals from the Goals tab.')}</p><button class="fin pri" data-a="addsheet">${L('أضف هدفًا','Add a goal')}</button></div>`;
  out+=fltBar();
- for(const a of AR){if(FA&&a!==FA)continue;const gs=inA(a).filter(g=>g.f!=='y');if(!gs.length)continue;
+ for(const a of AR){if(FA&&a!==FA)continue;const gs=inA(a).filter(g=>g.f!=='y'&&g.f!=='k');if(!gs.length)continue;
   const dueFirst=gs.slice().sort((x,y)=>(onDay(x,vd)?0:1)-(onDay(y,vd)?0:1));
   out+=`<div class="fs"><h2 class="sec">${IC(a)}${AN[a]}</h2>${dueFirst.map(g=>fW_(g,goalCard(g))).join('')}</div>`}
  const ys=S.goals.filter(g=>g.f==='y'&&(!FA||g.a===FA));
  if(ys.length)out+=`<div class="fs"><h2 class="sec">${IC('ilm')}${L('أهداف السنة','Yearly goals')}</h2>`+ys.map(g=>fW_(g,ycCard(g))).join('')+'</div>';
+ const ks=S.goals.filter(g=>g.f==='k'&&(!FA||g.a===FA));
+ if(ks.length)out+=`<div class="fs"><h2 class="sec">${IC('sih')}${L('الوزن','Weight')}</h2>`+ks.map(g=>fW_(g,wCard(g))).join('')+'</div>';
  out+=`<p class="small">${L('اضغط أي يوم في شريط الأسبوع أو استخدم الأسهم لتسجيل يوم سابق. الأسبوع يبدأ يوم السبت.','Tap a day in the week strip, or use the arrows, to log an earlier day. Weeks start on Saturday.')}</p>`;
  return out}
 function ycCard(g){const c=ycV(g),t=tgt(g),u=gU(g)?' '+esc(plU(gU(g),t)):'';
@@ -689,19 +779,20 @@ function ycCard(g){const c=ycV(g),t=tgt(g),u=gU(g)?' '+esc(plU(gU(g),t)):'';
  `<div class="cr"><button data-a="yc" data-g="${g.id}" data-n="-1" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="cbig" data-a="yc" data-g="${g.id}" data-n="1" aria-label="${L('زيادة واحد','Plus one')}: ${esc(gN(g))}">+1${u}</button></div>`}</div>`}
 function goalRow(g){const p=pctG(g);let meta;
  const SL=L('السلسلة','Streak');
- if(g.f==='y')meta=`${fmtN(ycV(g))} ${L('من','of')} ${fmtN(tgt(g))}${gU(g)?' '+plU(gU(g),tgt(g)):''}`;
+ if(g.f==='k')meta=`${L('الحالي','Now')} ${kg(wCur(g))} · ${L('الهدف','Target')} ${kg(g.t)} ${wU(g)}`;
+ else if(g.f==='y')meta=`${fmtN(ycV(g))} ${L('من','of')} ${fmtN(tgt(g))}${gU(g)?' '+plU(gU(g),tgt(g)):''}`;
  else if(g.f==='d'&&g.days&&g.days.length&&g.days.length<7)meta=`${g.days.map(i=>DN[i]).join(L(' و',', '))} · ${SL}: ${unit(streak(g),su(g))}`;
  else if(g.f==='w'||g.f==='m')meta=`${EN?((g.t||1)===1?'Once':(g.t||1)+' times'):(g.t||1)} ${g.f==='w'?L('في الأسبوع','a week'):L('في الشهر','a month')} · ${SL}: ${unit(streak(g),su(g))}`;
- else if(g.f==='c'||g.f==='q')meta=`${nu(g.t,gU(g))} ${L('يوميًا','a day')} · ${SL}: ${unit(streak(g),'d')}`;
+ else if(g.f==='c'||g.f==='q'||g.f==='s')meta=`${nu(g.t,gU(g))} ${L('يوميًا','a day')} · ${SL}: ${unit(streak(g),'d')}`;
  else meta=`${FN[g.f]} · ${SL}: ${unit(streak(g),'d')}`;
- return `<div class="gl"><div class="gt"><span>${esc(gN(g))}</span><b>${P(p)}</b></div>${bar(p)}<div class="gm"><span>${esc(meta)}</span><button class="ed" data-a="edit" data-g="${g.id}" aria-label="${L('تعديل','Edit')} ${esc(gN(g))}">${L('تعديل','Edit')}</button></div>${g.f==='y'?`<div class="cr"><button data-a="yc" data-g="${g.id}" data-n="-1" aria-label="${L('إنقاص','Minus')}">−1</button><button class="cbig" data-a="${g.amt?'yaddp':'yc'}" data-g="${g.id}" data-n="1">${g.amt?L('أضف مبلغًا','Add amount'):'+1'}</button></div>`:''}</div>`}
+ return `<div class="gl"><div class="gt"><span>${esc(gN(g))}</span><b>${P(p)}</b></div>${bar(p)}<div class="gm"><span>${esc(meta)}</span><span class="gbt"><button class="ed" data-a="gdet" data-g="${g.id}" aria-label="${L('تفاصيل','Details of')} ${esc(gN(g))}">${L('التفاصيل','Details')}</button><button class="ed" data-a="edit" data-g="${g.id}" aria-label="${L('تعديل','Edit')} ${esc(gN(g))}">${L('تعديل','Edit')}</button></span></div>${g.f==='y'?`<div class="cr"><button data-a="yc" data-g="${g.id}" data-n="-1" aria-label="${L('إنقاص','Minus')}">−1</button><button class="cbig" data-a="${g.amt?'yaddp':'yc'}" data-g="${g.id}" data-n="1">${g.amt?L('أضف مبلغًا','Add amount'):'+1'}</button></div>`:''}</div>`}
 function bodyGoals(){let out=`<button class="fin pri full" data-a="addsheet" style="margin-top:14px">＋ ${L('إضافة هدف','Add a goal')}</button>`+fltBar();
  for(const a of AR){if(FA&&a!==FA)continue;const gs=inA(a),p=pctA(a);
   out+=`<section class="area fs"><div class="ah"><h2>${IC(a)}<span>${esc(AN[a])}</span><button class="aed" data-a="area" data-ar="${a}" aria-label="${EN?`Edit the ${esc(AN[a])} area`:`تعديل مجال ${esc(AN[a])}`}"><svg viewBox="0 0 24 24"><path d="M15 4.5 19.5 9 8 20.5H3.5V16z"/></svg></button></h2><b>${P(p)}</b></div>${bar(p)}${gs.length?gs.map(g=>fW_(g,goalRow(g))).join(''):`<p class="small">${L('لا أهداف هنا بعد.','No goals here yet.')}</p>`}<button class="ed" data-a="addsheet" data-ar="${a}">＋ ${!BASE.includes(a)?L('أضف هدفًا هنا','Add a goal here'):EN?`Add a ${AN[a].toLowerCase()} goal`:`أضف هدفًا ${a==='mal'?'ماليًا':AN[a].replace(/ة$/,'ًا')}`}</button></section>`}
  if(!FA)out+=`<button class="fin full newa" data-a="area">＋ ${L('مجال جديد','New area')}</button><p class="small">${L('أضف مجالًا خاصًا بك مثل العمل أو السفر، واختر له أيقونة ولونًا. ويمكنك تغيير أيقونة أي مجال من زر القلم.','Add your own area, like work or travel, and pick its icon and colour. You can change any area’s icon with the pencil button.')}</p>`;
  return out}
 // progress of one goal between two dates (null when there is nothing to measure)
-function gScore(g,s,e){if(!g||g.f==='y')return null;const T=now(),c0=g.c?pk(g.c):s,lo=s>c0?s:c0,hi=e<T?e:T;if(lo>hi)return null;let num=0,den=0;
+function gScore(g,s,e){if(!g||g.f==='y'||g.f==='k')return null;const T=now(),c0=g.c?pk(g.c):s,lo=s>c0?s:c0,hi=e<T?e:T;if(lo>hi)return null;let num=0,den=0;
  if(g.f==='w'){const t=g.t||1;let ws=wStart(s);if(ws<s)ws=add(ws,7);for(;ws<=e&&ws<=T;ws=add(ws,7)){if(add(ws,6)<c0)continue;const c=Math.min(wCount(ws,g),t)/t;if(add(ws,6)>=T&&c<1)continue;num+=c;den++}return den?num/den:null}
  if(g.f==='m'){if(s.getDate()!==1||e.getDate()<28)return null;const t=g.t||1,c=Math.min(mCount(s.getFullYear(),s.getMonth(),g),t)/t;if(e>=T&&c<1)return null;return c}
  for(let d=lo;d<=hi;d=add(d,1)){if(!onDay(g,d))continue;const v=dv(d,g);if(same(d,T)&&v===0)continue;num+=v;den++}return den?num/den:null}
@@ -722,7 +813,7 @@ function chartSvg(pt){const W=320,H=178,x0=EN?36:20,x1=EN?300:284,y0=14,y1=136,n
  return `<svg class="chart" viewBox="0 0 ${W} ${H-12}" role="img" aria-label="${esc(pt.map(p=>p.lb+': '+P(p.v)).join(L('، ',', ')))}"><defs><linearGradient id="chg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ok)" stop-opacity=".32"/><stop offset="1" stop-color="var(--ok)" stop-opacity="0"/></linearGradient></defs>${g}${ar}${ln}${dots}${top}${lb}</svg>`}
 function trendCard(){const pt=trendPts(),has=pt.some(p=>p.v!=null);
  if(TRS&&!(TRS.startsWith('g:')?G(TRS.slice(2)):AR.includes(TRS)))TRS='';
- const opts=`<option value="">${L('كل الأهداف','All goals')}</option>${AR.filter(a=>inA(a).some(g=>g.f!=='y')).map(a=>`<optgroup label="${esc(AN[a])}"><option value="${a}"${TRS===a?' selected':''}>${EN?`All ${esc(AN[a])} goals`:`كل أهداف ${esc(AN[a])}`}</option>${inA(a).filter(g=>g.f!=='y').map(g=>`<option value="g:${g.id}"${TRS==='g:'+g.id?' selected':''}>${esc(gN(g))}</option>`).join('')}</optgroup>`).join('')}`;
+ const opts=`<option value="">${L('كل الأهداف','All goals')}</option>${AR.filter(a=>inA(a).some(g=>g.f!=='y'&&g.f!=='k')).map(a=>`<optgroup label="${esc(AN[a])}"><option value="${a}"${TRS===a?' selected':''}>${EN?`All ${esc(AN[a])} goals`:`كل أهداف ${esc(AN[a])}`}</option>${inA(a).filter(g=>g.f!=='y'&&g.f!=='k').map(g=>`<option value="g:${g.id}"${TRS==='g:'+g.id?' selected':''}>${esc(gN(g))}</option>`).join('')}</optgroup>`).join('')}`;
  const vs=pt.filter(p=>p.v!=null),lastV=vs.length?vs[vs.length-1].v:null,prev=vs.slice(0,-1),pa=avg(prev.map(p=>p.v));
  let note='';if(lastV!=null&&pa!=null){const d=Math.round((lastV-pa)*100);const per=TRM==='w'?L('هذا الأسبوع','This week'):L('هذا الشهر','This month'),was=TRM==='w'?L('متوسط الأسابيع السابقة','the earlier weeks'):L('متوسط الأشهر السابقة','the earlier months');
   note=EN?`${per}: ${P(lastV)}, ${d>0?`${d} points above`:d<0?`${-d} points below`:'the same as'} ${was} (${P(pa)}).`:`${per}: ${P(lastV)}، ${d>0?`أعلى بـ${d} نقطة من`:d<0?`أقل بـ${-d} نقطة من`:'مثل'} ${was} (${P(pa)}).`}
@@ -784,17 +875,17 @@ function onbRender(){document.body.classList.add('onb');document.getElementById(
  <button class="fin pri full" data-a="onb1" style="min-height:54px;font-size:18px">${L('ابدأ','Start')}</button></div>`;return}
  if(!onbSel)onbSel=new Set(TPL.filter(t=>t.def).map(t=>t.tk));
  mn.innerHTML=`<div style="padding-top:calc(16px + var(--st))"><h1 style="font-size:24px;margin:8px 4px 4px">${L('اختر أهدافك','Choose your goals')}</h1><p class="small">${L('اخترنا لك أهدافًا للبداية، غيّرها كما تحب. غيّر الرقم بـ − و + ليناسبك، مثلًا عدد العمرات أو الكتب في السنة. وتقدر تضيف أهدافًا خاصة بك لاحقًا.','We picked some goals to start with. Change them as you like. Use − and + to set your own number, like how many books a year. You can add your own goals later.')}</p>
- ${AR.map(a=>`<section class="area"><div class="ah"><h2>${IC(a)}${AN[a]}</h2></div>${TPL.filter(t=>t.a===a).map(t=>`<label class="pick"><input type="checkbox" data-ob="${t.tk}"${onbSel.has(t.tk)?' checked':''}><span class="hx"><b style="font-weight:500">${esc(tN(t))}</b><small data-dsc="${t.tk}">${esc(tplDesc(tvT(t)))}</small></span>${stp(t)}</label>`).join('')}</section>`).join('')}
+ ${AR.map(a=>`<section class="area"><div class="ah"><h2>${IC(a)}${AN[a]}</h2></div>${TPL.filter(t=>t.a===a&&t.f!=='k').map(t=>`<label class="pick"><input type="checkbox" data-ob="${t.tk}"${onbSel.has(t.tk)?' checked':''}><span class="hx"><b style="font-weight:500">${esc(tN(t))}</b><small data-dsc="${t.tk}">${esc(tplDesc(tvT(t)))}</small></span>${stp(t)}</label>`).join('')}</section>`).join('')}
  <button class="fin pri full" data-a="onb2" style="min-height:54px;font-size:18px;margin-bottom:24px">${onbTxt()}</button></div>`}
 const TV={};
-const tvOk=t=>t.t&&!t.amt&&'cqwmy'.includes(t.f);
-const tvMax=t=>({w:7,m:31,q:604,c:10000,y:999})[t.f];
-const tvStep=(t,v,d)=>t.f==='c'&&(d>0?v>=50:v>50)?10:1;
+const tvOk=t=>t.t&&!t.amt&&'cqwmys'.includes(t.f);
+const tvMax=t=>({w:7,m:31,q:604,c:10000,y:999,s:50000})[t.f];
+const tvStep=(t,v,d)=>t.f==='s'?500:t.f==='c'&&(d>0?v>=50:v>50)?10:1;
 const tvOf=t=>TV[t.tk]||t.t;
 const tvT=t=>tvOk(t)?{...t,t:tvOf(t)}:t;
 const stp=t=>{if(!tvOk(t))return '';const v=tvOf(t),nm=tN(t);return `<span class="stp" data-stp="${t.tk}"><button type="button" data-a="tv" data-t="${t.tk}" data-d="-1" aria-label="${esc(L('أقل','Less')+': '+nm)}"${v<=1?' disabled':''}>−</button><b aria-live="polite">${v}</b><button type="button" data-a="tv" data-t="${t.tk}" data-d="1" aria-label="${esc(L('أكثر','More')+': '+nm)}"${v>=tvMax(t)?' disabled':''}>+</button></span>`};
 const onbTxt=()=>`${L('ابدأ رحلتي','Start my journey')} (${onbSel.size})`;
-function tplDesc(t){const u=tU(t);if(t.f==='d')return t.days?t.days.map(i=>DN[i]).join(L(' و',', ')):L('كل يوم','Every day');if(t.f==='c'||t.f==='q')return `${nu(t.t,u)} ${L('يوميًا','a day')}`;if(t.f==='p')return PR.join(L(' و',', '));if(t.f==='w')return EN?(t.t===1?'Once a week':`${t.t} times a week`):(t.t===1?'مرة في الأسبوع':`${t.t} مرات في الأسبوع`);if(t.f==='m')return EN?(t.t===1?'Once a month':`${t.t} times a month`):(t.t===1?'مرة في الشهر':`${t.t} مرات في الشهر`);if(t.f==='y')return t.amt?L('تحدد المبلغ وتضيف له خلال السنة','Set an amount and add to it through the year'):`${nu(t.t,u)} ${L('في السنة','this year')}`;return ''}
+function tplDesc(t){const u=tU(t);if(t.f==='s')return EN?`${fmtN(t.t)} steps a day, counted by your phone`:`${fmtN(t.t)} خطوة يوميًا، يعدّها هاتفك`;if(t.f==='k')return L('تسجّل وزنك وترى كم اقتربت من هدفك','Log your weight and see how close you are');if(t.f==='d')return t.days?t.days.map(i=>DN[i]).join(L(' و',', ')):L('كل يوم','Every day');if(t.f==='c'||t.f==='q')return `${nu(t.t,u)} ${L('يوميًا','a day')}`;if(t.f==='p')return PR.join(L(' و',', '));if(t.f==='w')return EN?(t.t===1?'Once a week':`${t.t} times a week`):(t.t===1?'مرة في الأسبوع':`${t.t} مرات في الأسبوع`);if(t.f==='m')return EN?(t.t===1?'Once a month':`${t.t} times a month`):(t.t===1?'مرة في الشهر':`${t.t} مرات في الشهر`);if(t.f==='y')return t.amt?L('تحدد المبلغ وتضيف له خلال السنة','Set an amount and add to it through the year'):`${nu(t.t,u)} ${L('في السنة','this year')}`;return ''}
 function logoSvg(){return `<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="lgtile"><rect width="120" height="120" rx="27"/></clipPath></defs><defs><filter id="lgash" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.4"/></filter><filter id="lgtsh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter><radialGradient id="lgbg" cx=".3" cy=".22" r=".95"><stop offset="0" stop-color="#1f7a68"/><stop offset=".55" stop-color="#0c4a40"/><stop offset="1" stop-color="#062b25"/></radialGradient><linearGradient id="lgwf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef5f2"/><stop offset="1" stop-color="#c9dbd5"/></linearGradient><linearGradient id="lggf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d6457"/><stop offset="1" stop-color="#6aa596"/></linearGradient><radialGradient id="lggold" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff4cc"/><stop offset=".45" stop-color="#f0bd4a"/><stop offset="1" stop-color="#9a6508"/></radialGradient><linearGradient id="lgvl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#e0a22c"/></linearGradient><linearGradient id="lgvd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d99a24"/><stop offset="1" stop-color="#8f5e0a"/></linearGradient><linearGradient id="lggloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="lgds" x="-30%" y="-30%" width="160%" height="160%"><feOffset dy="2.2"/><feGaussianBlur stdDeviation="1.8"/></filter><radialGradient id="lgcw" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3efe4"/><stop offset="1" stop-color="#ddd6c4"/></radialGradient><radialGradient id="lgcg" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#5aa391"/><stop offset=".75" stop-color="#3b7f6f"/><stop offset="1" stop-color="#2c6658"/></radialGradient><radialGradient id="lgrec" cx=".5" cy=".62" r=".55"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#001a14" stop-opacity=".35"/></radialGradient><filter id="lgclay" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feOffset dx="-1.4" dy="-1.6" in="b" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="hi"/><feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="hi" operator="in" result="hil"/><feOffset dx="1.6" dy="1.8" in="b" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="lo"/><feFlood flood-color="#00261f" flood-opacity=".35"/><feComposite in2="lo" operator="in" result="lol"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="hil"/><feMergeNode in="lol"/></feMerge></filter></defs><g clip-path="url(#lgtile)"><rect width="120" height="120" fill="url(#lgbg)"/><circle cx="58.41" cy="69.59" r="44" fill="#011a15" opacity=".5" filter="url(#lgtsh)"/><circle cx="56.41" cy="68.09" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="67.84" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="67.59" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="67.34" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="67.09" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="66.84" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="66.59" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="66.34" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="66.09" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="65.84" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="65.59" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="65.34" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="65.09" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="64.84" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="64.59" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="64.34" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="64.09" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="63.84" r="43.2" fill="#93b0a7"/><circle cx="56.41" cy="63.59" r="43.2" fill="url(#lgwf)"/><circle cx="56.41" cy="63.59" r="42.6" fill="none" stroke="#fff" stroke-width=".8" opacity=".8"/><circle cx="56.41" cy="63.59" r="33.6" fill="url(#lggf)"/><circle cx="56.41" cy="63.59" r="33.6" fill="url(#lgrec)"/><circle cx="56.41" cy="63.59" r="24" fill="url(#lgwf)"/><circle cx="56.41" cy="63.59" r="23.4" fill="none" stroke="#fff" stroke-width=".8" opacity=".8"/><circle cx="56.41" cy="63.59" r="14.4" fill="url(#lggf)"/><circle cx="56.41" cy="63.59" r="14.4" fill="url(#lgrec)"/><circle cx="56.41" cy="63.59" r="6.6" fill="url(#lggold)"/><g filter="url(#lgash)" opacity="0.45"><line x1="60.22" y1="65.78" x2="87.80" y2="38.20" stroke="#021a16" stroke-width="4.2" stroke-linecap="round"/><polygon points="75.78,50.22 84.27,41.73 93.18,43.01 84.69,51.49" fill="#021a16"/><polygon points="75.78,50.22 84.27,41.73 82.99,32.82 74.51,41.31" fill="#021a16"/></g><circle cx="56.41" cy="63.59" r="2.6" fill="#5a3b06" opacity=".55"/><linearGradient id="lgshg" gradientUnits="userSpaceOnUse" x1="57.75" y1="64.93" x2="55.07" y2="62.25"><stop offset="0" stop-color="#8a5d0c"/><stop offset=".35" stop-color="#d9a032"/><stop offset=".62" stop-color="#ffe6a3"/><stop offset="1" stop-color="#b07a18"/></linearGradient><polygon points="57.75,64.93 84.62,38.06 81.94,35.38 55.07,62.25" fill="url(#lgshg)"/><circle cx="56.41" cy="63.59" r="1.9" fill="url(#lgshg)"/><polygon points="73.38,46.62 81.87,38.13 90.78,39.41 82.29,47.89" fill="url(#lgvd)" stroke="#7a5006" stroke-width=".35" stroke-linejoin="round"/><polyline points="74.51,46.34 82.15,47.19" stroke="#fff6d8" stroke-width=".7" opacity=".7" fill="none"/><polygon points="73.38,46.62 81.87,38.13 80.59,29.22 72.11,37.71" fill="url(#lgvl)" stroke="#7a5006" stroke-width=".35" stroke-linejoin="round"/><polyline points="73.66,45.49 72.81,37.85" stroke="#fff6d8" stroke-width=".7" opacity=".7" fill="none"/></g></svg>`}
 const newId=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function fromTpl(t){const g={id:newId(),tk:t.tk,a:t.a,n:tN(t),f:t.f,c:key(now())};if(t.t)g.t=tvOk(t)?tvOf(t):t.t;if(t.u!=null)g.u=tU(t);if(t.days)g.days=t.days.slice();if(t.amt)g.amt=1;return g}
@@ -808,12 +899,13 @@ function addSheet(area){addArea=area||null;const list=AR.filter(a=>!area||a===ar
  openSheet(area?(EN?`${AN[area]} goals`:`أهداف ${AN[area]}`):L('إضافة هدف','Add a goal'),`<button class="fin pri full" data-a="custom">＋ ${L('هدف خاص بي','My own goal')}</button>${list||`<p class="small">${area&&!BASE.includes(area)?L('اكتب أهداف هذا المجال بنفسك من الزر بالأعلى.','Write the goals for this area yourself with the button above.'):L('أضفت كل الاقتراحات في هذا المجال. أضف هدفًا خاصًا بك.','You added all suggestions in this area. Add your own goal.')}</p>`}`)}
 function editSheet(g){ed=g?JSON.parse(JSON.stringify(g)):{id:null,a:addArea||'din',n:'',f:'d',t:1,u:'',c:key(now())};drawEdit()}
 function drawEdit(){const g=ed,isNew=!g.id,fixed=g.f==='p'||g.f==='q';
- const types=[['d',L('يومي','Daily')],['c',L('عدد يومي','Daily count')],['w',L('في الأسبوع','Weekly')],['m',L('في الشهر','Monthly')],['y',L('هدف السنة','Yearly')]];
+ const types=[['d',L('يومي','Daily')],['c',L('عدد يومي','Daily count')],['w',L('في الأسبوع','Weekly')],['m',L('في الشهر','Monthly')],['y',L('هدف السنة','Yearly')],['s',L('خطوات','Steps')],['k',L('الوزن','Weight')]];
  openSheet(isNew?L('هدف جديد','New goal'):L('تعديل الهدف','Edit goal'),`<label class="fld"><span>${L('اسم الهدف','Goal name')}</span><input type="text" maxlength="60" data-e="n" value="${esc(gN(g))}" placeholder="${L('مثلًا: حفظ سورة الملك','e.g. Memorize Surat Al-Mulk')}"></label>
  <label class="fld"><span>${L('المجال','Area')}</span><select data-e="a">${AR.map(a=>`<option value="${a}"${g.a===a?' selected':''}>${AN[a]}</option>`).join('')}</select></label>
  ${fixed?`<p class="small">${L('نوع الهدف','Goal type')}: ${FN[g.f]}</p>`:`<div class="fld"><span>${L('نوع الهدف','Goal type')}</span><div class="chips">${types.map(([k,n])=>`<button data-a="etype" data-v="${k}" aria-pressed="${g.f===k}">${n}</button>`).join('')}</div></div>`}
  ${g.f==='d'?`<div class="fld"><span>${L('الأيام','Days')}</span><div class="chips">${[6,0,1,2,3,4,5].map(i=>`<button data-a="eday" data-v="${i}" aria-pressed="${!g.days||!g.days.length||g.days.includes(i)}" aria-label="${DN[i]}">${DN[i]}</button>`).join('')}</div></div>`:''}
- ${g.f!=='d'&&g.f!=='p'?`<div class="row2"><label class="fld"><span>${g.f==='y'?L('المستهدف في السنة','Target for the year'):g.f==='w'?L('كم مرة في الأسبوع','Times a week'):g.f==='m'?L('كم مرة في الشهر','Times a month'):L('العدد اليومي','Daily number')}</span><input type="number" inputmode="decimal" min="1" step="any" data-e="t" value="${esc(g.t||1)}"></label>
+ ${g.f!=='d'&&g.f!=='p'?`<div class="row2"><label class="fld"><span>${g.f==='k'?L('الوزن المستهدف','Target weight'):g.f==='s'?L('عدد الخطوات اليومي','Daily steps'):g.f==='y'?L('المستهدف في السنة','Target for the year'):g.f==='w'?L('كم مرة في الأسبوع','Times a week'):g.f==='m'?L('كم مرة في الشهر','Times a month'):L('العدد اليومي','Daily number')}</span><input type="number" inputmode="decimal" min="1" step="any" data-e="t" value="${esc(g.f==='k'?(g.t||''):(g.t||1))}"></label>
+ ${g.f==='k'?`<label class="fld"><span>${L('وزنك عند البداية','Starting weight')}</span><input type="number" inputmode="decimal" min="1" step="any" data-e="s0" value="${esc(g.s0||'')}"></label>`:''}
  ${g.f==='c'||g.f==='y'||g.f==='q'?`<label class="fld"><span>${L('الوحدة (اختياري)','Unit (optional)')}</span><input type="text" maxlength="12" data-e="u" value="${esc(gU(g)||'')}" placeholder="${L('مرة، كتاب، ريال','time, book, dollar')}"></label>`:''}</div>`:''}
  ${'dcq'.includes(g.f)?`<label class="fld"><span>${L('مؤقّت بالدقائق (اختياري)','Timer in minutes (optional)')}</span><input type="number" inputmode="numeric" min="0" max="600" data-e="tm" value="${tmOf(g)||''}" placeholder="${L('مثلًا 20، اتركه فارغًا بدون مؤقّت','e.g. 20, leave empty for none')}"></label>`:''}
  ${g.f==='y'?`<label class="sw"><span>${L('أضيف مبالغ بدل +1 (للمال مثلًا)','Add amounts instead of +1 (for money, say)')}</span><input type="checkbox" data-e="amt"${g.amt?' checked':''}></label>`:''}
@@ -834,7 +926,7 @@ function drawArea(){const e=aEd,isNew=!e.k,CN=COLN();
  const sb2=document.querySelector('#sh .sb');if(sb2&&sc)sb2.scrollTop=sc}
 function readArea(){const i=document.querySelector('#shb [data-e="an"]');if(i&&aEd)aEd.n=i.value.trim()}
 function readEdit(){const b=document.getElementById('shb');const v=s=>{const el=b.querySelector(`[data-e="${s}"]`);return el?(el.type==='checkbox'?el.checked:el.value):undefined};
- const n=v('n');if(n!==undefined)ed.n=n.trim();const a=v('a');if(a)ed.a=a;const t=v('t');if(t!==undefined)ed.t=+t;const u=v('u');if(u!==undefined)ed.u=u.trim();const am=v('amt');if(am!==undefined)ed.amt=am?1:0;const tm=v('tm');if(tm!==undefined)ed.tm=Math.max(0,Math.min(600,Math.round(+tm||0)))}
+ const n=v('n');if(n!==undefined)ed.n=n.trim();const a=v('a');if(a)ed.a=a;const t=v('t');if(t!==undefined)ed.t=numIn(t);const u=v('u');if(u!==undefined)ed.u=u.trim();const am=v('amt');if(am!==undefined)ed.amt=am?1:0;const s0=v('s0');if(s0!==undefined)ed.s0=numIn(s0);const tm=v('tm');if(tm!==undefined)ed.tm=Math.max(0,Math.min(600,Math.round(+tm||0)))}
 
 // ---------- timer ----------
 let TMR=null,tmI=0;const TK='hadafi-tmr';
@@ -997,15 +1089,17 @@ document.addEventListener('click',e=>{
  if(a==='adel'){if(!aEd||aEd.base)return;const k=aEd.k,nm=AN[k],n=inA(k).length;
   ask(n?(EN?`Delete the “${nm}” area and its ${n} goal${n===1?'':'s'}?`:`حذف مجال «${nm}» و${n===1?'هدفه':n===2?'هدفيه':`أهدافه الـ${n}`}؟`):(EN?`Delete the “${nm}” area?`:`حذف مجال «${nm}»؟`),{ok:L('حذف','Delete'),danger:1}).then(y=>{if(!y)return;
    S.areas=S.areas.filter(z=>z.k!==k);S.goals=S.goals.filter(g=>g.a!==k);if(FA===k)FA='';save();closeSheet();aEd=null;render();toast(L('تم حذف المجال','Area deleted'))});return}
- if(a==='addt'){const t=TM[b.dataset.t];if(!t||S.goals.some(g=>g.tk===t.tk))return;S.goals.push(fromTpl(t));save();if(shOpen)addSheet(addArea);render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`);return}
+ if(a==='addt'){const t=TM[b.dataset.t];if(!t||S.goals.some(g=>g.tk===t.tk))return;if(t.f==='k'){const g=fromTpl(t);g.id=null;addArea=t.a;ed=g;drawEdit();return}S.goals.push(fromTpl(t));if(t.f==='s'&&STP.av&&!STP.gr)setTimeout(stReq,300);save();if(shOpen)addSheet(addArea);render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`);return}
  if(a==='edit'){const g=G(b.dataset.g);if(g){addArea=g.a;editSheet(g)}return}
- if(a==='etype'){readEdit();ed.f=b.dataset.v;if(ed.f==='w'||ed.f==='m')ed.t=Math.min(ed.t||1,ed.f==='w'?7:31);drawEdit();return}
+ if(a==='etype'){readEdit();const was=ed.f;ed.f=b.dataset.v;if(was==='k'&&ed.f!=='k'){ed.t=1;ed.u=''}if(ed.f==='s'&&was!=='s'){ed.t=8000;ed.u=L('خطوة','step')}if(ed.f==='k'&&was!=='k'){ed.t=undefined;ed.u=L('كجم','kg')}if(ed.f==='w'||ed.f==='m')ed.t=Math.min(ed.t||1,ed.f==='w'?7:31);drawEdit();return}
  if(a==='eday'){readEdit();const i=+b.dataset.v;let ds=ed.days&&ed.days.length?ed.days.slice():[0,1,2,3,4,5,6];ds=ds.includes(i)?ds.filter(x=>x!==i):ds.concat(i);if(!ds.length){toast(L('اختر يومًا واحدًا على الأقل','Pick at least one day'));return}ed.days=ds.length===7?undefined:ds.sort();drawEdit();return}
  if(a==='esave'){readEdit();if(!ed.n){toast(L('اكتب اسم الهدف','Type a goal name'));return}
-  if(ed.f!=='d'&&ed.f!=='p'){if(!(ed.t>0)){toast(L('اكتب رقمًا أكبر من صفر','Type a number above zero'));return}if(ed.f==='w'&&ed.t>7)ed.t=7;if(ed.f==='m'&&ed.t>31)ed.t=31;if(ed.f!=='y')ed.t=Math.max(1,Math.round(ed.t))}else delete ed.t;
+  if(ed.f==='k'){if(!(ed.s0>0)||!(ed.t>0)){toast(L('اكتب وزن البداية والوزن المستهدف','Type your starting and target weight'));return}if(ed.s0===ed.t){toast(L('الوزن المستهدف يساوي وزن البداية','The target equals the starting weight'));return}ed.s0=Math.round(ed.s0*10)/10;ed.t=Math.round(ed.t*10)/10}else delete ed.s0;
+  const wasNewSteps=!ed.id&&ed.f==='s';
+  if(ed.f!=='d'&&ed.f!=='p'){if(!(ed.t>0)){toast(L('اكتب رقمًا أكبر من صفر','Type a number above zero'));return}if(ed.f==='w'&&ed.t>7)ed.t=7;if(ed.f==='m'&&ed.t>31)ed.t=31;if(ed.f!=='y'&&ed.f!=='k')ed.t=Math.max(1,Math.round(ed.t))}else delete ed.t;
   if(ed.f!=='d')delete ed.days;if(ed.f!=='y')delete ed.amt;if(!'dcq'.includes(ed.f))delete ed.tm;
   if(ed.id){const i=S.goals.findIndex(g=>g.id===ed.id);if(i>=0)S.goals[i]=ed}else{ed.id=newId();ed.c=key(T);S.goals.push(ed)}
-  const nm=gN(ed);save();closeSheet();render();toast(EN?`Saved “${nm}”`:`حفظت «${nm}»`);return}
+  const nm=gN(ed);save();closeSheet();render();toast(EN?`Saved “${nm}”`:`حفظت «${nm}»`);if(wasNewSteps&&STP.av&&!STP.gr)stReq();return}
  if(a==='edel'){if(!ed||!ed.id)return;const del=ed;ask(EN?`Delete “${gN(del)}”? It will disappear from your list.`:`حذف «${gN(del)}»؟ سيختفي من قائمتك.`,{ok:L('حذف','Delete'),danger:1}).then(y=>{if(!y)return;S.goals=S.goals.filter(g=>g.id!==del.id);save();closeSheet();render();toast(L('تم حذف الهدف','Goal deleted'))});return}
  if(a==='rck'){const R=rmD(+b.dataset.y),k=b.dataset.k,on=!R.ck[k];if(on)R.ck[k]=1;else delete R.ck[k];save();render();if(on){buzz(false);toast(pick(EN?['May Allah accept it from you','Well done, may Allah bless you','MashaAllah, keep going']:['تقبّل الله منك','أحسنت، بارك الله فيك','ما شاء الله، واصل']))}return}
  if(a==='rkt'||a==='rkt0'){const y=a==='rkt'?(rmOf(vd)||{}).y:+b.dataset.y;if(!y)return;rmD(y).kt=+b.dataset.n;save();render();return}
@@ -1018,6 +1112,7 @@ document.addEventListener('click',e=>{
   const addY=v=>{if(!(v>0)){toast(L('اكتب مبلغًا أكبر من صفر','Type an amount above zero'));return}const c=ycV(g);setYc(g,c+v);render();const hit=c<tgt(g)&&c+v>=tgt(g);buzz(hit);toast(hit?(EN?`MashaAllah, you reached “${gN(g)}”`:`ما شاء الله، وصلت لهدف «${gN(g)}»`):(EN?`Added ${fmtN(v)}, total ${fmtN(c+v)}`:`أضفت ${fmtN(v)}، المجموع ${fmtN(c+v)}`))};
   const num=x=>parseFloat(String(x||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/,'.'));
   if(a==='yadd'){const inp=document.querySelector(`[data-k="yin-${CSS.escape(g.id)}"]`);addY(num(inp&&inp.value))}else ask(EN?`How much to add to “${gN(g)}”?`:`كم تضيف إلى «${gN(g)}»؟`,{ok:L('إضافة','Add'),input:1}).then(s=>{if(s!=null&&s!==false)addY(num(s))});return}
+ if(a==='stperm'){stReq();return}
  if(a==='trm'){TRM=b.dataset.v==='m'?'m':'w';render();return}
  if(a==='acc'){S.set.acc=b.dataset.v;save();lastBars='x';render();return}
  if(a==='theme'){const v=b.dataset.v;S.set.theme=v;if(rmWin()&&v!=='ramadan')S.set.rmSkip=rmYear();else if(v==='ramadan')delete S.set.rmSkip;save();render();return}
@@ -1030,6 +1125,10 @@ document.addEventListener('click',e=>{
  const g=G(b.dataset.g);if(!g)return;const before=dayScore(vd);
  if(a==='tick'){const on=!done(vd,g);put(vd,g.id,on?1:0);if(on){buzz(false);justG=g.id}render();afterGoal(g,on,before);return}
  if(a==='zo'){zh=g.id;zUpd();return}
+ if(a==='gdet'){detSheet(g);return}
+ if(a==='gtr'){TRS='g:'+g.id;closeSheet();go('year');setTimeout(()=>{const c=document.querySelector('.trend');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},80);return}
+ if(a==='sset'){const inp=document.querySelector(`[data-k="sin-${CSS.escape(g.id)}"]`);const v=Math.round(numIn(inp&&inp.value));if(!(v>=0&&v<=100000)){toast(L('اكتب عدد خطوات صحيحًا','Type a valid number of steps'));return}setCount(g,v);if(!(v>=tgt(g)))toast(EN?`Logged ${fmtN(v)} steps`:`سجّلت ${fmtN(v)} خطوة`);return}
+ if(a==='wset'){const inp=document.querySelector(`[data-k="win-${CSS.escape(g.id)}"]`);const v=Math.round(numIn(inp&&inp.value)*10)/10;if(!(v>=20&&v<=400)){toast(L('اكتب وزنًا صحيحًا بالكيلوجرام','Type a valid weight in kilograms'));return}const was=wProg(g);put(vd,g.id,v);const now_=wProg(g);render();if(now_!=null&&now_>=1&&!(was>=1)){buzz(true);pop();celebrate('w'+g.id);toast(L('وصلت إلى وزنك المستهدف، ما شاء الله','You reached your target weight. MashaAllah'))}else{buzz(false);toast(EN?`Logged ${kg(v)} ${wU(g)}`:`سجّلت ${kg(v)} ${wU(g)}`)}return}
  if(a==='tmr'){tmStart(g);return}
  if(a==='cm'){setCount(g,val(vd,g)+(+b.dataset.n));return}
  if(a==='qp'){const c=val(vd,g),nv=Math.max(0,c+(+b.dataset.n));setPages(vd,nv);const hit=c<tgt(g)&&nv>=tgt(g);if(hit)buzz(true);render();if(hit)afterGoal(g,true,before);return}
@@ -1048,7 +1147,7 @@ document.addEventListener('change',e=>{const i=e.target;
  if(i.dataset.a==='remt'){const p=(i.value||'').split(':');const h=+p[0],m=+p[1];if(h>=0&&h<24&&m>=0&&m<60){S.set.rem.h=h;S.set.rem.m=m;save();syncRem(true)}return}
  if(i.id==='imp'&&i.files&&i.files[0]){importData(i.files[0]);i.value='';return}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(!t.dataset||!t.dataset.k)return;const k=t.dataset.k;let sel=null;
- if(k.startsWith('qin-'))sel=`[data-a="qset"][data-g="${CSS.escape(k.slice(4))}"]`;else if(k==='rin')sel='[data-a="rset"]';else if(k.startsWith('yin-'))sel=`[data-a="yadd"][data-g="${CSS.escape(k.slice(4))}"]`;
+ if(k.startsWith('qin-'))sel=`[data-a="qset"][data-g="${CSS.escape(k.slice(4))}"]`;else if(k==='rin')sel='[data-a="rset"]';else if(k.startsWith('yin-'))sel=`[data-a="yadd"][data-g="${CSS.escape(k.slice(4))}"]`;else if(k.startsWith('sin-'))sel=`[data-a="sset"][data-g="${CSS.escape(k.slice(4))}"]`;else if(k.startsWith('win-'))sel=`[data-a="wset"][data-g="${CSS.escape(k.slice(4))}"]`;
  if(k==='fq'){e.preventDefault();t.blur();return}
  if(sel){e.preventDefault();const bb=document.querySelector(sel);if(bb)bb.click()}});
 // refresh when the date changes while open
@@ -1058,9 +1157,9 @@ let lastDay=key(now());setInterval(()=>{const k=key(now());if(k!==lastDay){if(ke
 function back(){if(dlEnd(null))return true;if(TMR){tmAct('x');return true}if(zh){zh=null;render();return true}if(shOpen){closeSheet();return true}if(!S.onb&&onbStep>0){onbStep=0;render();return true}if(tab!=='today'){go('today');return true}return false}
 async function startNative(){if(!isApp())return;
  const Pr=plug('Preferences');if(Pr){try{const r=await Pr.get({key:SK});if(r&&r.value){const n=norm(JSON.parse(r.value));if((n.t||0)>(S.t||0)){S=n;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}render()}}else if(S.t)flushNative()}catch(e){}}
- const App=plug('App');if(App){try{App.addListener('backButton',()=>{if(!back())App.exitApp()});App.addListener('pause',()=>flushNative());App.addListener('resume',()=>{const k=key(now());if(k!==lastDay){lastDay=k;vd=now();HC={}}render();pushWidget();if(TMR)tmDraw()})}catch(e){}}
+ const App=plug('App');if(App){try{App.addListener('backButton',()=>{if(!back())App.exitApp()});App.addListener('pause',()=>flushNative());App.addListener('resume',()=>{const k=key(now());if(k!==lastDay){lastDay=k;vd=now();HC={}}render();pushWidget();if(TMR)tmDraw();wPull().then(n=>{if(n){render();pushWidget()}});stSync(false)})}catch(e){}}
  lastBars='';setBars(effTheme());
- if(S.set.rem.on)syncRem(false);pushWidget()}
+ if(S.set.rem.on)syncRem(false);if(await wPull())render();pushWidget();stInit()}
 render();startNative();if(TMR)tmDraw();
 }
 </script>
