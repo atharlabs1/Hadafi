@@ -280,6 +280,19 @@ nav button[aria-current] svg{animation:navb .45s cubic-bezier(.3,1.6,.5,1)}@keyf
 .mbars b{font-size:9px;font-weight:600;opacity:.8;margin-bottom:2px;direction:ltr}
 .mbars span{font-size:9px;opacity:.75;margin-top:3px;white-space:nowrap;overflow:hidden;max-width:100%}
 .chart .tg{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:5 4;opacity:.9}
+.icb{all:unset;cursor:pointer;display:block;border-radius:14px;flex:none;-webkit-tap-highlight-color:transparent}
+.icb:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.azo{all:unset;cursor:pointer;display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:var(--ok);padding:2px 0}
+a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
+.azl{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.azi{all:unset;cursor:pointer;display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.azi:active{transform:scale(.985)}
+.azi.on{opacity:.6;border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.azh{display:block;font-size:13px;color:var(--ok);margin-bottom:4px}
+.azt{display:block;font-size:18px;line-height:2;text-align:right}
+.azq{font-size:19px}
+.azn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border-radius:99px;padding:3px 10px}
+.azn svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -300,7 +313,7 @@ nav button[aria-current] svg{animation:navb .45s cubic-bezier(.3,1.6,.5,1)}@keyf
 <script>
 {
 'use strict';
-const VER='1.0.16';
+const VER='1.0.17';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -436,7 +449,7 @@ let saveT=0;
 function flushNative(){const Pr=plug('Preferences');if(Pr)try{Pr.set({key:SK,value:JSON.stringify(S)}).catch(()=>{})}catch(e){}pushWidget()}
 // Home-screen widgets: a small summary the Android widgets read.
 function widgetData(){const T=now(),gs=[];
- for(const g of S.goals){if(!isDaily(g))continue;let m=127;if(g.f==='d'&&g.days&&g.days.length){m=0;for(const x of g.days)m|=1<<x}gs.push({i:g.id,f:g.f,n:gN(g),m,x:+dv(T,g).toFixed(3),r:+cell(T,g.id)||0,t:tgt(g)})}
+ for(const g of S.goals){if(!isDaily(g))continue;let m=127;if(g.f==='d'&&g.days&&g.days.length){m=0;for(const x of g.days)m|=1<<x}const ai=areaInfo(g.a),cv=COLS[ai.c],h=[];for(let o=0;o<7;o++)h.push(+cell(add(T,-o),g.id)||0);gs.push({i:g.id,f:g.f,n:gN(g),m,x:+dv(T,g).toFixed(3),r:+cell(T,g.id)||0,t:tgt(g),h,c:g.c||'',a:AN[g.a]||'',k:cv?cv[2]:(accOf()[2]||'#2e9d74')})}
  let rs=null,rl=30;const r=rmOf(T);if(r){rs=r.start;rl=r.len}else{for(let i=1;i<=400;i++){const x=add(T,i),h=hj(x);if(h.m===9&&h.d===1){rs=x;rl=hj(add(x,29)).m===9?30:29;break}}}
  const al=[];for(const g of S.goals){if(g.c&&pk(g.c)>T)continue;const t=tgt(g);let c,e,o=0;
   if(g.f==='y'){c=ycV(g);e=key(D(yr(),11,31))}
@@ -626,14 +639,16 @@ function goalCard(g){const on=done(vd,g),id=g.id;
   <div class="cr"><button data-a="cm" data-g="${id}" data-n="-1" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="cbig" data-a="cm" data-g="${id}" data-n="1" aria-label="${L('زيادة واحد','Plus one')}: ${esc(gN(g))}">+1${gU(g)?' '+esc(gU(g)):''}</button></div>
   <button class="fin zbtn" data-a="zo" data-g="${id}">${L('شاشة العدّ الكاملة','Full-screen counter')}</button></div>`}
  if(g.f==='q'){const c=val(vd,g),t=tgt(g),kp=S.kh.p||0,kn=S.kh.n||0;
-  return `<div class="hb prc${c>=t?' on':''}"><div class="prh">${IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${stkB(g)}${esc(metaOf(g))}${tmB(g)}</small></div><span class="cnt">${c}/${t}</span></div>
+  return `<div class="hb prc${c>=t?' on':''}"><div class="prh">${musA('icb',IC(g.a),L('افتح المصحف عند صفحة التوقف','Open the mushaf at your page'))}<div class="hx"><b>${esc(gN(g))}</b><small>${stkB(g)}${esc(metaOf(g))}${tmB(g)}</small></div><span class="cnt">${c}/${t}</span></div>
   <div style="margin-top:10px">${bar(c/t)}</div>
+  ${musA('fin full musb',(EN?`Open the mushaf at page ${musPage()}`:`افتح المصحف عند صفحة ${musPage()}`),L('افتح المصحف عند صفحة التوقف','Open the mushaf at your page'))}
   <div class="cr"><button data-a="qp" data-g="${id}" data-n="-1" aria-label="${L('صفحة أقل','One page less')}">−1</button><button class="cbig" data-a="qp" data-g="${id}" data-n="1" aria-label="${L('قرأت صفحة','I read a page')}">+1 ${L('صفحة','page')}</button></div>
   <div class="wr"><input type="number" inputmode="numeric" min="0" max="${QP}" placeholder="${L('أو اكتب عدد صفحات اليوم','Or type today’s pages')}" data-k="qin-${id}" aria-label="${L('عدد صفحات اليوم','Pages today')}"><button data-a="qset" data-g="${id}">${L('تسجيل','Save')}</button></div>
   <div style="margin-top:12px"><div class="gt"><span>${L('الختمة','Khatm')}${kn?(EN?` · completed ${kn} time${kn===1?'':'s'}`:` · ختمت ${kn} ${kn===1?'مرة':kn===2?'مرتين':'مرات'}`):''}</span><b>${kp}/${QP}</b></div>${bar(kp/QP)}<p class="wn">${EN?`${QP-kp} pages left, about ${Math.ceil((QP-kp)/t)} days at ${nu(t,'page')} a day`:`باقي ${QP-kp} صفحة، حوالي ${Math.ceil((QP-kp)/t)} يومًا بمعدل ${nu(t,'صفحة')}`}</p></div></div>`}
  let off=!onDay(g,vd),meta=metaOf(g);
  if(off){let d=add(vd,1),i=0;while(!onDay(g,d)&&i++<7)d=add(d,1);meta=EN?`Next: ${DN[d.getDay()]}`:`القادم يوم ${DN[d.getDay()]}`}
- return `<div class="hb${on?' on':''}${off?' off':''}">${IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${stkB(g)}${esc(meta)}${off?'':tmB(g)}</small></div>
+ const azk=azKind(g);
+ return `<div class="hb${on?' on':''}${off?' off':''}">${azk?`<button class="icb" data-a="azk" data-g="${id}" aria-label="${L('افتح الأذكار','Open the azkar')}">${IC(g.a)}</button>`:IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${stkB(g)}${esc(meta)}${off?'':tmB(g)}</small>${azk&&!off?`<button class="azo" data-a="azk" data-g="${id}">${L('اقرأ الأذكار','Read the azkar')}</button>`:''}</div>
  <button class="tk" data-a="tick" data-g="${id}" aria-pressed="${on}" aria-label="${esc(gN(g))}"${off?' disabled':''}>${CK}</button></div>`}
 
 // ---------- steps and weight ----------
@@ -702,6 +717,57 @@ function detSheet(g){const T=now(),y=yr(),p=pctG(g),st=gStart(g);let facts='',ex
   extra=`<h3 style="margin:16px 0 4px">${L('الإنجاز شهرًا بشهر','Month by month')}</h3><div class="mbars" role="img" aria-label="${L('الإنجاز شهرًا بشهر','Month by month')}">${mb}</div>`}
  openSheet(gN(g),`<div class="det">${ring(p,L('من بداية العام','since Jan 1'))}<p class="small" style="text-align:center;margin:0 0 12px">${g.f==='k'?L('نسبة ما حققته من فرق الوزن المستهدف.','How much of your weight goal you have reached.'):g.f==='y'?L('ما أنجزته من هدف السنة.','How much of the yearly target you have done.'):EN?`Your progress in this goal since ${st.getDate()} ${MN[st.getMonth()]}.`:`إنجازك في هذا الهدف منذ ${st.getDate()} ${MN[st.getMonth()]}.`}</p><div class="st">${facts}</div>${extra}
  <div class="row2" style="margin-top:14px">${g.f==='k'||g.f==='y'?'':`<button class="fin full" data-a="gtr" data-g="${g.id}">${L('رسم التطور','Progress chart')}</button>`}<button class="fin full" data-a="edit" data-g="${g.id}">${L('تعديل الهدف','Edit goal')}</button></div></div>`)}
+
+// ---------- azkar (Hisn al-Muslim) and the mushaf ----------
+const AZK=[
+{h:'آية الكرسي',t:'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ\nاللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ ﴿٢٥٥﴾',n:1,q:1},
+{h:'سورة الإخلاص',t:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ﴿٤﴾',n:3,q:1},
+{h:'سورة الفلق',t:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِن شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾',n:3,q:1},
+{h:'سورة الناس',t:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾',n:3,q:1},
+{m:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',
+ e:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',n:1},
+{m:'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',e:'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ',n:1},
+{h:'سيد الاستغفار',t:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',n:1},
+{m:'اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',e:'اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',n:4},
+{m:'اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ',e:'اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ',n:1},
+{t:'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ',n:3},
+{t:'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ',n:7},
+{t:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي',n:1},
+{t:'اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ',n:1},
+{t:'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',n:3},
+{t:'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا',n:3},
+{t:'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ',n:1},
+{m:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ',e:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا',n:1},
+{m:'أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ',e:'أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ',n:1},
+{o:'m',t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',n:3},
+{o:'m',t:'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',n:1},
+{o:'e',t:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',n:3},
+{t:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',n:10},
+{t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',n:100},
+{o:'m',t:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',n:100},
+{t:'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',n:10}];
+const azKind=g=>g.tk==='azs'||(!g.tk&&/أذكار الصباح|morning a[zd]kar/i.test(g.n||g.e||''))?'m':g.tk==='azm'||(!g.tk&&/أذكار المساء|evening a[zd]kar/i.test(g.n||g.e||''))?'e':null;
+const azList=k=>AZK.filter(z=>!z.o||z.o===k).map(z=>({h:z.h,t:z.t||(k==='m'?z.m:z.e),n:z.n,q:z.q}));
+const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let AZG=null;
+function azSt(g){const k=key(vd);if(!S.azp||S.azp.d!==k)S.azp={d:k};return S.azp[g.id]||(S.azp[g.id]={})}
+function azDraw(g){const kd=azKind(g),L2=azList(kd),st=azSt(g);let dn=0;
+ const items=L2.map((z,i)=>{const c=Math.min(z.n,st[i]||0),ok=c>=z.n;if(ok)dn++;
+  return `<button class="azi${ok?' on':''}" data-a="azc" data-g="${g.id}" data-i="${i}" aria-label="${esc((z.h||'')+' '+(ok?L('تم','done'):(z.n-c)+' '+L('باقية','left')))}">${z.h?`<b class="azh">${esc(z.h)}</b>`:''}<span class="azt${z.q?' azq':''}" lang="ar" dir="rtl">${esc(z.t).replace(/\n/g,'<br>')}</span><span class="azn">${ok?CK:EN?`${z.n-c} of ${z.n}`:`${arN(z.n-c)} من ${arN(z.n)}`}</span></button>`}).join('');
+ const all=dn===L2.length;
+ const body=`<p class="small" style="margin:0 0 10px">${L('اضغط على الذكر بعد ما تقوله، والعدد بينقص لوحده.','Tap a dhikr after you say it and the count goes down.')}</p>
+ <div class="gt"><span>${EN?`${dn} of ${L2.length} done`:`خلصت ${arN(dn)} من ${arN(L2.length)}`}</span><b>${P(dn/L2.length)}</b></div>${bar(dn/L2.length)}
+ <div class="azl">${items}</div>
+ <p class="small" style="margin:12px 0 4px;text-align:center">${L('من كتاب «حصن المسلم»','From the book Hisn al-Muslim')}</p>
+ ${all?'':`<button class="fin full" data-a="azall" data-g="${g.id}" style="margin-top:8px">${L('قرأتها كلها','I read them all')}</button>`}`;
+ const sc=document.querySelector('#shb .azl')?document.getElementById('shb').scrollTop:null;
+ openSheet(kd==='m'?L('أذكار الصباح','Morning azkar'):L('أذكار المساء','Evening azkar'),body);
+ if(sc!=null)document.getElementById('shb').scrollTop=sc;
+ return all}
+function azDone(g){if(done(vd,g))return;const before=dayScore(vd);put(vd,g.id,1);buzz(true);justG=g.id;render();afterGoal(g,true,before)}
+const musPage=()=>Math.min(QP,(S.kh.p||0)+1);
+const musUrl=n=>'https://quran.com/page/'+n;
+const musA=(cls,inner,lab)=>`<a class="${cls}" href="${musUrl(musPage())}"${isApp()?'':' target="_blank" rel="noopener"'} aria-label="${esc(lab)}">${inner}</a>`;
 
 // ---------- Ramadan ----------
 const rmD=y=>S.rm[y]||(S.rm[y]={kt:1,pg:{},ck:{},nt:{}});
@@ -1126,6 +1192,10 @@ document.addEventListener('click',e=>{
  if(a==='tick'){const on=!done(vd,g);put(vd,g.id,on?1:0);if(on){buzz(false);justG=g.id}render();afterGoal(g,on,before);return}
  if(a==='zo'){zh=g.id;zUpd();return}
  if(a==='gdet'){detSheet(g);return}
+ if(a==='azk'){AZG=g.id;azDraw(g);return}
+ if(a==='azc'){const L2=azList(azKind(g)),i=+b.dataset.i,z=L2[i];if(!z)return;const st=azSt(g);const c=st[i]||0;if(c>=z.n)return;st[i]=c+1;save();if(st[i]>=z.n)buzz(false);else{try{const H=plug('Haptics');H&&H.impact({style:'LIGHT'})}catch(e){}}
+  if(azDraw(g)){closeSheet();azDone(g);toast(L('تقبّل الله، خلصت الأذكار','May Allah accept it. Azkar done'))}return}
+ if(a==='azall'){const L2=azList(azKind(g)),st=azSt(g);L2.forEach((z,i)=>st[i]=z.n);save();closeSheet();azDone(g);toast(L('تقبّل الله، خلصت الأذكار','May Allah accept it. Azkar done'));return}
  if(a==='gtr'){TRS='g:'+g.id;closeSheet();go('year');setTimeout(()=>{const c=document.querySelector('.trend');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},80);return}
  if(a==='sset'){const inp=document.querySelector(`[data-k="sin-${CSS.escape(g.id)}"]`);const v=Math.round(numIn(inp&&inp.value));if(!(v>=0&&v<=100000)){toast(L('اكتب عدد خطوات صحيحًا','Type a valid number of steps'));return}setCount(g,v);if(!(v>=tgt(g)))toast(EN?`Logged ${fmtN(v)} steps`:`سجّلت ${fmtN(v)} خطوة`);return}
  if(a==='wset'){const inp=document.querySelector(`[data-k="win-${CSS.escape(g.id)}"]`);const v=Math.round(numIn(inp&&inp.value)*10)/10;if(!(v>=20&&v<=400)){toast(L('اكتب وزنًا صحيحًا بالكيلوجرام','Type a valid weight in kilograms'));return}const was=wProg(g);put(vd,g.id,v);const now_=wProg(g);render();if(now_!=null&&now_>=1&&!(was>=1)){buzz(true);pop();celebrate('w'+g.id);toast(L('وصلت إلى وزنك المستهدف، ما شاء الله','You reached your target weight. MashaAllah'))}else{buzz(false);toast(EN?`Logged ${kg(v)} ${wU(g)}`:`سجّلت ${kg(v)} ${wU(g)}`)}return}

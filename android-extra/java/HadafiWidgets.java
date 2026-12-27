@@ -28,6 +28,8 @@ public final class HadafiWidgets {
     static final String PREFS = "hadafi_widget";
     static final int TODAY = 0, LIST = 1, YEAR = 2, GOAL = 3, DAILY = 4;
     static final String TAP = "com.atharlabs.hadafi.WIDGET_TAP";
+    static final String PREV = "com.atharlabs.hadafi.WIDGET_PREV", NEXT = "com.atharlabs.hadafi.WIDGET_NEXT";
+    static final int MAX_BACK = 6;
 
     private HadafiWidgets() {}
 
@@ -102,6 +104,20 @@ public final class HadafiWidgets {
     static double raw(Context c, JSONObject g, String tk, boolean fresh) {
         String gid = g.optString("i", "");
         double r = fresh ? g.optDouble("r", 0) : 0;
+        return rawWith(c, g, tk, gid, r);
+    }
+
+    /** A goal's raw value on any day: from the history the app saved, then a widget tap, then the step sensor. */
+    static double rawOn(Context c, JSONObject d, JSONObject g, String dk) {
+        double r = 0;
+        JSONArray h = g.optJSONArray("h");
+        long idx = dayNum(d.optString("d", "")) - dayNum(dk);
+        if (h != null && idx >= 0 && idx < h.length()) r = h.optDouble((int) idx, 0);
+        else if (idx == 0) r = g.optDouble("r", 0);
+        return rawWith(c, g, dk, g.optString("i", ""), r);
+    }
+
+    static double rawWith(Context c, JSONObject g, String tk, String gid, double r) {
         if (!gid.isEmpty()) {
             JSONArray a = pend(c);
             for (int i = 0; i < a.length(); i++) {
@@ -109,7 +125,7 @@ public final class HadafiWidgets {
                 if (o != null && tk.equals(o.optString("d")) && gid.equals(o.optString("i"))) r = o.optDouble("v", r);
             }
         }
-        if ("s".equals(g.optString("f"))) r = Math.max(r, StepStore.todaySteps(c));
+        if ("s".equals(g.optString("f"))) r = Math.max(r, tk.equals(today()) ? StepStore.todaySteps(c) : StepStore.days(c).optLong(tk, 0));
         return r;
     }
 
@@ -124,31 +140,75 @@ public final class HadafiWidgets {
     }
 
     static class Row {
-        String i, n, f, prog;
+        String i, n, f, prog, day;
         double r, t, x;
+        int col;
     }
 
-    /** Today's daily goals, in the app's order. */
+    static String dayKey(int off) {
+        Calendar k = Calendar.getInstance();
+        k.add(Calendar.DAY_OF_MONTH, -off);
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(k.getTime());
+    }
+
+    /** How many days back this widget is showing; it goes back to today on a new day. */
+    static int offset(Context c, int id) {
+        String s = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("off" + id, "");
+        int bar = s.indexOf('|');
+        if (bar < 0 || !today().equals(s.substring(0, bar))) return 0;
+        try {
+            return Math.max(0, Math.min(MAX_BACK, Integer.parseInt(s.substring(bar + 1))));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    static void shift(Context c, int id, int by) {
+        int o = Math.max(0, Math.min(MAX_BACK, offset(c, id) + by));
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("off" + id, today() + "|" + o).apply();
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        if (m != null) updateDaily(c, m, new int[] { id });
+    }
+
+    static int parseCol(String s) {
+        try {
+            return android.graphics.Color.parseColor(s);
+        } catch (Exception e) {
+            return 0xFF4FBF8F;
+        }
+    }
+
     static List<Row> rows(Context c) {
+        return rows(c, 0);
+    }
+
+    /** The daily goals of one day, off days before today, in the app's order. */
+    static List<Row> rows(Context c, int off) {
         List<Row> out = new ArrayList<>();
         JSONObject d = data(c);
         JSONArray gs = d != null ? d.optJSONArray("g") : null;
         if (gs == null) return out;
-        String tk = today();
-        boolean fresh = tk.equals(d.optString("d", ""));
-        int dow = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1;
+        String tk = dayKey(off);
+        Calendar dc = Calendar.getInstance();
+        dc.add(Calendar.DAY_OF_MONTH, -off);
+        int dow = dc.get(Calendar.DAY_OF_WEEK) - 1;
+        boolean en = d.optInt("en", 0) == 1;
         for (int k = 0; k < gs.length(); k++) {
             JSONObject g = gs.optJSONObject(k);
             if (g == null || !g.has("i")) continue;
             if ((g.optInt("m", 127) & (1 << dow)) == 0) continue;
+            String gc = g.optString("c", "");
+            if (!gc.isEmpty() && gc.compareTo(tk) > 0) continue;
             Row w = new Row();
+            w.day = tk;
+            w.col = parseCol(g.optString("k", "#4fbf8f"));
             w.i = g.optString("i");
             w.n = g.optString("n", "");
             w.f = g.optString("f", "d");
             w.t = g.optDouble("t", 1);
-            w.r = raw(c, g, tk, fresh);
+            w.r = rawOn(c, d, g, tk);
             w.x = xOf(w.f, w.r, w.t);
-            if ("d".equals(w.f)) w.prog = "";
+            if ("d".equals(w.f)) w.prog = g.optString("a", "");
             else if ("p".equals(w.f)) w.prog = Integer.bitCount((int) w.r) + "/5";
             else if ("s".equals(w.f)) w.prog = steps(w.r) + "/" + steps(w.t);
             else w.prog = num(w.r) + "/" + num(w.t);
@@ -159,8 +219,15 @@ public final class HadafiWidgets {
 
     /** A tap on a goal's circle: tick or untick, add one to a count, or mark the next prayer. */
     static void tap(Context c, String gid) {
+        tap(c, gid, today());
+    }
+
+    static void tap(Context c, String gid, String dk) {
         if (gid == null) return;
-        for (Row w : rows(c)) {
+        if (dk == null || dk.isEmpty()) dk = today();
+        int off = (int) (dayNum(today()) - dayNum(dk));
+        if (off < 0 || off > MAX_BACK) return;
+        for (Row w : rows(c, off)) {
             if (!gid.equals(w.i)) continue;
             double v;
             if ("d".equals(w.f)) v = w.r > 0 ? 0 : 1;
@@ -172,7 +239,7 @@ public final class HadafiWidgets {
                 while (bit < 5 && (b & (1 << bit)) != 0) bit++;
                 v = b | (1 << bit);
             } else return;
-            addPend(c, today(), gid, v);
+            addPend(c, dk, gid, v);
             updateAll(c);
             return;
         }
@@ -190,16 +257,28 @@ public final class HadafiWidgets {
         rv.setOnClickPendingIntent(R.id.w_head, open);
         rv.setOnClickPendingIntent(R.id.w_empty, open);
 
-        List<Row> rs = rows(c);
+        int off = offset(c, id);
+        List<Row> rs = rows(c, off);
         int n = 0;
         for (Row w : rs) if (w.x >= 0.999) n++;
-        rv.setTextViewText(R.id.w_title, en ? "Today" : "أهداف اليوم");
+        rv.setTextViewText(R.id.w_title, dayLabel(off, en));
+        boolean rtl = !en;
+        rv.setImageViewResource(R.id.w_prev, rtl ? R.drawable.w_chev_r : R.drawable.w_chev_l);
+        rv.setImageViewResource(R.id.w_next, rtl ? R.drawable.w_chev_l : R.drawable.w_chev_r);
+        rv.setInt(R.id.w_prev, "setImageAlpha", off >= MAX_BACK ? 70 : 255);
+        rv.setInt(R.id.w_next, "setImageAlpha", off <= 0 ? 70 : 255);
+        rv.setOnClickPendingIntent(R.id.w_prev, PendingIntent.getBroadcast(c, 4000 + id,
+                new Intent(c, WidgetDaily.class).setAction(PREV).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        rv.setOnClickPendingIntent(R.id.w_next, PendingIntent.getBroadcast(c, 5000 + id,
+                new Intent(c, WidgetDaily.class).setAction(NEXT).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         rv.setTextViewText(R.id.w_sub, rs.isEmpty() ? "" : n + "/" + rs.size());
-        rv.setTextViewText(R.id.w_empty, d == null ? (en ? "Open Hadafi" : "افتح هدفي") : (en ? "No goals today" : "لا أهداف اليوم"));
+        rv.setTextViewText(R.id.w_empty, d == null ? (en ? "Open Hadafi" : "افتح هدفي") : (en ? "No daily goals on this day" : "لا أهداف يومية في هذا اليوم"));
 
         Intent svc = new Intent(c, DailyService.class);
         svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
-        svc.setData(android.net.Uri.parse("hadafi://daily/" + id));
+        svc.setData(android.net.Uri.parse("hadafi://daily/" + id + "/" + off));
         rv.setRemoteAdapter(R.id.w_list, svc);
         rv.setEmptyView(R.id.w_list, R.id.w_empty);
 
@@ -207,6 +286,18 @@ public final class HadafiWidgets {
         int fl = PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
         rv.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(c, 3000 + id, tp, fl));
         return rv;
+    }
+
+    static String dayLabel(int off, boolean en) {
+        if (off == 0) return en ? "Today" : "اليوم";
+        if (off == 1) return en ? "Yesterday" : "أمس";
+        Calendar k = Calendar.getInstance();
+        k.add(Calendar.DAY_OF_MONTH, -off);
+        String[] ar = { "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت" };
+        String[] eg = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+        int w = k.get(Calendar.DAY_OF_WEEK) - 1;
+        String dm = k.get(Calendar.DAY_OF_MONTH) + "/" + (k.get(Calendar.MONTH) + 1);
+        return (en ? eg[w] : ar[w]) + " " + dm;
     }
 
     static void update(Context c, AppWidgetManager m, int[] ids, int kind) {

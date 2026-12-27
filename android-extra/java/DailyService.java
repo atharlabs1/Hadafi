@@ -1,5 +1,6 @@
 package com.atharlabs.hadafi;
 
+import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
@@ -11,15 +12,18 @@ import java.util.List;
 public class DailyService extends RemoteViewsService {
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
-        return new Factory(getApplicationContext());
+        return new Factory(getApplicationContext(), intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0));
     }
 
     static class Factory implements RemoteViewsFactory {
         private final Context c;
         private List<HadafiWidgets.Row> rows = new ArrayList<>();
 
-        Factory(Context c) {
+        private final int id;
+
+        Factory(Context c, int id) {
             this.c = c;
+            this.id = id;
         }
 
         @Override
@@ -28,7 +32,7 @@ public class DailyService extends RemoteViewsService {
         @Override
         public void onDataSetChanged() {
             try {
-                rows = HadafiWidgets.rows(c);
+                rows = HadafiWidgets.rows(c, HadafiWidgets.offset(c, id));
             } catch (Exception e) {
                 rows = new ArrayList<>();
             }
@@ -54,9 +58,11 @@ public class DailyService extends RemoteViewsService {
             rv.setTextViewText(R.id.w_chk, on ? "✓" : ("c".equals(w.f) || "q".equals(w.f) ? "+1" : ""));
             rv.setInt(R.id.w_chk, "setBackgroundResource", on ? R.drawable.w_chk_on : R.drawable.w_chk_off);
             rv.setTextColor(R.id.w_name, on ? 0xB3FFFFFF : 0xFFFFFFFF);
+            rv.setInt(R.id.w_bar, "setColorFilter", w.col);
             if (!"s".equals(w.f)) {
                 Intent fill = new Intent();
                 fill.putExtra("gid", w.i);
+                fill.putExtra("day", w.day);
                 rv.setOnClickFillInIntent(R.id.w_chk, fill);
             }
             return rv;

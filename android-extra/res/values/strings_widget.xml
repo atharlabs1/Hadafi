@@ -22,4 +22,6 @@
     <string name="w_sample_d1">✓  أذكار الصباح</string>
     <string name="w_sample_d2">○  شرب الماء  5/8</string>
     <string name="w_sample_d3">○  خطوات اليوم  4,210/8,000</string>
+    <string name="w_prev_day">اليوم السابق</string>
+    <string name="w_next_day">اليوم التالي</string>
 </resources>
