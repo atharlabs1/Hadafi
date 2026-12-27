@@ -293,6 +293,14 @@ a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
 .azq{font-size:19px}
 .azn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border-radius:99px;padding:3px 10px}
 .azn svg{width:16px;height:16px}
+.bkd{margin-top:10px}.bkd summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ok)}
+.bkl{margin:8px 0 0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+.bkl li{font-size:14px}.bkl li span{font-weight:600}.bkl li small{opacity:.7;margin-inline-start:8px;font-size:12px}
+.bkx{all:unset;cursor:pointer;margin-inline-start:8px;font-size:12px;opacity:.6;padding:2px 6px}
+.tipv{font-size:20px;line-height:2;text-align:center;margin:4px 0 8px;font-weight:600}
+.tipd{display:flex;flex-direction:column;gap:4px;background:color-mix(in srgb,var(--ok) 12%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.tipd b{font-size:12px;color:var(--ok)}.tipd span{font-size:15px;line-height:1.7}
+.tipl{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -313,7 +321,7 @@ a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
 <script>
 {
 'use strict';
-const VER='1.0.17';
+const VER='1.0.18';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -647,8 +655,8 @@ function goalCard(g){const on=done(vd,g),id=g.id;
   <div style="margin-top:12px"><div class="gt"><span>${L('الختمة','Khatm')}${kn?(EN?` · completed ${kn} time${kn===1?'':'s'}`:` · ختمت ${kn} ${kn===1?'مرة':kn===2?'مرتين':'مرات'}`):''}</span><b>${kp}/${QP}</b></div>${bar(kp/QP)}<p class="wn">${EN?`${QP-kp} pages left, about ${Math.ceil((QP-kp)/t)} days at ${nu(t,'page')} a day`:`باقي ${QP-kp} صفحة، حوالي ${Math.ceil((QP-kp)/t)} يومًا بمعدل ${nu(t,'صفحة')}`}</p></div></div>`}
  let off=!onDay(g,vd),meta=metaOf(g);
  if(off){let d=add(vd,1),i=0;while(!onDay(g,d)&&i++<7)d=add(d,1);meta=EN?`Next: ${DN[d.getDay()]}`:`القادم يوم ${DN[d.getDay()]}`}
- const azk=azKind(g);
- return `<div class="hb${on?' on':''}${off?' off':''}">${azk?`<button class="icb" data-a="azk" data-g="${id}" aria-label="${L('افتح الأذكار','Open the azkar')}">${IC(g.a)}</button>`:IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${stkB(g)}${esc(meta)}${off?'':tmB(g)}</small>${azk&&!off?`<button class="azo" data-a="azk" data-g="${id}">${L('اقرأ الأذكار','Read the azkar')}</button>`:''}</div>
+ const azk=azKind(g),tpk=tipKind(g);
+ return `<div class="hb${on?' on':''}${off?' off':''}">${azk?`<button class="icb" data-a="azk" data-g="${id}" aria-label="${L('افتح الأذكار','Open the azkar')}">${IC(g.a)}</button>`:IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${stkB(g)}${esc(meta)}${off?'':tmB(g)}</small>${azk&&!off?`<button class="azo" data-a="azk" data-g="${id}">${L('اقرأ الأذكار','Read the azkar')}</button>`:''}${tpk?`<button class="azo" data-a="tips" data-g="${id}">${L('أفكار ونصايح','Ideas and tips')}</button>`:''}</div>
  <button class="tk" data-a="tick" data-g="${id}" aria-pressed="${on}" aria-label="${esc(gN(g))}"${off?' disabled':''}>${CK}</button></div>`}
 
 // ---------- steps and weight ----------
@@ -703,7 +711,7 @@ function detSheet(g){const T=now(),y=yr(),p=pctG(g),st=gStart(g);let facts='',ex
  const F=(b,sm)=>`<div><b>${b}</b><small>${sm}</small></div>`;
  if(g.f==='k'){const c=wCur(g),u=wU(g);facts=F(kg(g.s0),L('وزن البداية','Starting weight')+' ('+esc(u)+')')+F(c!=null?kg(c):'—',L('الوزن الحالي','Current weight'))+F(kg(g.t),L('الوزن المستهدف','Target weight'))+F(String(wLog(g).length),L('مرات التسجيل','Times logged'));
   extra=`<p class="small" style="margin:10px 0 0">${esc(wLine(g))}</p>${wChart(g)||`<p class="small">${L('سجّل وزنك مرتين أو أكثر وسيظهر هنا رسم لتغيّره.','Log your weight twice or more and a chart will show here.')}</p>`}`}
- else if(g.f==='y'){const c=ycV(g),t=tgt(g),u=gU(g)?' '+plU(gU(g),t):'';facts=F(fmtN(c),L('أنجزت','Done'))+F(fmtN(t)+esc(u),L('المستهدف في السنة','Target for the year'))+F(fmtN(Math.max(0,t-c)),L('الباقي','Left'))+F(String(Math.max(0,Math.round((D(y,11,31)-T)/864e5))),L('يومًا باقية في السنة','days left in the year'))}
+ else if(g.f==='y'){const c=ycV(g),t=tgt(g),u=gU(g)?' '+plU(gU(g),t):'';if(isBook(g)){const l=bkY(g);extra=`<h3 style="margin:16px 0 4px">${EN?`Books I read in ${y}`:`كتب قرأتها في ${y}`}</h3>${l.length?bkList(g,true):`<p class="small">${L('اكتب اسم كل كتاب تخلصه في كارت الهدف، وهيظهر هنا.','Type each book you finish in the goal card and it shows here.')}</p>`}`}facts=F(fmtN(c),L('أنجزت','Done'))+F(fmtN(t)+esc(u),L('المستهدف في السنة','Target for the year'))+F(fmtN(Math.max(0,t-c)),L('الباقي','Left'))+F(String(Math.max(0,Math.round((D(y,11,31)-T)/864e5))),L('يومًا باقية في السنة','days left in the year'))}
  else{let n=0,due=0,run=0,best=0,sum=0;
   if(g.f==='w'||g.f==='m'){const t=g.t||1;
    if(g.f==='w'){for(let ws=wStart(st);ws<=T;ws=add(ws,7)){const c=wCount(ws,g),ok=c>=t;if(add(ws,6)>=T&&!ok)continue;due++;if(ok){n++;run++;best=Math.max(best,run)}else run=0}}
@@ -765,6 +773,35 @@ function azDraw(g){const kd=azKind(g),L2=azList(kd),st=azSt(g);let dn=0;
  if(sc!=null)document.getElementById('shb').scrollTop=sc;
  return all}
 function azDone(g){if(done(vd,g))return;const before=dayScore(vd);put(vd,g.id,1);buzz(true);justG=g.id;render();afterGoal(g,true,before)}
+const TIPS={
+p:{t:L('أفكار لبر الوالدين','Ideas to honour your parents'),v:'وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',vs:L('سورة الإسراء ٢٤','Al-Isra 24'),
+ l:[L('اتصل بيهم كل يوم ولو دقيقتين، واسألهم عن صحتهم ويومهم.','Call them every day, even for two minutes, and ask about their health and day.'),
+ L('زورهم بانتظام، وخلّي الزيارة ليهم هم مش للموبايل.','Visit them regularly, and give them your attention, not your phone.'),
+ L('اسمعهم للآخر من غير مقاطعة، حتى لو الحكاية متكررة.','Listen to the end without interrupting, even if you have heard the story before.'),
+ L('ادعيلهم في كل صلاة، بأسمائهم.','Pray for them by name in every prayer.'),
+ L('خلّص لهم مشوار أو طلب قبل ما يطلبوه: دوا، فاتورة، تصليح.','Do an errand before they ask: medicine, a bill, a repair.'),
+ L('روح معاهم مواعيد الدكتور، أو تابع أدويتهم.','Go with them to doctor visits, or keep track of their medicines.'),
+ L('هادية بسيطة من غير مناسبة بتفرّحهم جدًا.','A small gift for no reason makes them very happy.'),
+ L('استشيرهم في قراراتك، حتى لو القرار في إيدك.','Ask their advice on your decisions, even when the choice is yours.'),
+ L('كلّمهم بلطف وصوت هادي، وما تقولش «أُف».','Speak gently and calmly, and never show annoyance.'),
+ L('لو متوفّيين: ادعيلهم، واتصدّق عنهم، وصِل أصحابهم وأقاربهم.','If they have passed away: pray for them, give charity for them, and keep in touch with their friends and relatives.')]},
+r:{t:L('أفكار لصلة الرحم','Ideas to keep family ties'),v:'«مَنْ أَحَبَّ أَنْ يُبْسَطَ لَهُ فِي رِزْقِهِ، وَيُنْسَأَ لَهُ فِي أَثَرِهِ، فَلْيَصِلْ رَحِمَهُ»',vs:L('متفق عليه','Bukhari and Muslim'),
+ l:[L('اختار قريب ماكلّمتوش من مدة وكلّمه النهارده.','Pick a relative you have not spoken to in a while and call them today.'),
+ L('رسالة قصيرة يوم الجمعة لأقاربك تفتح باب التواصل.','A short Friday message to your relatives keeps the door open.'),
+ L('زور المريض من أقاربك، أو اتصل بيه لو بعيد.','Visit a sick relative, or call if they live far away.'),
+ L('احضر مناسباتهم: فرح، عزاء، مولود، نجاح.','Attend their occasions: weddings, condolences, a new baby, a success.'),
+ L('ابدأ إنت بالسلام مع اللي بينك وبينه خلاف.','Be the first to greet a relative you have a disagreement with.'),
+ L('اعمل لمّة عائلية كل شهر ولو بسيطة.','Hold a small family gathering every month.'),
+ L('افتكر أعياد ميلادهم ومناسباتهم المهمة.','Remember their birthdays and important dates.'),
+ L('ساعد المحتاج منهم بهدوء ومن غير ما تحرجه.','Help a relative in need quietly, without embarrassing them.'),
+ L('عرّف أولادك على أقاربهم، وخدهم معاك في الزيارات.','Introduce your children to their relatives and take them on visits.'),
+ L('«لَيْسَ الوَاصِلُ بِالْمُكَافِئِ، وَلَكِنِ الوَاصِلُ الَّذِي إِذَا قُطِعَتْ رَحِمُهُ وَصَلَهَا» (البخاري)','“The one who keeps ties is not the one who only returns the favour, but the one who reconnects when ties are cut.” (Bukhari)')]}};
+const tipKind=g=>g.tk==='parents'||(!g.tk&&/الوالدين|parents/i.test(g.n||g.e||''))?'p':(g.tk==='rahim'||g.tk==='visit'||(!g.tk&&/الرحم|الأهل|family ties|relatives/i.test(g.n||g.e||'')))?'r':null;
+function tipSheet(g){const T2=TIPS[tipKind(g)];if(!T2)return;const st=dayIdx(now())%T2.l.length;
+ openSheet(T2.t,`<p class="tipv" lang="ar" dir="rtl">${esc(T2.v)}</p><p class="small" style="text-align:center;margin:-4px 0 12px">${esc(T2.vs)}</p>
+ <div class="tipd"><b>${L('فكرة النهارده','Today’s idea')}</b><span>${esc(T2.l[st])}</span></div>
+ <ol class="tipl">${T2.l.map((x,i)=>i===st?'':`<li>${esc(x)}</li>`).join('')}</ol>`)}
+const dayIdx=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 const musPage=()=>Math.min(QP,(S.kh.p||0)+1);
 const musUrl=n=>'https://quran.com/page/'+n;
 const musA=(cls,inner,lab)=>`<a class="${cls}" href="${musUrl(musPage())}"${isApp()?'':' target="_blank" rel="noopener"'} aria-label="${esc(lab)}">${inner}</a>`;
@@ -838,7 +875,17 @@ function bodyToday(){let out=rmSection();
  if(ks.length)out+=`<div class="fs"><h2 class="sec">${IC('sih')}${L('الوزن','Weight')}</h2>`+ks.map(g=>fW_(g,wCard(g))).join('')+'</div>';
  out+=`<p class="small">${L('اضغط أي يوم في شريط الأسبوع أو استخدم الأسهم لتسجيل يوم سابق. الأسبوع يبدأ يوم السبت.','Tap a day in the week strip, or use the arrows, to log an earlier day. Weeks start on Saturday.')}</p>`;
  return out}
-function ycCard(g){const c=ycV(g),t=tgt(g),u=gU(g)?' '+esc(plU(gU(g),t)):'';
+const isBook=g=>g.f==='y'&&!g.amt&&(g.tk==='books'||/كتاب|كتب|book/i.test((g.u||'')+' '+(g.ue||'')));
+const bkYr=b=>String(b.y||(b.d||'').slice(0,4));
+const bkY=(g,y)=>(g.bk||[]).filter(b=>bkYr(b)===String(y||yr()));
+function bkList(g,del){const l=bkY(g);if(!l.length)return '';return `<ol class="bkl">${l.map(b=>`<li><span>${esc(b.n)}</span><small>${(()=>{const z=pk(b.d);return z.getDate()+' '+MN[z.getMonth()]})()}</small>${del?`<button class="bkx" data-a="bkdel" data-g="${g.id}" data-i="${(g.bk||[]).indexOf(b)}" aria-label="${L('حذف','Delete')} ${esc(b.n)}">✕</button>`:''}</li>`).join('')}</ol>`}
+function bkCard(g){const c=ycV(g),t=tgt(g),u=gU(g)?' '+esc(plU(gU(g),t)):'',l=bkY(g),noname=Math.max(0,Math.round(c)-l.length);
+ return `<div class="hb prc${c>=t?' on':''}"><div class="prh">${IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${EN?`${fmtN(c)} of ${fmtN(t)}${u} in ${yr()}`:`${fmtN(c)} من ${fmtN(t)}${u} في ${yr()}`}</small></div><span class="cnt">${P(c/t)}</span></div>
+ <div style="margin-top:10px">${bar(c/t)}</div>
+ <div class="wr"><input type="text" maxlength="120" placeholder="${L('اسم الكتاب اللي خلصته','Title of the book you finished')}" data-k="bkin-${g.id}" aria-label="${L('اسم الكتاب','Book title')}"><button data-a="bkadd" data-g="${g.id}">${L('أضف','Add')}</button></div>
+ ${l.length?`<details class="bkd"><summary>${EN?`Books I read in ${yr()} (${l.length})`:`كتب قرأتها في ${yr()} (${arN(l.length)})`}</summary>${bkList(g,true)}</details>`:''}
+ ${noname?`<p class="small" style="margin:6px 0 0">${EN?`${noname} more counted without a title.`:`و${arN(noname)} محسوبة من غير اسم.`}</p>`:''}</div>`}
+function ycCard(g){if(isBook(g))return bkCard(g);const c=ycV(g),t=tgt(g),u=gU(g)?' '+esc(plU(gU(g),t)):'';
  return `<div class="hb prc${c>=t?' on':''}"><div class="prh">${IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${EN?`${fmtN(c)} of ${fmtN(t)}${u} in ${yr()}`:`${fmtN(c)} من ${fmtN(t)}${u} في ${yr()}`}</small></div><span class="cnt">${P(c/t)}</span></div>
  <div style="margin-top:10px">${bar(c/t)}</div>
  ${g.amt?`<div class="wr"><input type="number" inputmode="decimal" min="0" step="any" placeholder="${L('أضف مبلغًا','Add an amount')}" data-k="yin-${g.id}" aria-label="${L('مبلغ يضاف إلى','Amount to add to')} ${esc(gN(g))}"><button data-a="yadd" data-g="${g.id}">${L('إضافة','Add')}</button></div>`:
@@ -866,7 +913,9 @@ const scopeScore=(sc,s,e)=>sc.startsWith('g:')?gScore(G(sc.slice(2)),s,e):sc?avg
 let TRM='w',TRS='';
 function trendPts(){const T=now(),out=[];
  if(TRM==='w'){const w0=wStart(T);for(let i=11;i>=0;i--){const s=add(w0,-7*i),e=add(s,6);out.push({lb:`${s.getDate()}/${s.getMonth()+1}`,v:scopeScore(TRS,s,e),cur:i===0})}}
- else{for(let i=11;i>=0;i--){const s=D(T.getFullYear(),T.getMonth()-i,1),e=D(s.getFullYear(),s.getMonth()+1,0);out.push({lb:MN[s.getMonth()],v:scopeScore(TRS,s,e),cur:i===0})}}
+  else if(TRM==='q'){const q0=Math.floor(T.getMonth()/3);for(let i=7;i>=0;i--){const s=D(T.getFullYear(),(q0-i)*3,1),e=D(s.getFullYear(),s.getMonth()+3,0);out.push({lb:(EN?'Q':'ر')+(Math.floor(s.getMonth()/3)+1)+' '+String(s.getFullYear()).slice(2),v:scopeScore(TRS,s,e),cur:i===0})}}
+ else if(TRM==='y'){for(let i=3;i>=0;i--){const y=T.getFullYear()-i;out.push({lb:String(y),v:scopeScore(TRS,D(y,0,1),D(y,11,31)),cur:i===0})}}
+  else{for(let i=11;i>=0;i--){const s=D(T.getFullYear(),T.getMonth()-i,1),e=D(s.getFullYear(),s.getMonth()+1,0);out.push({lb:MN[s.getMonth()],v:scopeScore(TRS,s,e),cur:i===0})}}
  while(out.length>4&&out[0].v==null)out.shift();
  return out}
 function chartSvg(pt){const W=320,H=178,x0=EN?36:20,x1=EN?300:284,y0=14,y1=136,n=pt.length,X=i=>{const f=i/(n-1);return EN?x0+f*(x1-x0):x1-f*(x1-x0)},Y=v=>y1-v*(y1-y0);
@@ -874,17 +923,17 @@ function chartSvg(pt){const W=320,H=178,x0=EN?36:20,x1=EN?300:284,y0=14,y1=136,n
  const segs=[];let cur=[];pt.forEach((p,i)=>{if(p.v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([X(i),Y(p.v)])});if(cur.length)segs.push(cur);
  let ar='',ln='';for(const sg of segs){const d=sg.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');ln+=`<path class="ln" pathLength="1" d="${d}"/>`;if(sg.length>1)ar+=`<path class="ar" d="${d} L${sg[sg.length-1][0].toFixed(1)} ${y1} L${sg[0][0].toFixed(1)} ${y1} Z"/>`}
  let dots='',lb='';const last=pt.map((p,i)=>[p,i]).filter(x=>x[0].v!=null).pop();
- pt.forEach((p,i)=>{if(p.v!=null)dots+=`<circle class="dt${last&&last[1]===i?' lst':''}" cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${last&&last[1]===i?4.5:3}"/>`;if(i%2===(n-1)%2)lb+=`<text class="ax" x="${X(i).toFixed(1)}" y="${H-22}" text-anchor="middle">${esc(p.lb)}</text>`});
+ pt.forEach((p,i)=>{if(p.v!=null)dots+=`<circle class="dt${last&&last[1]===i?' lst':''}" cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${last&&last[1]===i?4.5:3}"/>`;if(n<=8||i%2===(n-1)%2)lb+=`<text class="ax" x="${X(i).toFixed(1)}" y="${H-22}" text-anchor="middle">${esc(p.lb)}</text>`});
  const top=last?`<text class="vl" x="${X(last[1]).toFixed(1)}" y="${Math.max(12,Y(last[0].v)-10).toFixed(1)}" text-anchor="middle">${P(last[0].v)}</text>`:'';
  return `<svg class="chart" viewBox="0 0 ${W} ${H-12}" role="img" aria-label="${esc(pt.map(p=>p.lb+': '+P(p.v)).join(L('، ',', ')))}"><defs><linearGradient id="chg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ok)" stop-opacity=".32"/><stop offset="1" stop-color="var(--ok)" stop-opacity="0"/></linearGradient></defs>${g}${ar}${ln}${dots}${top}${lb}</svg>`}
 function trendCard(){const pt=trendPts(),has=pt.some(p=>p.v!=null);
  if(TRS&&!(TRS.startsWith('g:')?G(TRS.slice(2)):AR.includes(TRS)))TRS='';
  const opts=`<option value="">${L('كل الأهداف','All goals')}</option>${AR.filter(a=>inA(a).some(g=>g.f!=='y'&&g.f!=='k')).map(a=>`<optgroup label="${esc(AN[a])}"><option value="${a}"${TRS===a?' selected':''}>${EN?`All ${esc(AN[a])} goals`:`كل أهداف ${esc(AN[a])}`}</option>${inA(a).filter(g=>g.f!=='y'&&g.f!=='k').map(g=>`<option value="g:${g.id}"${TRS==='g:'+g.id?' selected':''}>${esc(gN(g))}</option>`).join('')}</optgroup>`).join('')}`;
  const vs=pt.filter(p=>p.v!=null),lastV=vs.length?vs[vs.length-1].v:null,prev=vs.slice(0,-1),pa=avg(prev.map(p=>p.v));
- let note='';if(lastV!=null&&pa!=null){const d=Math.round((lastV-pa)*100);const per=TRM==='w'?L('هذا الأسبوع','This week'):L('هذا الشهر','This month'),was=TRM==='w'?L('متوسط الأسابيع السابقة','the earlier weeks'):L('متوسط الأشهر السابقة','the earlier months');
+ let note='';if(lastV!=null&&pa!=null){const d=Math.round((lastV-pa)*100);const per={w:L('هذا الأسبوع','This week'),m:L('هذا الشهر','This month'),q:L('هذا الربع','This quarter'),y:L('هذه السنة','This year')}[TRM],was={w:L('متوسط الأسابيع السابقة','the earlier weeks'),m:L('متوسط الأشهر السابقة','the earlier months'),q:L('متوسط الأرباع السابقة','the earlier quarters'),y:L('متوسط السنوات السابقة','the earlier years')}[TRM];
   note=EN?`${per}: ${P(lastV)}, ${d>0?`${d} points above`:d<0?`${-d} points below`:'the same as'} ${was} (${P(pa)}).`:`${per}: ${P(lastV)}، ${d>0?`أعلى بـ${d} نقطة من`:d<0?`أقل بـ${-d} نقطة من`:'مثل'} ${was} (${P(pa)}).`}
  return `<div class="card trend"><h3>${L('تطور الإنجاز','Progress over time')}</h3>
- <div class="trh"><div class="chips sm"><button data-a="trm" data-v="w" aria-pressed="${TRM==='w'}">${L('أسبوعي','Weekly')}</button><button data-a="trm" data-v="m" aria-pressed="${TRM==='m'}">${L('شهري','Monthly')}</button></div>
+ <div class="trh"><div class="chips sm"><button data-a="trm" data-v="w" aria-pressed="${TRM==='w'}">${L('أسبوعي','Weekly')}</button><button data-a="trm" data-v="m" aria-pressed="${TRM==='m'}">${L('شهري','Monthly')}</button><button data-a="trm" data-v="q" aria-pressed="${TRM==='q'}">${L('ربع سنوي','Quarterly')}</button><button data-a="trm" data-v="y" aria-pressed="${TRM==='y'}">${L('سنوي','Yearly')}</button></div>
  <select data-a="trs" aria-label="${L('اختر ما تريد رؤيته','Choose what to show')}">${opts}</select></div>
  ${has?chartSvg(pt):`<p class="small trempty">${L('سجّل أهدافك بضعة أيام وسيظهر هنا تطور إنجازك أسبوعًا بعد أسبوع.','Log your goals for a few days and your progress will show here week by week.')}</p>`}
  ${note?`<p class="small" style="margin:6px 0 0">${esc(note)}</p>`:''}${TRM==='w'?`<p class="small" style="margin:4px 0 0">${L('الأسبوع الحالي يُحسب حتى اليوم.','The current week counts up to today.')}</p>`:''}</div>`}
@@ -1179,7 +1228,7 @@ document.addEventListener('click',e=>{
   const num=x=>parseFloat(String(x||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/,'.'));
   if(a==='yadd'){const inp=document.querySelector(`[data-k="yin-${CSS.escape(g.id)}"]`);addY(num(inp&&inp.value))}else ask(EN?`How much to add to “${gN(g)}”?`:`كم تضيف إلى «${gN(g)}»؟`,{ok:L('إضافة','Add'),input:1}).then(s=>{if(s!=null&&s!==false)addY(num(s))});return}
  if(a==='stperm'){stReq();return}
- if(a==='trm'){TRM=b.dataset.v==='m'?'m':'w';render();return}
+ if(a==='trm'){TRM='wmqy'.includes(b.dataset.v)?b.dataset.v:'w';render();return}
  if(a==='acc'){S.set.acc=b.dataset.v;save();lastBars='x';render();return}
  if(a==='theme'){const v=b.dataset.v;S.set.theme=v;if(rmWin()&&v!=='ramadan')S.set.rmSkip=rmYear();else if(v==='ramadan')delete S.set.rmSkip;save();render();return}
  if(a==='lang'){S.set.lang=b.dataset.v;HC={};save();render();syncRem(false);return}
@@ -1192,6 +1241,9 @@ document.addEventListener('click',e=>{
  if(a==='tick'){const on=!done(vd,g);put(vd,g.id,on?1:0);if(on){buzz(false);justG=g.id}render();afterGoal(g,on,before);return}
  if(a==='zo'){zh=g.id;zUpd();return}
  if(a==='gdet'){detSheet(g);return}
+ if(a==='bkadd'){const inp=document.querySelector(`[data-k="bkin-${CSS.escape(g.id)}"]`);const n=(inp&&inp.value||'').trim().slice(0,120);if(!n){toast(L('اكتب اسم الكتاب','Type the book title'));return}g.bk=(g.bk||[]).concat([{n,d:key(now()),y:yr()}]);const c=ycV(g),nv=c+1;setYc(g,nv);render();const hit=c<tgt(g)&&nv>=tgt(g);buzz(hit);if(hit){pop();celebrate('y'+g.id)}toast(hit?(EN?`MashaAllah, you reached “${gN(g)}” for this year`:`ما شاء الله، أتممت هدف «${gN(g)}» لهذه السنة`):(EN?`Added “${n}”`:`أضفت «${n}»`));return}
+ if(a==='bkdel'){const i=+b.dataset.i,l=g.bk||[],x=l[i];if(!x)return;l.splice(i,1);g.bk=l;if(bkYr(x)===String(yr()))setYc(g,Math.max(0,ycV(g)-1));else save();render();if(shOpen)detSheet(g);toast(EN?`Removed “${x.n}”`:`حذفت «${x.n}»`);return}
+ if(a==='tips'){tipSheet(g);return}
  if(a==='azk'){AZG=g.id;azDraw(g);return}
  if(a==='azc'){const L2=azList(azKind(g)),i=+b.dataset.i,z=L2[i];if(!z)return;const st=azSt(g);const c=st[i]||0;if(c>=z.n)return;st[i]=c+1;save();if(st[i]>=z.n)buzz(false);else{try{const H=plug('Haptics');H&&H.impact({style:'LIGHT'})}catch(e){}}
   if(azDraw(g)){closeSheet();azDone(g);toast(L('تقبّل الله، خلصت الأذكار','May Allah accept it. Azkar done'))}return}
