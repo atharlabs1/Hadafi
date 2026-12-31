@@ -322,7 +322,19 @@ a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
 .azta{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;padding:10px 12px;resize:vertical;color:inherit;line-height:1.8}
 .tsbc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
 .tsbc::-webkit-scrollbar{display:none}
-.tsbc button{white-space:nowrap}
+.tsbc button{white-space:nowrap;flex:none;max-width:80vw;overflow:hidden;text-overflow:ellipsis}
+.tsbsty{justify-content:center;margin-top:0}
+.tsbbd{background:transparent;border:none;aspect-ratio:100/110;width:min(70vw,260px)}
+.tsbbd svg{inset:0;width:100%;height:100%;transform:none}
+.tsbbd .boff{fill:var(--track);stroke:var(--line);stroke-width:.5}
+.tsbbd .bon{fill:var(--ok)}
+.tsbbd .bcur{stroke:var(--ink,currentColor);stroke-width:.8}
+.tsbbd b,.tsbbd small{top:-5%}
+.tsbct{aspect-ratio:auto;width:min(62vw,230px);padding:22px 0 18px;gap:8px;border-radius:44% 44% 36% 36%/30% 30% 40% 40%;background:linear-gradient(var(--card),var(--track));border:2px solid var(--line)}
+.tsblcd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:40px;letter-spacing:4px;padding:6px 14px;border-radius:10px;background:#16261d;color:#9ff0c2;box-shadow:inset 0 2px 6px rgba(0,0,0,.5);position:relative}
+.tsbkey{width:72px;height:72px;border-radius:50%;background:var(--ok);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.2);margin-top:6px;position:relative;transition:transform .06s}
+.tsbct:active{transform:none}
+.tsbct:active .tsbkey{transform:translateY(3px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 .tsbt{font-size:21px;line-height:1.9;text-align:center;margin:14px 0 2px;font-weight:600}
 .tsbph{text-align:center;margin:0}
 .tsbb{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(64vw,240px);aspect-ratio:1;margin:12px auto 10px;border-radius:50%;background:var(--card);border:1px solid var(--line);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .08s}
@@ -356,7 +368,7 @@ a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
 <script>
 {
 'use strict';
-const VER='1.0.21';
+const VER='1.0.22';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -482,7 +494,7 @@ const fresh=()=>({v:1,t:0,goals:[],arch:[],areas:[],ax:{},log:{},yc:{},rm:{},sh:
 function norm(s){const f=fresh();if(!s||typeof s!=='object')return f;for(const k in f)if(s[k]==null||typeof s[k]!==typeof f[k])s[k]=f[k];
  s.set=Object.assign(fresh().set,s.set);s.set.rem=Object.assign({on:false,h:7,m:0},s.set.rem);if(!s.set.rem.v){if(s.set.rem.h===21&&s.set.rem.m===0)s.set.rem.h=7;s.set.rem.v=1}if(!Array.isArray(s.goals))s.goals=[];
  if(!Array.isArray(s.areas))s.areas=[];s.areas=s.areas.filter(x=>x&&typeof x.k==='string'&&typeof x.n==='string'&&x.n.trim()&&!BASE.includes(x.k)).slice(0,12);if(Array.isArray(s.ax))s.ax={};
- const okA=new Set([...BASE,...s.areas.map(x=>x.k)]);s.goals=s.goals.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);if(!Array.isArray(s.arch))s.arch=[];for(const k of ['m','e']){const c=s.azc[k];if(!c)continue;if(typeof c!=='object'){delete s.azc[k];continue}c.ord=Array.isArray(c.ord)?c.ord.filter(x=>typeof x==='string'):[];c.hid=Array.isArray(c.hid)?c.hid.filter(x=>typeof x==='string'):[];c.cus=Array.isArray(c.cus)?c.cus.filter(x=>x&&typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()&&x.n>=1).map(x=>({id:x.id,t:x.t.slice(0,600),n:Math.min(1000,Math.round(x.n))})):[]}{const T=s.tsb;if(!T.c||typeof T.c!=='object')T.c={};if(!T.p||typeof T.p!=='object')T.p={};if(!T.n||typeof T.n!=='object')T.n={};if(!T.tot||typeof T.tot!=='object')T.tot={};T.cus=Array.isArray(T.cus)?T.cus.filter(x=>x&&typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()&&x.n>=1):[]}if(s.mo&&(typeof s.mo!=='object'||!(s.mo.t>0)))delete s.mo;s.arch=s.arch.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);return s}
+ const okA=new Set([...BASE,...s.areas.map(x=>x.k)]);s.goals=s.goals.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);if(!Array.isArray(s.arch))s.arch=[];for(const k of ['m','e']){const c=s.azc[k];if(!c)continue;if(typeof c!=='object'){delete s.azc[k];continue}c.ord=Array.isArray(c.ord)?c.ord.filter(x=>typeof x==='string'):[];c.hid=Array.isArray(c.hid)?c.hid.filter(x=>typeof x==='string'):[];c.cus=Array.isArray(c.cus)?c.cus.filter(x=>x&&typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()&&x.n>=1).map(x=>({id:x.id,t:x.t.slice(0,600),n:Math.min(1000,Math.round(x.n))})):[]}{const T=s.tsb;if(!T.c||typeof T.c!=='object')T.c={};if(!T.p||typeof T.p!=='object')T.p={};if(!T.n||typeof T.n!=='object')T.n={};if(!T.tot||typeof T.tot!=='object')T.tot={};if(!['r','b','c'].includes(T.st))delete T.st;T.cus=Array.isArray(T.cus)?T.cus.filter(x=>x&&typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()&&x.n>=1):[]}if(s.mo&&(typeof s.mo!=='object'||!(s.mo.t>0)))delete s.mo;s.arch=s.arch.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);return s}
 let S=fresh();
 try{S=norm(JSON.parse(localStorage.getItem(SK)||'null'))}catch(e){S=fresh()}
 
@@ -943,20 +955,27 @@ function tsbDraw(){const T=S.tsb;tsbDay();const l=tsbList();let z=l.find(x=>x.id
  const lab=x=>EN?(x.e||x.t):(x.s||x.t);
  const body=`<div class="chips tsbc" role="group" aria-label="${L('اختر الذكر','Choose the dhikr')}">${l.map(x=>`<button data-a="tsbs" data-i="${x.id}" aria-pressed="${x.id===z.id}"${x.cu?' dir="auto"':''}>${esc(lab(x).length>40?lab(x).slice(0,40)+'…':lab(x))}</button>`).join('')}<button data-a="tsbnew">+ ${L('ذكر جديد','New dhikr')}</button></div>
  <p class="tsbt" lang="ar" dir="rtl">${esc(txt)}</p>${ph?`<p class="small tsbph">${EN?`Part ${pi+1} of ${ph.length}`:`الجزء ${arN(pi+1)} من ${arN(ph.length)}`}</p>`:''}
- <button class="tsbb" data-a="tsbtap" aria-label="${EN?`Count. ${c} of ${tg}`:`سبّح. ${c} من ${tg}`}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--track)" stroke-width="5"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C2.toFixed(2)}" stroke-dashoffset="${(C2*(1-pc)).toFixed(2)}"/></svg><b>${c}</b><small>${L('من','of')} ${tg}</small></button>
- <div class="row2"><button class="fin" style="margin-top:0" data-a="tsbm" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="fin" style="margin-top:0" data-a="tsb0">${L('من الأول','Start over')}</button></div>
+ ${tsbFace(c,tg,EN?`Count. ${c} of ${tg}`:`سبّح. ${c} من ${tg}`,R,C2,pc)}
+ <div class="chips tsbsty" role="group" aria-label="${L('شكل السبحة','Tasbih style')}">${[['r',L('دائرة','Ring')],['b',L('سبحة','Beads')],['c',L('عدّاد','Counter')]].map(([k,n])=>`<button data-a="tsbst" data-v="${k}" aria-pressed="${(S.tsb.st||'r')===k}">${n}</button>`).join('')}</div>
+ <div class="row2" style="margin-top:10px"><button class="fin" style="margin-top:0" data-a="tsbm" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="fin" style="margin-top:0" data-a="tsb0">${L('من الأول','Start over')}</button></div>
  ${ph?'':`<div class="chips" role="group" aria-label="${L('العدد','Count')}" style="justify-content:center;margin-top:12px">${[33,100,1000].map(k=>`<button data-a="tsbn" data-n="${k}" aria-pressed="${tsbN(z)===k}">${EN?k:arN(k)}</button>`).join('')}</div><div class="wr"><input type="number" inputmode="numeric" min="1" max="100000" data-k="tsbnin" placeholder="${L('أو اكتب عددًا آخر','Or type another count')}" aria-label="${L('العدد','Count')}"><button class="fin" style="margin-top:0" data-a="tsbnset">${L('تمام','OK')}</button></div>`}
  <p class="small tsbtot">${EN?`Today: ${T.tot[z.id]||0}`:`اليوم: ${arN(T.tot[z.id]||0)}`}${gl?(EN?` · counts toward “${esc(gN(gl))}”`:` · يُحسب في هدف «${esc(gN(gl))}»`):''}</p>
  ${z.f?`<div class="tsbf"><b>${L('فضله','Its virtue')}</b><p lang="ar" dir="rtl">${esc(z.f)}</p>${EN?`<p class="small">${esc(z.fe)}</p>`:''}<small>${esc(EN?z.se:z.src)}</small></div>`:''}
  ${z.cu?`<button class="fin dan full" data-a="tsbdel" data-i="${z.id}">${L('حذف هذا الذكر','Delete this dhikr')}</button>`:''}`;
  const sb=document.getElementById('shb'),sc=shOpen&&sb.querySelector('.tsbb')?sb.scrollTop:null;
  openSheet(L('السبحة','Tasbih'),body);if(sc!=null)sb.scrollTop=sc}
+function tsbFace(c,tg,al,R,C2,pc){const st=S.tsb.st||'r';
+ if(st==='b'){const N=33,k=c>0&&c%N===0?N:c%N,Rb=40;let bs='';for(let i=0;i<N;i++){const a=Math.PI/2+(i+1)*2*Math.PI/(N+1),x=(50+Rb*Math.cos(a)).toFixed(2),y=(50+Rb*Math.sin(a)).toFixed(2);bs+=`<circle cx="${x}" cy="${y}" r="3.5" class="${i<k?'bon':'boff'}${i===k-1?' bcur':''}"/>`}
+  return `<button class="tsbb tsbbd" data-a="tsbtap" aria-label="${esc(al)}"><svg viewBox="0 0 100 110" aria-hidden="true"><circle cx="50" cy="50" r="${Rb}" fill="none" stroke="var(--line)" stroke-width=".8"/>${bs}<path d="M50 96 L50 104 M47 104 L44 109 M50 104 L50 110 M53 104 L56 109" stroke="var(--gold,var(--ok))" stroke-width="1.4" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="91" rx="3.8" ry="5.6" fill="var(--gold,var(--ok))"/></svg><b>${c}</b><small>${L('من','of')} ${tg}</small></button>`}
+ if(st==='c')return `<button class="tsbb tsbct" data-a="tsbtap" aria-label="${esc(al)}"><span class="tsblcd" dir="ltr">${String(c).padStart(4,'0')}</span><small>${L('من','of')} ${tg}</small><span class="tsbkey" aria-hidden="true"></span></button>`;
+ return `<button class="tsbb" data-a="tsbtap" aria-label="${esc(al)}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--track)" stroke-width="5"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C2.toFixed(2)}" stroke-dashoffset="${(C2*(1-pc)).toFixed(2)}"/></svg><b>${c}</b><small>${L('من','of')} ${tg}</small></button>`}
+function tsbVib(end){const H=plug('Haptics');try{if(H){H.vibrate({duration:end?500:250});if(end)setTimeout(()=>{try{H.vibrate({duration:500})}catch(e){}},700);return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(end?[500,200,500]:[250])}catch(e){}}
 function tsbTap(){const T=S.tsb;tsbDay();const l=tsbList(),z=l.find(x=>x.id===T.s)||l[0];T.s=z.id;
  const ph=z.ph,pi=ph?Math.min(T.p[z.id]||0,ph.length-1):0,tg=ph?ph[pi].n:tsbN(z),c=(T.c[z.id]||0)+1;
  T.c[z.id]=c;T.tot[z.id]=(T.tot[z.id]||0)+1;
  const gl=tsbGoal(z);let hit=false,bf=0;if(gl){const d=now(),v=val(d,gl);bf=dayScore(d);put(d,gl.id,v+1);hit=v<tgt(gl)&&v+1>=tgt(gl)}else save();
  let msg='';
- if(c>=tg){if(ph&&pi<ph.length-1){T.p[z.id]=pi+1;T.c[z.id]=0;buzz(true)}else{T.p[z.id]=0;T.c[z.id]=0;buzz(true);chime();msg=EN?`Done, ${tsbN(z)}. May Allah accept it`:`تمّت ${arN(tsbN(z))}، تقبّل الله منك`}save()}else buzz(false);
+ if(c>=tg){if(ph&&pi<ph.length-1){T.p[z.id]=pi+1;T.c[z.id]=0;tsbVib(false)}else{T.p[z.id]=0;T.c[z.id]=0;tsbVib(true);chime();msg=EN?`Done, ${tsbN(z)}. May Allah accept it`:`تمّت ${arN(tsbN(z))}، تقبّل الله منك`}save()}else if(c%100===0||((S.tsb.st||'r')==='b'&&c%33===0))tsbVib(false);else buzz(false);
  tsbDraw();
  if(gl&&hit){vd=now();render();afterGoal(gl,true,bf)}else if(gl)render();
  if(msg)toast(msg)}
@@ -1382,6 +1401,7 @@ document.addEventListener('click',e=>{
  if(a==='addt'){const t=TM[b.dataset.t];if(!t||S.goals.some(g=>g.tk===t.tk))return;if(t.f==='k'){const g=fromTpl(t);g.id=null;addArea=t.a;ed=g;drawEdit();return}S.goals.push(fromTpl(t));if(t.f==='s'&&STP.av&&!STP.gr)setTimeout(stReq,300);save();if(shOpen)addSheet(addArea);render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`);return}
  if(a==='ftips'){tipSheetK('f');return}
  if(a==='tsbo'){TSBNEW=false;if(b.dataset.i)S.tsb.s=b.dataset.i;tsbDraw();return}
+ if(a==='tsbst'){S.tsb.st=['r','b','c'].includes(b.dataset.v)?b.dataset.v:'r';save();tsbDraw();return}
  if(a==='tsbs'){S.tsb.s=b.dataset.i;save();tsbDraw();return}
  if(a==='tsbtap'){tsbTap();return}
  if(a==='tsbm'){const T=S.tsb,id=T.s,c=T.c[id]||0;if(c>0){T.c[id]=c-1;T.tot[id]=Math.max(0,(T.tot[id]||0)-1);const z=tsbList().find(x=>x.id===id),gl=z&&tsbGoal(z);if(gl){const d=now();put(d,gl.id,Math.max(0,val(d,gl)-1));render()}else save()}tsbDraw();return}
