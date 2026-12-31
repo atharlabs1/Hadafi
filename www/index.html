@@ -148,6 +148,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:var(--st);bac
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
 .card h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}
 .rw{margin:10px 0}
+.ach{text-align:center;padding:4px 0 10px}.ach svg{display:block;margin:0 auto 6px}.achx{font-size:64px;line-height:1.2}.achn{font-weight:700;margin:6px 0 2px}.achp{display:block;font-size:56px;line-height:1.1;color:var(--acc,#2e9d74)}.ach small{display:block;opacity:.75}.arw{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(127,127,127,.18)}.arw span{flex:1}.arw svg{flex:none}
 .st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .st div{background:color-mix(in srgb,var(--track) 55%,transparent);border-radius:14px;padding:10px 12px}
 .st b{display:block;font-size:26px;line-height:1.2;color:var(--ok)}
@@ -324,7 +325,7 @@ a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
 <script>
 {
 'use strict';
-const VER='1.0.19';
+const VER='1.0.20';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -446,11 +447,11 @@ let FN={d:'يومي',c:'عدد يومي',w:'مرات في الأسبوع',m:'م�
 
 // ---------- state ----------
 const SK='hadafi-v1';
-const fresh=()=>({v:1,t:0,goals:[],areas:[],ax:{},log:{},yc:{},rm:{},sh:{},qd:0,kh:{p:0,n:0},set:{rem:{on:false,h:7,m:0,v:1},theme:'auto',hadj:0,lang:''},onb:false});
+const fresh=()=>({v:1,t:0,goals:[],arch:[],areas:[],ax:{},log:{},yc:{},rm:{},sh:{},qd:0,kh:{p:0,n:0},set:{rem:{on:false,h:7,m:0,v:1},theme:'auto',hadj:0,lang:''},onb:false});
 function norm(s){const f=fresh();if(!s||typeof s!=='object')return f;for(const k in f)if(s[k]==null||typeof s[k]!==typeof f[k])s[k]=f[k];
  s.set=Object.assign(fresh().set,s.set);s.set.rem=Object.assign({on:false,h:7,m:0},s.set.rem);if(!s.set.rem.v){if(s.set.rem.h===21&&s.set.rem.m===0)s.set.rem.h=7;s.set.rem.v=1}if(!Array.isArray(s.goals))s.goals=[];
  if(!Array.isArray(s.areas))s.areas=[];s.areas=s.areas.filter(x=>x&&typeof x.k==='string'&&typeof x.n==='string'&&x.n.trim()&&!BASE.includes(x.k)).slice(0,12);if(Array.isArray(s.ax))s.ax={};
- const okA=new Set([...BASE,...s.areas.map(x=>x.k)]);s.goals=s.goals.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);return s}
+ const okA=new Set([...BASE,...s.areas.map(x=>x.k)]);s.goals=s.goals.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);if(!Array.isArray(s.arch))s.arch=[];s.arch=s.arch.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);return s}
 let S=fresh();
 try{S=norm(JSON.parse(localStorage.getItem(SK)||'null'))}catch(e){S=fresh()}
 
@@ -462,7 +463,7 @@ let saveT=0;
 function flushNative(){const Pr=plug('Preferences');if(Pr)try{Pr.set({key:SK,value:JSON.stringify(S)}).catch(()=>{})}catch(e){}pushWidget()}
 // Home-screen widgets: a small summary the Android widgets read.
 function widgetData(){const T=now(),gs=[];
- for(const g of wOrd()){const wm=g.f==='w'||g.f==='m';if(!isDaily(g)&&!wm)continue;let m=127;if(g.f==='d'&&g.days&&g.days.length){m=0;for(const x of g.days)m|=1<<x}const ai=areaInfo(g.a),cv=COLS[ai.c],h=[];for(let o=0;o<7;o++)h.push(+cell(add(T,-o),g.id)||0);gs.push({i:g.id,f:g.f,n:gN(g),m,x:+dv(T,g).toFixed(3),r:+cell(T,g.id)||0,t:tgt(g),h,c:g.c||'',a:AN[g.a]||'',k:cv?cv[2]:(accOf()[2]||'#2e9d74'),u:wm?[0,1,2,3,4,5,6].map(o=>dueOn(g,add(T,-o))?1:0):undefined})}
+ for(const g of wOrd()){const wm=g.f==='w'||g.f==='m';if(!isDaily(g)&&!wm)continue;if(gEnded(g))continue;let m=127;if(g.f==='d'&&g.days&&g.days.length){m=0;for(const x of g.days)m|=1<<x}const ai=areaInfo(g.a),cv=COLS[ai.c],h=[];for(let o=0;o<7;o++)h.push(+cell(add(T,-o),g.id)||0);gs.push({i:g.id,f:g.f,n:gN(g),m,x:+dv(T,g).toFixed(3),r:+cell(T,g.id)||0,t:tgt(g),h,c:g.c||'',a:AN[g.a]||'',k:cv?cv[2]:(accOf()[2]||'#2e9d74'),u:wm?[0,1,2,3,4,5,6].map(o=>dueOn(g,add(T,-o))?1:0):undefined})}
  let rs=null,rl=30;const r=rmOf(T);if(r){rs=r.start;rl=r.len}else{for(let i=1;i<=400;i++){const x=add(T,i),h=hj(x);if(h.m===9&&h.d===1){rs=x;rl=hj(add(x,29)).m===9?30:29;break}}}
  const al=[];for(const g of S.goals){if(g.c&&pk(g.c)>T)continue;const t=tgt(g);let c,e,o=0;
   if(g.f==='y'){c=ycV(g);e=key(D(yr(),11,31))}
@@ -520,8 +521,8 @@ const wProg=g=>{const s0=+g.s0,t=+g.t,c=wCur(g);if(!(s0>0)||!(t>0)||s0===t||c==n
 const kg=n=>fmtN(Math.round((+n||0)*10)/10);
 const wU=g=>gU(g)||L('كجم','kg');
 const numIn=x=>parseFloat(String(x==null?'':x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/,'.'));
-function pctG(g){if(g.f==='k')return wProg(g);const T=now(),y=yr(),Y1=D(y,11,31);if(g.f==='y')return Math.min(ycV(g)/tgt(g),1);
- let st=gStart(g),end=T<Y1?T:Y1;if(T<D(y,0,1)){const c=g.c?pk(g.c):D(T.getFullYear(),11,15),w0=D(T.getFullYear(),11,15);st=c>w0?c:w0;end=T}if(T<st)return null;let num=0,den=0;
+function pctG(g){if(g.f==='k')return wProg(g);const T=now(),y=yr();let Y1=D(y,11,31);if(g.e){const ee=pk(g.e);if(ee<Y1)Y1=ee}if(g.f==='y')return Math.min(ycV(g)/tgt(g),1);
+ let st=gStart(g),end=T<Y1?T:Y1;if(T<D(y,0,1)){const c=g.c?pk(g.c):D(T.getFullYear(),11,15),w0=D(T.getFullYear(),11,15);st=c>w0?c:w0;end=T<Y1?T:Y1}if(T<st)return null;let num=0,den=0;
  if(g.f==='w'){for(let ws=wStart(st);ws<=end;ws=add(ws,7)){const c=Math.min(wCount(ws,g),g.t||1);if(add(ws,6)>=T&&c<(g.t||1))continue;num+=c/(g.t||1);den++}}
  else if(g.f==='m'){for(let m=st.getMonth();m<=end.getMonth();m++){const c=Math.min(mCount(st.getFullYear(),m,g),g.t||1);if(m===T.getMonth()&&c<(g.t||1))continue;num+=c/(g.t||1);den++}}
  else{for(let d=st;d<=end;d=add(d,1)){if(!onDay(g,d))continue;const v=dv(d,g);if(same(d,T)&&v===0)continue;num+=v;den++}}
@@ -539,7 +540,7 @@ const wOrd=()=>{const a=AR.flatMap(inA),all=a.concat(S.goals.filter(g=>!a.includ
 const pctA=a=>avg(inA(a).map(pctG));
 const pctY=()=>avg(AR.map(pctA));
 function wmDue(g,d){if(val(d,g)>0)return true;const t=g.t||1;let c=0;if(g.f==='w'){const ws=wStart(d);for(let i=0;i<7;i++){const x=add(ws,i);if(!same(x,d)&&val(x,g)>0)c++}}else{for(let i=1;i<=31;i++){const x=D(d.getFullYear(),d.getMonth(),i);if(x.getMonth()!==d.getMonth())break;if(!same(x,d)&&val(x,g)>0)c++}}return c<t}
-function dueOn(g,d){if(g.c&&pk(g.c)>d)return false;if(isDaily(g))return onDay(g,d);if(g.f==='w'||g.f==='m')return wmDue(g,d);return false}
+function dueOn(g,d){if(g.c&&pk(g.c)>d)return false;if(g.e&&key(d)>g.e)return false;if(isDaily(g))return onDay(g,d);if(g.f==='w'||g.f==='m')return wmDue(g,d);return false}
 function dayScore(d){let n=0,t=0;for(const g of S.goals){if(!dueOn(g,d))continue;t++;n+=dv(d,g)}return t?n/t:null}
 const P=x=>x==null?'—':Math.round(x*100)+'%';
 function unit(n,u){if(EN){const w={d:'day',w:'week',m:'month',min:'minute'}[u];return n===0?'0':n+' '+w+(n===1?'':'s')}const W={d:['يوم','يومان','أيام','يومًا'],w:['أسبوع','أسبوعان','أسابيع','أسبوعًا'],m:['شهر','شهران','أشهر','شهرًا'],min:['دقيقة','دقيقتان','دقائق','دقيقة']}[u];if(n===0)return '0';if(n===1)return W[0]+' واحد';if(n===2)return W[1];if(n<=10)return n+' '+W[2];return n+' '+W[3]}
@@ -916,6 +917,19 @@ function ycCard(g){if(isBook(g))return bkCard(g);const c=ycV(g),t=tgt(g),u=gU(g)
  <div style="margin-top:10px">${bar(c/t)}</div>
  ${g.amt?`<div class="wr"><input type="number" inputmode="decimal" min="0" step="any" placeholder="${L('أضف مبلغًا','Add an amount')}" data-k="yin-${g.id}" aria-label="${L('مبلغ يضاف إلى','Amount to add to')} ${esc(gN(g))}"><button data-a="yadd" data-g="${g.id}">${L('إضافة','Add')}</button></div>`:
  `<div class="cr"><button data-a="yc" data-g="${g.id}" data-n="-1" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="cbig" data-a="yc" data-g="${g.id}" data-n="1" aria-label="${L('زيادة واحد','Plus one')}: ${esc(gN(g))}">+1${u}</button></div>`}</div>`}
+const gEnded=g=>!!(g.e&&key(now())>g.e);
+function fmtE(e){const d=pk(e);return `${d.getDate()} ${MN[d.getMonth()]}${d.getFullYear()!==yr()?' '+d.getFullYear():''}`}
+function medalOf(g,p){if(p==null)return null;const sr=(g.sr||90)/100;const e=1e-9;return p>=sr-e?'g':p>=sr*.8-e?'s':p>=sr*.5-e?'b':null}
+function medalSvg(m,sz){const c={g:['#f7d45c','#c9971c','#8a6510'],s:['#e4e8ec','#a3acb6','#6b737c'],b:['#eab183','#b06a3b','#7a4321']}[m];if(!c)return '';const n={g:L('ميدالية ذهبية','Gold medal'),s:L('ميدالية فضية','Silver medal'),b:L('ميدالية برونزية','Bronze medal')}[m];
+ return `<svg viewBox="0 0 120 140" width="${sz}" height="${Math.round(sz*140/120)}" role="img" aria-label="${n}"><path d="M38 4h18l12 40H50z" fill="#c0392b"/><path d="M82 4H64L52 44h18z" fill="#2e6fbd"/><circle cx="60" cy="88" r="44" fill="${c[1]}"/><circle cx="60" cy="88" r="36" fill="${c[0]}"/><circle cx="60" cy="88" r="36" fill="none" stroke="${c[2]}" stroke-opacity=".35" stroke-width="2"/><path d="M60 66l6.5 13.2 14.5 2.1-10.5 10.2 2.5 14.5L60 99.2l-13 6.8 2.5-14.5L39 81.3l14.5-2.1z" fill="${c[2]}" fill-opacity=".75"/></svg>`}
+function achSheet(g,arc){const p=pctG(g),m=medalOf(g,p),sr=g.sr||90;
+ const msg={g:L('وصلت إلى نسبة النجاح التي حددتها أو تجاوزتها، بارك الله فيك.','You reached or passed the success rate you set. Well done.'),s:L('اقتربت كثيرًا من هدفك.','You came very close to your goal.'),b:L('خطوة جيدة، وتستطيع أن تبني عليها في المدة القادمة.','A good step that you can build on next time.')}[m]||L('كل بداية لها قيمة. جرّب مدة جديدة.','Every start counts. Try a new period.');
+ const btns=arc?`<div class="row2"><button class="fin pri full" data-a="gunarc" data-g="${g.id}">${L('رجّعه للأهداف','Back to my goals')}</button><button class="fin dan full" data-a="garcdel" data-g="${g.id}">${L('حذف نهائي','Delete for good')}</button></div>`
+  :`<label class="fld" id="ndw" hidden><span>${L('تاريخ النهاية الجديد','New end date')}</span><input type="date" data-k="ndin" min="${key(add(now(),1))}"></label><div class="row2"><button class="fin pri full" data-a="ndate" data-g="${g.id}">${L('تاريخ جديد','New date')}</button><button class="fin full" data-a="garch" data-g="${g.id}">${L('أرشفة','Archive')}</button></div>`;
+ openSheet(m==='g'?L('تم تحقيق الهدف','Goal achieved'):L('انتهت مدة الهدف','Goal period ended'),`<div class="ach">${m?medalSvg(m,110):'<div class="achx" aria-hidden="true">🎯</div>'}<p class="achn">${esc(gN(g))} - ${sr}%</p><b class="achp">${P(p)}</b><small>${L('نسبة النجاح','Success rate')}</small><p class="small">${msg}</p><p class="small">${L('انتهى في','Ended on')} ${fmtE(g.e)}</p></div>${btns}`);
+ if(m==='g'&&!arc){chime();const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm)try{confetti()}catch(e){}}}
+function achCheck(){if(shOpen||!S.onb||TMR)return;const g=S.goals.find(x=>gEnded(x)&&x.es!==x.e);if(!g)return;g.es=g.e;save();achSheet(g)}
+function archCard(){if(!S.arch.length)return '';return `<div class="card"><h3>${L('الأهداف المؤرشفة','Archived goals')}</h3>${S.arch.slice().reverse().map(g=>{const p=pctG(g),m=medalOf(g,p);return `<div class="arw">${m?medalSvg(m,28):''}<span>${esc(gN(g))}</span><b>${P(p)}</b><button class="ed" data-a="garv" data-g="${g.id}">${L('النتيجة','Result')}</button></div>`}).join('')}</div>`}
 function goalRow(g){const p=pctG(g);let meta;
  const SL=L('السلسلة','Streak');
  if(g.f==='k')meta=`${L('الحالي','Now')} ${kg(wCur(g))} · ${L('الهدف','Target')} ${kg(g.t)} ${wU(g)}`;
@@ -924,8 +938,9 @@ function goalRow(g){const p=pctG(g);let meta;
  else if(g.f==='w'||g.f==='m')meta=`${EN?((g.t||1)===1?'Once':(g.t||1)+' times'):(g.t||1)} ${g.f==='w'?L('في الأسبوع','a week'):L('في الشهر','a month')} · ${SL}: ${unit(streak(g),su(g))}`;
  else if(g.f==='c'||g.f==='q'||g.f==='s')meta=`${nu(g.t,gU(g))} ${L('يوميًا','a day')} · ${SL}: ${unit(streak(g),'d')}`;
  else meta=`${FN[g.f]} · ${SL}: ${unit(streak(g),'d')}`;
+ if(g.e)meta+=` · ${gEnded(g)?L('انتهى','Ended'):L('ينتهي','Ends')} ${fmtE(g.e)}`;
  const grp=inA(g.a).filter(x=>!!x.pr===!!g.pr),gi=grp.indexOf(g);
- return `<div class="gl"><div class="gt"><span>${g.pr?'★ ':''}${esc(gN(g))}</span><b>${P(p)}</b></div>${bar(p)}<div class="gm"><span>${esc(meta)}</span><span class="gbt"><button class="ed mv" data-a="gup" data-g="${g.id}" aria-label="${L('تحريك لأعلى','Move up')}: ${esc(gN(g))}"${gi<=0?' disabled':''}>↑</button><button class="ed mv" data-a="gdn" data-g="${g.id}" aria-label="${L('تحريك لأسفل','Move down')}: ${esc(gN(g))}"${gi>=grp.length-1?' disabled':''}>↓</button><button class="ed" data-a="gdet" data-g="${g.id}" aria-label="${L('تفاصيل','Details of')} ${esc(gN(g))}">${L('التفاصيل','Details')}</button><button class="ed" data-a="edit" data-g="${g.id}" aria-label="${L('تعديل','Edit')} ${esc(gN(g))}">${L('تعديل','Edit')}</button></span></div>${g.f==='y'?`<div class="cr"><button data-a="yc" data-g="${g.id}" data-n="-1" aria-label="${L('إنقاص','Minus')}">−1</button><button class="cbig" data-a="${g.amt?'yaddp':'yc'}" data-g="${g.id}" data-n="1">${g.amt?L('أضف مبلغًا','Add amount'):'+1'}</button></div>`:''}</div>`}
+ return `<div class="gl"><div class="gt"><span>${g.pr?'★ ':''}${esc(gN(g))}</span><b>${P(p)}</b></div>${bar(p)}<div class="gm"><span>${esc(meta)}</span><span class="gbt">${gEnded(g)?`<button class="ed" data-a="gach" data-g="${g.id}">${L('النتيجة','Result')}</button>`:''}<button class="ed mv" data-a="gup" data-g="${g.id}" aria-label="${L('تحريك لأعلى','Move up')}: ${esc(gN(g))}"${gi<=0?' disabled':''}>↑</button><button class="ed mv" data-a="gdn" data-g="${g.id}" aria-label="${L('تحريك لأسفل','Move down')}: ${esc(gN(g))}"${gi>=grp.length-1?' disabled':''}>↓</button><button class="ed" data-a="gdet" data-g="${g.id}" aria-label="${L('تفاصيل','Details of')} ${esc(gN(g))}">${L('التفاصيل','Details')}</button><button class="ed" data-a="edit" data-g="${g.id}" aria-label="${L('تعديل','Edit')} ${esc(gN(g))}">${L('تعديل','Edit')}</button></span></div>${g.f==='y'?`<div class="cr"><button data-a="yc" data-g="${g.id}" data-n="-1" aria-label="${L('إنقاص','Minus')}">−1</button><button class="cbig" data-a="${g.amt?'yaddp':'yc'}" data-g="${g.id}" data-n="1">${g.amt?L('أضف مبلغًا','Add amount'):'+1'}</button></div>`:''}</div>`}
 function bodyGoals(){let out=`<button class="fin pri full" data-a="addsheet" style="margin-top:14px">＋ ${L('إضافة هدف','Add a goal')}</button>`+fltBar();
  for(const a of AR){if(FA&&a!==FA)continue;const gs=inA(a),p=pctA(a);
   out+=`<section class="area fs"><div class="ah"><h2>${IC(a)}<span>${esc(AN[a])}</span><button class="aed" data-a="area" data-ar="${a}" aria-label="${EN?`Edit the ${esc(AN[a])} area`:`تعديل مجال ${esc(AN[a])}`}"><svg viewBox="0 0 24 24"><path d="M15 4.5 19.5 9 8 20.5H3.5V16z"/></svg></button></h2><b>${P(p)}</b></div>${bar(p)}${gs.length?gs.map(g=>fW_(g,goalRow(g))).join(''):`<p class="small">${L('لا أهداف هنا بعد.','No goals here yet.')}</p>`}<button class="ed" data-a="addsheet" data-ar="${a}">＋ ${!BASE.includes(a)?L('أضف هدفًا هنا','Add a goal here'):EN?`Add a ${AN[a].toLowerCase()} goal`:`أضف هدفًا ${a==='mal'?'ماليًا':AN[a].replace(/ة$/,'ًا')}`}</button></section>`}
@@ -994,7 +1009,7 @@ function setBars(eth){const dk=eth==='light'?'LIGHT':'DARK',col=eth==='light'?'#
 const THS=()=>[['auto',L('أخضر','Green'),'#0c4a40','#e6d5b0'],['light',L('فاتح','Light'),'#efe5cf','#0c4a40'],['dark',L('داكن','Dark'),'#0d1614','#58d0a0'],['ramadan',L('رمضان','Ramadan'),'#13234d','#e9d6a7']];
 function bodyMore(){const r=S.set.rem,th=S.set.theme,hadj=S.set.hadj||0;
  const lg=lang();return `<div class="card"><h3>اللغة · Language</h3><div class="chips"><button data-a="lang" data-v="ar" aria-pressed="${lg==='ar'}" lang="ar">العربية</button><button data-a="lang" data-v="en" aria-pressed="${lg==='en'}" lang="en">English</button></div></div>
- <div class="card"><h3>${L('الأكل الصحي','Healthy eating')}</h3><p class="small" style="margin:0 0 10px">${L('نصائح عامة تساعدك على أكل متوازن.','General tips for balanced eating.')}</p><button class="fin full" data-a="ftips">${L('اقرأ النصائح','Read the tips')}</button></div>
+ ${archCard()}<div class="card"><h3>${L('الأكل الصحي','Healthy eating')}</h3><p class="small" style="margin:0 0 10px">${L('نصائح عامة تساعدك على أكل متوازن.','General tips for balanced eating.')}</p><button class="fin full" data-a="ftips">${L('اقرأ النصائح','Read the tips')}</button></div>
  <div class="card"><h3>${L('التذكير اليومي','Daily reminder')}</h3><label class="sw"><span>${L('ذكّرني بمتابعة أهدافي كل يوم','Remind me to check my goals every day')}</span><input type="checkbox" data-a="remon"${r.on?' checked':''}></label>
  <div class="fld"><span>${L('وقت التذكير','Reminder time')}</span><input type="time" data-a="remt" value="${pad(r.h)}:${pad(r.m)}"${r.on?'':' disabled'}></div>${isApp()?'':`<p class="small" style="margin:0">${L('التذكير يعمل في تطبيق الموبايل فقط.','Reminders work in the phone app only.')}</p>`}</div>
  <div class="card"><h3>${L('التهنئة','Celebration')}</h3><label class="sw"><span>${L('صوت تهنئة عند إكمال أهداف اليوم 100%','Play a sound when you finish 100% of the day')}</span><input type="checkbox" data-a="sndon"${S.set.snd===false?'':' checked'}></label></div>
@@ -1051,6 +1066,8 @@ function drawEdit(){const g=ed,isNew=!g.id,fixed=g.f==='p'||g.f==='q';
  ${g.f==='k'?`<label class="fld"><span>${L('وزنك عند البداية','Starting weight')}</span><input type="number" inputmode="decimal" min="1" step="any" data-e="s0" value="${esc(g.s0||'')}"></label>`:''}
  ${g.f==='c'||g.f==='y'||g.f==='q'?`<label class="fld"><span>${L('الوحدة (اختياري)','Unit (optional)')}</span><input type="text" maxlength="12" data-e="u" value="${esc(gU(g)||'')}" placeholder="${L('مرة، كتاب، ريال','time, book, dollar')}"></label>`:''}</div>`:''}
  ${'dcq'.includes(g.f)?`<label class="fld"><span>${L('مؤقّت بالدقائق (اختياري)','Timer in minutes (optional)')}</span><input type="number" inputmode="numeric" min="0" max="600" data-e="tm" value="${tmOf(g)||''}" placeholder="${L('مثلًا 20، اتركه فارغًا بدون مؤقّت','e.g. 20, leave empty for none')}"></label>`:''}
+ <div class="row2"><label class="fld"><span>${L('تاريخ النهاية (اختياري)','End date (optional)')}</span><input type="date" data-e="e" value="${esc(g.e||'')}"></label><label class="fld"><span>${L('نسبة النجاح المستهدفة %','Target success rate %')}</span><input type="number" inputmode="numeric" min="1" max="100" data-e="sr" value="${g.sr||90}"></label></div>
+ <p class="small" style="margin:-4px 0 10px">${L('عند انتهاء التاريخ تظهر لك نتيجتك وميدالية حسب نسبة النجاح.','When the end date passes, you see your result and a medal based on your success rate.')}</p>
  <label class="sw"><span>${L('هدف له أولوية (يظهر أولًا)','Priority goal (shown first)')}</span><input type="checkbox" data-e="pr"${g.pr?' checked':''}></label>
  ${g.f==='y'?`<label class="sw"><span>${L('أضيف مبالغ بدل +1 (للمال مثلًا)','Add amounts instead of +1 (for money, say)')}</span><input type="checkbox" data-e="amt"${g.amt?' checked':''}></label>`:''}
  <button class="fin pri full" data-a="esave" style="min-height:52px">${isNew?L('أضف الهدف','Add goal'):L('حفظ','Save')}</button>
@@ -1070,7 +1087,7 @@ function drawArea(){const e=aEd,isNew=!e.k,CN=COLN();
  const sb2=document.querySelector('#sh .sb');if(sb2&&sc)sb2.scrollTop=sc}
 function readArea(){const i=document.querySelector('#shb [data-e="an"]');if(i&&aEd)aEd.n=i.value.trim()}
 function readEdit(){const b=document.getElementById('shb');const v=s=>{const el=b.querySelector(`[data-e="${s}"]`);return el?(el.type==='checkbox'?el.checked:el.value):undefined};
- const n=v('n');if(n!==undefined)ed.n=n.trim();const a=v('a');if(a)ed.a=a;const t=v('t');if(t!==undefined)ed.t=numIn(t);const u=v('u');if(u!==undefined)ed.u=u.trim();const am=v('amt');if(am!==undefined)ed.amt=am?1:0;const pr=v('pr');if(pr!==undefined){if(pr)ed.pr=1;else delete ed.pr}const s0=v('s0');if(s0!==undefined)ed.s0=numIn(s0);const tm=v('tm');if(tm!==undefined)ed.tm=Math.max(0,Math.min(600,Math.round(+tm||0)))}
+ const n=v('n');if(n!==undefined)ed.n=n.trim();const a=v('a');if(a)ed.a=a;const t=v('t');if(t!==undefined)ed.t=numIn(t);const u=v('u');if(u!==undefined)ed.u=u.trim();const am=v('amt');if(am!==undefined)ed.amt=am?1:0;const pr=v('pr');if(pr!==undefined){if(pr)ed.pr=1;else delete ed.pr}const s0=v('s0');if(s0!==undefined)ed.s0=numIn(s0);const tm=v('tm');if(tm!==undefined)ed.tm=Math.max(0,Math.min(600,Math.round(+tm||0)));const e=v('e');if(e!==undefined){if(/^\d{4}-\d\d-\d\d$/.test(e))ed.e=e;else{delete ed.e;delete ed.es}}const sr=v('sr');if(sr!==undefined){const n=Math.round(numIn(sr)||0);if(n>=1&&n<=100)ed.sr=n;else delete ed.sr}}
 
 // ---------- timer ----------
 let TMR=null,tmI=0;const TK='hadafi-tmr';
@@ -1267,7 +1284,15 @@ document.addEventListener('click',e=>{
  if(a==='imp'){document.getElementById('imp').click();return}
  if(a==='share'){shareImage();return}
  if(a==='wipe'){ask(L('حذف كل البيانات نهائيًا؟','Delete all data for good?'),{ok:L('حذف الكل','Delete all'),danger:1}).then(y=>y&&ask(L('متأكد؟ لا يمكن التراجع إلا من نسخة احتياطية.','Are you sure? Only a backup can undo this.'),{ok:L('نعم، احذف','Yes, delete'),danger:1})).then(y=>{if(!y)return;S=fresh();save();flushNative();syncRem(false);onbStep=0;onbSel=null;tab='today';vd=now();render()});return}
+ if(a==='garv'||a==='gunarc'||a==='garcdel'){const g=S.arch.find(x=>x.id===b.dataset.g);if(!g)return;
+  if(a==='garv'){achSheet(g,true);return}
+  if(a==='gunarc'){S.arch=S.arch.filter(x=>x!==g);delete g.ad;g.es=g.e;S.goals.push(g);save();closeSheet();render();toast(EN?`“${gN(g)}” is back in your goals`:`رجع «${gN(g)}» لأهدافك`);return}
+  ask(EN?`Delete “${gN(g)}” and its history for good?`:`حذف «${gN(g)}» وسجله نهائيًا؟`,{ok:L('حذف','Delete'),danger:1}).then(y=>{if(!y)return;S.arch=S.arch.filter(x=>x!==g);save();closeSheet();render();toast(L('تم حذف الهدف','Goal deleted'))});return}
  const g=G(b.dataset.g);if(!g)return;const before=dayScore(vd);
+ if(a==='gach'){achSheet(g);return}
+ if(a==='ndate'){const w=document.getElementById('ndw'),i=document.querySelector('[data-k="ndin"]');if(!w||!i)return;if(w.hidden){w.hidden=false;b.textContent=L('حفظ التاريخ','Save date');try{i.focus()}catch(e){}return}
+  const v=i.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v<=key(now())){toast(L('اختر تاريخًا بعد اليوم','Pick a date after today'));return}g.e=v;delete g.es;save();closeSheet();render();toast(EN?`New end date: ${fmtE(v)}`:`تاريخ النهاية الجديد: ${fmtE(v)}`);return}
+ if(a==='garch'){S.goals=S.goals.filter(x=>x!==g);g.ad=key(now());g.es=g.e;S.arch.push(g);save();closeSheet();render();pushWidget();toast(L('نقلت الهدف للأرشيف، وتجده في الإعدادات','Moved to the archive. You can find it in Settings'));return}
  if(a==='tick'){const on=!done(vd,g);put(vd,g.id,on?1:0);if(on){buzz(false);justG=g.id}render();afterGoal(g,on,before);return}
  if(a==='zo'){zh=g.id;zUpd();return}
  if(a==='gdet'){detSheet(g);return}
@@ -1310,16 +1335,16 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.targ
  if(k==='fq'){e.preventDefault();t.blur();return}
  if(sel){e.preventDefault();const bb=document.querySelector(sel);if(bb)bb.click()}});
 // refresh when the date changes while open
-let lastDay=key(now());setInterval(()=>{const k=key(now());if(k!==lastDay){if(key(vd)===lastDay)vd=now();lastDay=k;HC={};if(!shOpen)render()}},60000);
+let lastDay=key(now());setInterval(()=>{const k=key(now());if(k!==lastDay){if(key(vd)===lastDay)vd=now();lastDay=k;HC={};if(!shOpen){render();achCheck()}}},60000);
 
 // ---------- app start ----------
 function back(){if(dlEnd(null))return true;if(TMR){tmAct('x');return true}if(zh){zh=null;render();return true}if(shOpen){closeSheet();return true}if(!S.onb&&onbStep>0){onbStep=0;render();return true}if(tab!=='today'){go('today');return true}return false}
 async function startNative(){if(!isApp())return;
  const Pr=plug('Preferences');if(Pr){try{const r=await Pr.get({key:SK});if(r&&r.value){const n=norm(JSON.parse(r.value));if((n.t||0)>(S.t||0)){S=n;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}render()}}else if(S.t)flushNative()}catch(e){}}
- const App=plug('App');if(App){try{App.addListener('backButton',()=>{if(!back())App.exitApp()});App.addListener('pause',()=>flushNative());App.addListener('resume',()=>{const k=key(now());if(k!==lastDay){lastDay=k;vd=now();HC={}}render();pushWidget();if(TMR)tmDraw();wPull().then(n=>{if(n){render();pushWidget()}});stSync(false)})}catch(e){}}
+ const App=plug('App');if(App){try{App.addListener('backButton',()=>{if(!back())App.exitApp()});App.addListener('pause',()=>flushNative());App.addListener('resume',()=>{const k=key(now());if(k!==lastDay){lastDay=k;vd=now();HC={}}render();setTimeout(achCheck,600);pushWidget();if(TMR)tmDraw();wPull().then(n=>{if(n){render();pushWidget()}});stSync(false)})}catch(e){}}
  lastBars='';setBars(effTheme());
  if(S.set.rem.on)syncRem(false);if(await wPull())render();pushWidget();stInit()}
-render();startNative();if(TMR)tmDraw();
+render();startNative();if(TMR)tmDraw();setTimeout(achCheck,900);
 }
 </script>
 </body>
