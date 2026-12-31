@@ -305,6 +305,37 @@ a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
 .bkc{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft,rgba(46,157,116,.10));display:flex;flex-direction:column;gap:2px}.bkc small{opacity:.75;font-size:12px}.bkc b{font-size:15px}
 .prb{color:#e0a526;margin-inline-end:4px;font-size:13px}.ed.mv{min-width:34px;padding-inline:8px}.ed.mv:disabled{opacity:.3}
 .azw{margin:-2px 0 10px}.azw input{min-width:0}
+
+.mpg{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0 4px}
+.mpg b{font-size:46px;min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
+.mpg .fin{margin:0;width:58px;height:58px;border-radius:50%;font-size:19px;padding:0}
+.azdn{text-align:center;font-weight:600;color:var(--ok);margin:14px 0 4px}
+.azsd{display:block;margin:12px auto 0}
+.azel{display:flex;flex-direction:column}
+.aze{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.azet{flex:1;min-width:0;font-size:14px;line-height:1.7;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.azec{font-size:12px;color:var(--mute);white-space:nowrap}
+.aze .fin{margin:0;min-height:40px;width:40px;padding:0;border-radius:10px}
+.aze .fin:disabled{opacity:.35}
+.aze.off .azet{opacity:.65}
+.azh3{font-size:15px;margin:16px 0 6px}
+.azta{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;padding:10px 12px;resize:vertical;color:inherit;line-height:1.8}
+.tsbc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.tsbc::-webkit-scrollbar{display:none}
+.tsbc button{white-space:nowrap}
+.tsbt{font-size:21px;line-height:1.9;text-align:center;margin:14px 0 2px;font-weight:600}
+.tsbph{text-align:center;margin:0}
+.tsbb{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(64vw,240px);aspect-ratio:1;margin:12px auto 10px;border-radius:50%;background:var(--card);border:1px solid var(--line);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .08s}
+.tsbb:active{transform:scale(.97)}
+.tsbb:focus-visible{outline:3px solid var(--focus,var(--ok));outline-offset:3px}
+.tsbb svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);transform:rotate(-90deg)}
+.tsbb b{font-size:58px;line-height:1.1;position:relative;font-variant-numeric:tabular-nums}
+.tsbb small{position:relative;color:var(--mute);font-size:14px}
+.tsbtot{text-align:center;margin:8px 0 0}
+.tsbf{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+.tsbf p{margin:6px 0;line-height:1.9}
+.tsbf small{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.tsbb{transition:none}.tsbb:active{transform:none}}
 </style>
 </head>
 <body>
@@ -325,7 +356,7 @@ a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
 <script>
 {
 'use strict';
-const VER='1.0.20';
+const VER='1.0.21';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -447,11 +478,11 @@ let FN={d:'يومي',c:'عدد يومي',w:'مرات في الأسبوع',m:'م�
 
 // ---------- state ----------
 const SK='hadafi-v1';
-const fresh=()=>({v:1,t:0,goals:[],arch:[],areas:[],ax:{},log:{},yc:{},rm:{},sh:{},qd:0,kh:{p:0,n:0},set:{rem:{on:false,h:7,m:0,v:1},theme:'auto',hadj:0,lang:''},onb:false});
+const fresh=()=>({v:1,t:0,goals:[],arch:[],areas:[],ax:{},log:{},yc:{},rm:{},sh:{},qd:0,kh:{p:0,n:0},azc:{},tsb:{},set:{rem:{on:false,h:7,m:0,v:1},theme:'auto',hadj:0,lang:''},onb:false});
 function norm(s){const f=fresh();if(!s||typeof s!=='object')return f;for(const k in f)if(s[k]==null||typeof s[k]!==typeof f[k])s[k]=f[k];
  s.set=Object.assign(fresh().set,s.set);s.set.rem=Object.assign({on:false,h:7,m:0},s.set.rem);if(!s.set.rem.v){if(s.set.rem.h===21&&s.set.rem.m===0)s.set.rem.h=7;s.set.rem.v=1}if(!Array.isArray(s.goals))s.goals=[];
  if(!Array.isArray(s.areas))s.areas=[];s.areas=s.areas.filter(x=>x&&typeof x.k==='string'&&typeof x.n==='string'&&x.n.trim()&&!BASE.includes(x.k)).slice(0,12);if(Array.isArray(s.ax))s.ax={};
- const okA=new Set([...BASE,...s.areas.map(x=>x.k)]);s.goals=s.goals.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);if(!Array.isArray(s.arch))s.arch=[];s.arch=s.arch.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);return s}
+ const okA=new Set([...BASE,...s.areas.map(x=>x.k)]);s.goals=s.goals.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);if(!Array.isArray(s.arch))s.arch=[];for(const k of ['m','e']){const c=s.azc[k];if(!c)continue;if(typeof c!=='object'){delete s.azc[k];continue}c.ord=Array.isArray(c.ord)?c.ord.filter(x=>typeof x==='string'):[];c.hid=Array.isArray(c.hid)?c.hid.filter(x=>typeof x==='string'):[];c.cus=Array.isArray(c.cus)?c.cus.filter(x=>x&&typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()&&x.n>=1).map(x=>({id:x.id,t:x.t.slice(0,600),n:Math.min(1000,Math.round(x.n))})):[]}{const T=s.tsb;if(!T.c||typeof T.c!=='object')T.c={};if(!T.p||typeof T.p!=='object')T.p={};if(!T.n||typeof T.n!=='object')T.n={};if(!T.tot||typeof T.tot!=='object')T.tot={};T.cus=Array.isArray(T.cus)?T.cus.filter(x=>x&&typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()&&x.n>=1):[]}if(s.mo&&(typeof s.mo!=='object'||!(s.mo.t>0)))delete s.mo;s.arch=s.arch.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);return s}
 let S=fresh();
 try{S=norm(JSON.parse(localStorage.getItem(SK)||'null'))}catch(e){S=fresh()}
 
@@ -656,18 +687,18 @@ function goalCard(g){const on=done(vd,g),id=g.id;
   <div style="margin-top:10px">${bar(c/t)}</div>
   <div class="cr"><button data-a="cm" data-g="${id}" data-n="-1" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="cbig" data-a="cm" data-g="${id}" data-n="1" aria-label="${L('زيادة واحد','Plus one')}: ${esc(gN(g))}">+1${gU(g)?' '+esc(gU(g)):''}</button></div>
   <div class="wr"><input type="number" inputmode="numeric" min="0" max="99999" placeholder="${L('أو اكتب العدد','Or type the number')}" data-k="cin-${id}" aria-label="${L('العدد','Number')}: ${esc(gN(g))}"><button data-a="cset" data-g="${id}">${L('تسجيل','Save')}</button></div>
-  <button class="fin zbtn" data-a="zo" data-g="${id}">${L('شاشة العدّ الكاملة','Full-screen counter')}</button></div>`}
+  <button class="fin zbtn" data-a="zo" data-g="${id}">${L('شاشة العدّ الكاملة','Full-screen counter')}</button>${TSB.some(z=>z.gk&&z.gk===g.tk)?`<button class="azo" data-a="tsbo" data-i="${TSB.find(z=>z.gk===g.tk).id}">${L('افتح في السبحة مع فضل الذكر','Open in the tasbih with its virtue')}</button>`:''}</div>`}
  if(g.f==='q'){const c=val(vd,g),t=tgt(g),kp=S.kh.p||0,kn=S.kh.n||0;
   return `<div class="hb prc${c>=t?' on':''}"><div class="prh">${musA('icb',IC(g.a),L('افتح المصحف عند صفحة التوقف','Open the mushaf at your page'))}<div class="hx"><b>${esc(gN(g))}</b><small>${prB(g)}${stkB(g)}${esc(metaOf(g))}${tmB(g)}</small></div><span class="cnt">${c}/${t}</span></div>
   <div style="margin-top:10px">${bar(c/t)}</div>
-  ${musA('fin full musb',(EN?`Open the mushaf at page ${musPage()}`:`افتح المصحف عند صفحة ${musPage()}`),L('افتح المصحف عند صفحة التوقف','Open the mushaf at your page'))}
+  ${musA('fin full musb',(EN?`Open the mushaf at page ${musPage()}`:`افتح المصحف عند صفحة ${musPage()}`),L('افتح المصحف عند صفحة التوقف','Open the mushaf at your page'))}<button class="azo" data-a="mpo">${L('حدّث مكان التوقف','Update your place')}</button>
   <div class="cr"><button data-a="qp" data-g="${id}" data-n="-1" aria-label="${L('صفحة أقل','One page less')}">−1</button><button class="cbig" data-a="qp" data-g="${id}" data-n="1" aria-label="${L('قرأت صفحة','I read a page')}">+1 ${L('صفحة','page')}</button></div>
   <div class="wr"><input type="number" inputmode="numeric" min="0" max="${QP}" placeholder="${L('أو اكتب عدد صفحات اليوم','Or type today’s pages')}" data-k="qin-${id}" aria-label="${L('عدد صفحات اليوم','Pages today')}"><button data-a="qset" data-g="${id}">${L('تسجيل','Save')}</button></div>
   <div style="margin-top:12px"><div class="gt"><span>${L('الختمة','Khatm')}${kn?(EN?` · completed ${kn} time${kn===1?'':'s'}`:` · ختمت ${kn} ${kn===1?'مرة':kn===2?'مرتين':'مرات'}`):''}</span><b>${kp}/${QP}</b></div>${bar(kp/QP)}<p class="wn">${EN?`${QP-kp} pages left, about ${Math.ceil((QP-kp)/t)} days at ${nu(t,'page')} a day`:`باقي ${QP-kp} صفحة، حوالي ${Math.ceil((QP-kp)/t)} يومًا بمعدل ${nu(t,'صفحة')}`}</p></div></div>`}
  let off=!onDay(g,vd),meta=metaOf(g);
  if(off){let d=add(vd,1),i=0;while(!onDay(g,d)&&i++<7)d=add(d,1);meta=EN?`Next: ${DN[d.getDay()]}`:`القادم يوم ${DN[d.getDay()]}`}
  const azk=azKind(g),tpk=tipKind(g);
- return `<div class="hb${on?' on':''}${off?' off':''}">${azk?`<button class="icb" data-a="azk" data-g="${id}" aria-label="${L('افتح الأذكار','Open the azkar')}">${IC(g.a)}</button>`:IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${prB(g)}${stkB(g)}${esc(meta)}${off?'':tmB(g)}</small>${azk&&!off?`<button class="azo" data-a="azk" data-g="${id}">${L('اقرأ الأذكار','Read the azkar')}</button>`:''}${tpk?`<button class="azo" data-a="tips" data-g="${id}">${L('أفكار ونصايح','Ideas and tips')}</button>`:''}</div>
+ return `<div class="hb${on?' on':''}${off?' off':''}">${azk?`<button class="icb" data-a="azk" data-g="${id}" aria-label="${L('افتح الأذكار','Open the azkar')}">${IC(g.a)}</button>`:IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${prB(g)}${stkB(g)}${esc(meta)}${off?'':tmB(g)}</small>${azk&&!off?`<button class="azo" data-a="azk" data-g="${id}">${L('اقرأ الأذكار','Read the azkar')}</button>`:''}${tpk?`<button class="azo" data-a="tips" data-g="${id}">${L('أفكار ونصايح','Ideas and tips')}</button>`:''}${isKahf(g)?`<a class="azo" data-mus="kahf" data-g="${id}" href="${KAHF_URL}"${extT()}>${L('افتح سورة الكهف','Open Surat Al-Kahf')}</a>`:''}</div>
  <button class="tk" data-a="tick" data-g="${id}" aria-pressed="${on}" aria-label="${esc(gN(g))}"${off?' disabled':''}>${CK}</button></div>`}
 
 // ---------- steps and weight ----------
@@ -766,19 +797,35 @@ const AZK=[
 {o:'m',t:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',n:100},
 {t:'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',n:10}];
 const azKind=g=>g.tk==='azs'||(!g.tk&&/أذكار الصباح|morning a[zd]kar/i.test(g.n||g.e||''))?'m':g.tk==='azm'||(!g.tk&&/أذكار المساء|evening a[zd]kar/i.test(g.n||g.e||''))?'e':null;
-const azList=k=>AZK.filter(z=>!z.o||z.o===k).map(z=>({h:z.h,t:z.t||(k==='m'?z.m:z.e),n:z.n,q:z.q}));
+const azCfg=k=>{const c=S.azc[k];if(c)return c;return S.azc[k]={ord:[],hid:[],cus:[]}};
+const azAll=k=>{const C=S.azc[k]||{};let l=AZK.map((z,i)=>({id:'d'+i,h:z.h,t:z.t||(k==='m'?z.m:z.e),n:z.n,q:z.q,o:z.o})).filter(z=>!z.o||z.o===k).concat((C.cus||[]).map(x=>({id:x.id,t:x.t,n:x.n,cu:1})));
+ const o=C.ord||[];if(o.length){const ix=id=>{const i=o.indexOf(id);return i<0?1e6:i};l=l.map((z,i)=>[z,i]).sort((a,b)=>ix(a[0].id)-ix(b[0].id)||a[1]-b[1]).map(x=>x[0])}return l};
+const azList=k=>{const h=new Set((S.azc[k]||{}).hid||[]);return azAll(k).filter(z=>!h.has(z.id))};
+let AZSD=false;
+function azEdit(g){const kd=azKind(g),C=azCfg(kd),l=azList(kd),hid=azAll(kd).filter(z=>C.hid.includes(z.id));
+ const nm=z=>esc(z.h||((z.t||'').replace(/\n/g,' ').slice(0,80)+((z.t||'').length>80?'…':'')));
+ const rows=l.map((z,i)=>`<div class="aze"><span class="azet" lang="ar" dir="rtl">${nm(z)}</span><span class="azec">×${EN?z.n:arN(z.n)}</span><button class="fin" data-a="azmv" data-g="${g.id}" data-i="${z.id}" data-n="-1" aria-label="${L('تحريك لأعلى','Move up')}"${i?'':' disabled'}>↑</button><button class="fin" data-a="azmv" data-g="${g.id}" data-i="${z.id}" data-n="1" aria-label="${L('تحريك لأسفل','Move down')}"${i<l.length-1?'':' disabled'}>↓</button><button class="fin" data-a="azhd" data-g="${g.id}" data-i="${z.id}" aria-label="${L('إزالة','Remove')}">✕</button></div>`).join('');
+ const hr=hid.map(z=>`<div class="aze off"><span class="azet" lang="ar" dir="rtl">${nm(z)}</span><button class="azo" data-a="azun" data-g="${g.id}" data-i="${z.id}">${L('إرجاع','Bring back')}</button></div>`).join('');
+ openSheet(L('ترتيب وتعديل الأذكار','Reorder and edit azkar'),`<p class="small" style="margin:0 0 6px">${L('غيّر الترتيب بالأسهم، وأزل أي ذكر بعلامة ✕، أو أضف ذكرًا جديدًا. الأذكار التي تزيلها يمكنك إرجاعها في أي وقت.','Change the order with the arrows, remove a dhikr with ✕, or add a new one. You can bring back removed azkar any time.')}</p>
+ <div class="azel">${rows||`<p class="small">${L('لا توجد أذكار في القائمة','The list is empty')}</p>`}</div>
+ ${hid.length?`<h3 class="azh3">${L('أذكار أزلتها','Removed azkar')}</h3><div class="azel">${hr}</div>`:''}
+ <h3 class="azh3">${L('إضافة ذكر','Add a dhikr')}</h3><textarea class="azta" data-k="azadd" rows="3" maxlength="600" dir="auto" placeholder="${L('اكتب نص الذكر','Type the dhikr')}" aria-label="${L('نص الذكر','Dhikr text')}"></textarea>
+ <div class="wr"><input type="number" inputmode="numeric" min="1" max="1000" value="1" data-k="azaddn" aria-label="${L('عدد المرات','Number of times')}"><button class="fin pri" style="margin-top:0" data-a="azadd" data-g="${g.id}">${L('أضف','Add')}</button></div>
+ <div class="row2" style="margin-top:14px"><button class="fin" data-a="azk" data-g="${g.id}">${L('رجوع للأذكار','Back to the azkar')}</button><button class="fin" data-a="azrs" data-g="${g.id}">${L('الترتيب الأصلي','Original order')}</button></div>`)}
 const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 let AZG=null;
 function azSt(g){const k=key(vd);if(!S.azp||S.azp.d!==k)S.azp={d:k};return S.azp[g.id]||(S.azp[g.id]={})}
 function azDraw(g){const kd=azKind(g),L2=azList(kd),st=azSt(g);let dn=0;
- const items=L2.map((z,i)=>{const c=Math.min(z.n,st[i]||0),ok=c>=z.n;if(ok)dn++;
-  return `<button class="azi${ok?' on':''}" data-a="azc" data-g="${g.id}" data-i="${i}" aria-label="${esc((z.h||'')+' '+(ok?L('تم','done'):(z.n-c)+' '+L('باقية','left')))}">${z.h?`<b class="azh">${esc(z.h)}</b>`:''}<span class="azt${z.q?' azq':''}" lang="ar" dir="rtl">${esc(z.t).replace(/\n/g,'<br>')}</span><span class="azn">${ok?CK:EN?`${z.n-c} of ${z.n}`:`${arN(z.n-c)} من ${arN(z.n)}`}</span></button>${z.n>=10&&!ok?`<div class="wr azw"><input type="number" inputmode="numeric" min="0" max="${z.n}" placeholder="${EN?`Or type how many you said (of ${z.n})`:`أو اكتب العدد الذي قلته (من ${arN(z.n)})`}" data-k="azn-${i}"><button data-a="azset" data-g="${g.id}" data-i="${i}">${L('تسجيل','Save')}</button></div>`:''}`}).join('');
- const all=dn===L2.length;
+ const rows=L2.map(z=>{const c=Math.min(z.n,st[z.id]||0),ok=c>=z.n;if(ok)dn++;
+  return {ok,h:`<button class="azi${ok?' on':''}" data-a="azc" data-g="${g.id}" data-i="${z.id}" aria-label="${esc((z.h||'')+' '+(ok?L('تم','done'):(z.n-c)+' '+L('باقية','left')))}">${z.h?`<b class="azh">${esc(z.h)}</b>`:''}<span class="azt${z.q?' azq':''}" lang="ar" dir="rtl">${esc(z.t).replace(/\n/g,'<br>')}</span><span class="azn">${ok?CK:EN?`${z.n-c} of ${z.n}`:`${arN(z.n-c)} من ${arN(z.n)}`}</span></button>${z.n>=10&&!ok?`<div class="wr azw"><input type="number" inputmode="numeric" min="0" max="${z.n}" placeholder="${EN?`Or type how many you said (of ${z.n})`:`أو اكتب العدد الذي قلته (من ${arN(z.n)})`}" data-k="azn-${z.id}"><button data-a="azset" data-g="${g.id}" data-i="${z.id}">${L('تسجيل','Save')}</button></div>`:''}`}});
+ const items=rows.filter(r=>!r.ok).map(r=>r.h).join(''),dnH=rows.filter(r=>r.ok).map(r=>r.h).join('');
+ const all=L2.length>0&&dn===L2.length;
  const body=`<p class="small" style="margin:0 0 10px">${L('اضغط على الذكر بعد ما تقوله، والعدد بينقص لوحده.','Tap a dhikr after you say it and the count goes down.')}</p>
  <div class="gt"><span>${EN?`${dn} of ${L2.length} done`:`خلصت ${arN(dn)} من ${arN(L2.length)}`}</span><b>${P(dn/L2.length)}</b></div>${bar(dn/L2.length)}
- <div class="azl">${items}</div>
+ <div class="azl">${items}</div>${all?`<p class="azdn">${L('تقبّل الله، أنهيت كل الأذكار','May Allah accept it. You finished all the azkar')}</p>`:''}${L2.length?'':`<p class="small">${L('القائمة فارغة، أضف أذكارًا من «ترتيب وتعديل الأذكار».','The list is empty. Add azkar from “Reorder and edit azkar”.')}</p>`}${dn?`<button class="azo azsd" data-a="azsd" data-g="${g.id}" aria-expanded="${AZSD}">${AZSD?L('إخفاء الأذكار المنتهية','Hide finished azkar'):(EN?`Show finished azkar (${dn})`:`إظهار الأذكار المنتهية (${arN(dn)})`)}</button>${AZSD?`<div class="azl">${dnH}</div>`:''}`:''}
  <p class="small" style="margin:12px 0 4px;text-align:center">${L('من كتاب «حصن المسلم»','From the book Hisn al-Muslim')}</p>
- ${all?'':`<button class="fin full" data-a="azall" data-g="${g.id}" style="margin-top:8px">${L('قرأتها كلها','I read them all')}</button>`}`;
+ ${all||!L2.length?'':`<button class="fin full" data-a="azall" data-g="${g.id}" style="margin-top:8px">${L('قرأتها كلها','I read them all')}</button>`}
+ <button class="fin full" data-a="azed" data-g="${g.id}" style="margin-top:8px">${L('ترتيب وتعديل الأذكار','Reorder and edit azkar')}</button>`;
  const sc=document.querySelector('#shb .azl')?document.getElementById('shb').scrollTop:null;
  openSheet(kd==='m'?L('أذكار الصباح','Morning azkar'):L('أذكار المساء','Evening azkar'),body);
  if(sc!=null)document.getElementById('shb').scrollTop=sc;
@@ -830,7 +877,89 @@ function tipSheetK(k){const T2=TIPS[k];if(!T2)return;const st=dayIdx(now())%T2.l
 const dayIdx=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 const musPage=()=>Math.min(QP,(S.kh.p||0)+1);
 const musUrl=n=>'https://quran.com/page/'+n;
-const musA=(cls,inner,lab)=>`<a class="${cls}" href="${musUrl(musPage())}"${isApp()?'':' target="_blank" rel="noopener"'} aria-label="${esc(lab)}">${inner}</a>`;
+const musA=(cls,inner,lab)=>`<a class="${cls}" data-mus="kh" href="${musUrl(musPage())}"${isApp()?'':' target="_blank" rel="noopener"'} aria-label="${esc(lab)}">${inner}</a>`;
+
+const KAHF_URL='https://quran.com/18';
+const isKahf=g=>g.tk==='kahf'||(!g.tk&&/الكهف|kahf/i.test(g.n||g.e||''));
+const extT=()=>isApp()?'':' target="_blank" rel="noopener"';
+document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a[data-mus]');if(!a)return;S.mo={t:Date.now(),k:a.dataset.mus,p:musPage(),g:a.dataset.g||''};save()},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(musBack,700)});
+let musPg=1,musFrom=1;
+function musSheet(){const kp=S.kh.p||0,n=Math.max(0,musPg-kp);
+ openSheet(L('مكان التوقف في المصحف','Your place in the mushaf'),`<p class="small" style="margin:0 0 4px">${EN?`The mushaf opened at page ${musFrom}. What is the last page you finished?`:`المصحف فتح عند صفحة ${arN(musFrom)}. ما آخر صفحة خلّصتها؟`}</p>
+ <div class="mpg"><button class="fin" data-a="mpg" data-n="-1" aria-label="${L('صفحة أقل','One page less')}">−1</button><b aria-live="polite">${EN?musPg:arN(musPg)}</b><button class="fin" data-a="mpg" data-n="1" aria-label="${L('صفحة أكثر','One page more')}">+1</button></div>
+ <div class="chips" style="justify-content:center">${[2,5,10,20].map(k=>`<button data-a="mpg" data-n="${k}">+${EN?k:arN(k)}</button>`).join('')}</div>
+ <div class="wr"><input type="number" inputmode="numeric" min="1" max="${QP}" placeholder="${L('أو اكتب رقم الصفحة','Or type the page number')}" data-k="mpgin" aria-label="${L('رقم الصفحة','Page number')}"><button class="fin" style="margin-top:0" data-a="mpgset">${L('تمام','OK')}</button></div>
+ <p class="wn" style="text-align:center">${n?(EN?`That makes ${nu(n,'page')} read`:`يعني قرأت ${nu(n,'صفحة')}`):musPg<kp?L('هيرجع مكان التوقف لهذه الصفحة','Your place will move back to this page'):L('لا توجد صفحات جديدة','No new pages')}</p>
+ <button class="fin full pri" data-a="mpsave">${L('حفظ مكان التوقف','Save my place')}</button>
+ <button class="fin full" data-a="shx" style="margin-top:8px">${L('لم أقرأ هذه المرة','I did not read this time')}</button>`)}
+function musOpen(from){musFrom=Math.max(1,Math.min(QP,from));musPg=musFrom;musSheet()}
+function musBack(){const m=S.mo;if(!m)return;const age=Date.now()-m.t;if(age<2500)return;delete S.mo;save();if(age>12*36e5||shOpen||TMR||!S.onb)return;
+ if(m.k==='kahf'){const g=G(m.g)||S.goals.find(isKahf);if(!g||done(now(),g))return;
+  openSheet(L('سورة الكهف','Surat Al-Kahf'),`<p style="margin:4px 0 12px">${L('هل أنهيت قراءة سورة الكهف؟','Did you finish reading Surat Al-Kahf?')}</p><div class="row2"><button class="fin pri" data-a="kfy" data-g="${g.id}">${L('نعم، أنهيتها','Yes, I finished it')}</button><button class="fin" data-a="shx">${L('ليس بعد','Not yet')}</button></div>`);return}
+ musOpen(m.p||musPage())}
+
+// ---------- tasbih ----------
+const TSB=[
+{id:'tsbh',gk:'tsbh',t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',n:100,e:'SubhanAllahi wa bihamdihi, SubhanAllahil Azim',
+ f:'«كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم»',src:'متفق عليه',
+ fe:'“Two phrases are light on the tongue, heavy on the scale and beloved to the Most Merciful: SubhanAllahi wa bihamdihi, SubhanAllahil Azim.”',se:'Bukhari and Muslim'},
+{id:'swb',t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',n:100,e:'SubhanAllahi wa bihamdihi',
+ f:'«من قال: سبحان الله وبحمده، في يوم مائة مرة، حُطّت خطاياه وإن كانت مثل زبد البحر»',src:'متفق عليه',
+ fe:'“Whoever says SubhanAllahi wa bihamdihi a hundred times in a day, his sins are wiped away even if they are like the foam of the sea.”',se:'Bukhari and Muslim'},
+{id:'tahl',gk:'tahl',t:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',s:'لا إله إلا الله وحده لا شريك له…',n:100,e:'La ilaha illallah wahdahu la sharika lah…',
+ f:'«من قال: لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير، في يوم مائة مرة، كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي»',src:'متفق عليه',
+ fe:'“Whoever says it a hundred times in a day gets the reward of freeing ten slaves, a hundred good deeds are written for him, a hundred bad deeds are erased, and it protects him from Satan that day until evening.”',se:'Bukhari and Muslim'},
+{id:'istg',gk:'istg',t:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',n:100,e:'Astaghfirullaha wa atubu ilayh',
+ f:'قال النبي ﷺ: «والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة»',src:'رواه البخاري',
+ fe:'The Prophet ﷺ said: “By Allah, I ask Allah’s forgiveness and turn to Him in repentance more than seventy times a day.”',se:'Bukhari'},
+{id:'slwt',gk:'slwt',t:'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',n:100,e:'Salawat upon the Prophet ﷺ',
+ f:'«من صلّى عليّ واحدة صلّى الله عليه عشرًا»',src:'رواه مسلم',
+ fe:'“Whoever sends one blessing upon me, Allah sends ten blessings upon him.”',se:'Muslim'},
+{id:'hwql',t:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',n:100,e:'La hawla wa la quwwata illa billah',
+ f:'«ألا أدلك على كنز من كنوز الجنة؟ لا حول ولا قوة إلا بالله»',src:'متفق عليه',
+ fe:'“Shall I not guide you to a treasure from the treasures of Paradise? La hawla wa la quwwata illa billah.”',se:'Bukhari and Muslim'},
+{id:'baq',t:'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ',n:100,e:'SubhanAllah, Alhamdulillah, La ilaha illallah, Allahu Akbar',
+ f:'«أحب الكلام إلى الله أربع: سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر، لا يضرك بأيهن بدأت»',src:'رواه مسلم',
+ fe:'“The most beloved words to Allah are four: SubhanAllah, Alhamdulillah, La ilaha illallah and Allahu Akbar. It does not matter which of them you begin with.”',se:'Muslim'},
+{id:'hamd',t:'الْحَمْدُ لِلَّهِ',n:100,e:'Alhamdulillah',
+ f:'«… والحمد لله تملأ الميزان …»',src:'رواه مسلم',
+ fe:'“… and Alhamdulillah fills the scale …”',se:'Muslim'},
+{id:'juw',t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',s:'سبحان الله وبحمده عدد خلقه…',n:3,e:'SubhanAllahi wa bihamdihi, adada khalqihi…',
+ f:'قال النبي ﷺ لجويرية رضي الله عنها: «لقد قلتُ بعدكِ أربع كلمات، ثلاث مرات، لو وُزنت بما قلتِ منذ اليوم لوزنتهن: سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته»',src:'رواه مسلم',
+ fe:'The Prophet ﷺ told Juwayriyah: “After leaving you I said four phrases three times. If they were weighed against all you have said since this morning, they would outweigh it.”',se:'Muslim'},
+{id:'dub',s:'تسبيح دبر الصلاة',e:'Tasbih after prayer (33, 33, 33, 1)',ph:[{t:'سُبْحَانَ اللَّهِ',n:33},{t:'الْحَمْدُ لِلَّهِ',n:33},{t:'اللَّهُ أَكْبَرُ',n:33},{t:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',n:1}],
+ f:'«من سبّح الله في دبر كل صلاة ثلاثًا وثلاثين، وحمد الله ثلاثًا وثلاثين، وكبّر الله ثلاثًا وثلاثين، فتلك تسعة وتسعون، وقال تمام المائة: لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، غُفرت خطاياه وإن كانت مثل زبد البحر»',src:'رواه مسلم',
+ fe:'“Whoever glorifies Allah 33 times after every prayer, praises Him 33 times and declares His greatness 33 times, that is 99, and completes the hundred with La ilaha illallah wahdahu la sharika lah…, his sins are forgiven even if they are like the foam of the sea.”',se:'Muslim'}];
+const tsbList=()=>TSB.concat((S.tsb.cus||[]).map(x=>({id:x.id,t:x.t,n:x.n,cu:1})));
+const tsbN=z=>z.ph?z.ph.reduce((a,p)=>a+p.n,0):(S.tsb.n[z.id]||z.n);
+const tsbGoal=z=>z.gk?S.goals.find(g=>g.tk===z.gk&&g.f==='c'):null;
+function tsbDay(){const T=S.tsb,k=key(now());for(const x of ['c','p','n','tot'])if(!T[x]||typeof T[x]!=='object')T[x]={};if(!Array.isArray(T.cus))T.cus=[];if(T.d!==k){T.d=k;T.tot={};T.c={};T.p={}}}
+let TSBNEW=false;
+function tsbDraw(){const T=S.tsb;tsbDay();const l=tsbList();let z=l.find(x=>x.id===T.s)||l[0];T.s=z.id;
+ if(TSBNEW){openSheet(L('ذكر جديد في السبحة','New dhikr in the tasbih'),`<textarea class="azta" data-k="tsbt" rows="3" maxlength="300" dir="auto" placeholder="${L('اكتب نص الذكر','Type the dhikr')}" aria-label="${L('نص الذكر','Dhikr text')}"></textarea>
+ <div class="wr"><input type="number" inputmode="numeric" min="1" max="100000" value="100" data-k="tsbtn" aria-label="${L('العدد','Count')}"><button class="fin pri" style="margin-top:0" data-a="tsbadd">${L('أضف','Add')}</button></div><button class="fin full" data-a="tsbback">${L('رجوع للسبحة','Back to the tasbih')}</button>`);return}
+ const ph=z.ph,pi=ph?Math.min(T.p[z.id]||0,ph.length-1):0,c=T.c[z.id]||0,tg=ph?ph[pi].n:tsbN(z),txt=ph?ph[pi].t:z.t,gl=tsbGoal(z),R=46,C2=2*Math.PI*R,pc=Math.min(1,c/tg);
+ const lab=x=>EN?(x.e||x.t):(x.s||x.t);
+ const body=`<div class="chips tsbc" role="group" aria-label="${L('اختر الذكر','Choose the dhikr')}">${l.map(x=>`<button data-a="tsbs" data-i="${x.id}" aria-pressed="${x.id===z.id}"${x.cu?' dir="auto"':''}>${esc(lab(x).length>40?lab(x).slice(0,40)+'…':lab(x))}</button>`).join('')}<button data-a="tsbnew">+ ${L('ذكر جديد','New dhikr')}</button></div>
+ <p class="tsbt" lang="ar" dir="rtl">${esc(txt)}</p>${ph?`<p class="small tsbph">${EN?`Part ${pi+1} of ${ph.length}`:`الجزء ${arN(pi+1)} من ${arN(ph.length)}`}</p>`:''}
+ <button class="tsbb" data-a="tsbtap" aria-label="${EN?`Count. ${c} of ${tg}`:`سبّح. ${c} من ${tg}`}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--track)" stroke-width="5"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C2.toFixed(2)}" stroke-dashoffset="${(C2*(1-pc)).toFixed(2)}"/></svg><b>${c}</b><small>${L('من','of')} ${tg}</small></button>
+ <div class="row2"><button class="fin" style="margin-top:0" data-a="tsbm" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="fin" style="margin-top:0" data-a="tsb0">${L('من الأول','Start over')}</button></div>
+ ${ph?'':`<div class="chips" role="group" aria-label="${L('العدد','Count')}" style="justify-content:center;margin-top:12px">${[33,100,1000].map(k=>`<button data-a="tsbn" data-n="${k}" aria-pressed="${tsbN(z)===k}">${EN?k:arN(k)}</button>`).join('')}</div><div class="wr"><input type="number" inputmode="numeric" min="1" max="100000" data-k="tsbnin" placeholder="${L('أو اكتب عددًا آخر','Or type another count')}" aria-label="${L('العدد','Count')}"><button class="fin" style="margin-top:0" data-a="tsbnset">${L('تمام','OK')}</button></div>`}
+ <p class="small tsbtot">${EN?`Today: ${T.tot[z.id]||0}`:`اليوم: ${arN(T.tot[z.id]||0)}`}${gl?(EN?` · counts toward “${esc(gN(gl))}”`:` · يُحسب في هدف «${esc(gN(gl))}»`):''}</p>
+ ${z.f?`<div class="tsbf"><b>${L('فضله','Its virtue')}</b><p lang="ar" dir="rtl">${esc(z.f)}</p>${EN?`<p class="small">${esc(z.fe)}</p>`:''}<small>${esc(EN?z.se:z.src)}</small></div>`:''}
+ ${z.cu?`<button class="fin dan full" data-a="tsbdel" data-i="${z.id}">${L('حذف هذا الذكر','Delete this dhikr')}</button>`:''}`;
+ const sb=document.getElementById('shb'),sc=shOpen&&sb.querySelector('.tsbb')?sb.scrollTop:null;
+ openSheet(L('السبحة','Tasbih'),body);if(sc!=null)sb.scrollTop=sc}
+function tsbTap(){const T=S.tsb;tsbDay();const l=tsbList(),z=l.find(x=>x.id===T.s)||l[0];T.s=z.id;
+ const ph=z.ph,pi=ph?Math.min(T.p[z.id]||0,ph.length-1):0,tg=ph?ph[pi].n:tsbN(z),c=(T.c[z.id]||0)+1;
+ T.c[z.id]=c;T.tot[z.id]=(T.tot[z.id]||0)+1;
+ const gl=tsbGoal(z);let hit=false,bf=0;if(gl){const d=now(),v=val(d,gl);bf=dayScore(d);put(d,gl.id,v+1);hit=v<tgt(gl)&&v+1>=tgt(gl)}else save();
+ let msg='';
+ if(c>=tg){if(ph&&pi<ph.length-1){T.p[z.id]=pi+1;T.c[z.id]=0;buzz(true)}else{T.p[z.id]=0;T.c[z.id]=0;buzz(true);chime();msg=EN?`Done, ${tsbN(z)}. May Allah accept it`:`تمّت ${arN(tsbN(z))}، تقبّل الله منك`}save()}else buzz(false);
+ tsbDraw();
+ if(gl&&hit){vd=now();render();afterGoal(gl,true,bf)}else if(gl)render();
+ if(msg)toast(msg)}
 
 // ---------- Ramadan ----------
 const rmD=y=>S.rm[y]||(S.rm[y]={kt:1,pg:{},ck:{},nt:{}});
@@ -1009,7 +1138,7 @@ function setBars(eth){const dk=eth==='light'?'LIGHT':'DARK',col=eth==='light'?'#
 const THS=()=>[['auto',L('أخضر','Green'),'#0c4a40','#e6d5b0'],['light',L('فاتح','Light'),'#efe5cf','#0c4a40'],['dark',L('داكن','Dark'),'#0d1614','#58d0a0'],['ramadan',L('رمضان','Ramadan'),'#13234d','#e9d6a7']];
 function bodyMore(){const r=S.set.rem,th=S.set.theme,hadj=S.set.hadj||0;
  const lg=lang();return `<div class="card"><h3>اللغة · Language</h3><div class="chips"><button data-a="lang" data-v="ar" aria-pressed="${lg==='ar'}" lang="ar">العربية</button><button data-a="lang" data-v="en" aria-pressed="${lg==='en'}" lang="en">English</button></div></div>
- ${archCard()}<div class="card"><h3>${L('الأكل الصحي','Healthy eating')}</h3><p class="small" style="margin:0 0 10px">${L('نصائح عامة تساعدك على أكل متوازن.','General tips for balanced eating.')}</p><button class="fin full" data-a="ftips">${L('اقرأ النصائح','Read the tips')}</button></div>
+ ${archCard()}<div class="card"><h3>${L('السبحة','Tasbih')}</h3><p class="small" style="margin:0 0 10px">${L('سبحة فيها أذكار مع فضل كل ذكر، وتقدر تغيّر العدد أو تضيف ذكرك.','A tasbih with azkar and the virtue of each one. You can change the count or add your own.')}</p><button class="fin full" data-a="tsbo">${L('افتح السبحة','Open the tasbih')}</button></div><div class="card"><h3>${L('الأكل الصحي','Healthy eating')}</h3><p class="small" style="margin:0 0 10px">${L('نصائح عامة تساعدك على أكل متوازن.','General tips for balanced eating.')}</p><button class="fin full" data-a="ftips">${L('اقرأ النصائح','Read the tips')}</button></div>
  <div class="card"><h3>${L('التذكير اليومي','Daily reminder')}</h3><label class="sw"><span>${L('ذكّرني بمتابعة أهدافي كل يوم','Remind me to check my goals every day')}</span><input type="checkbox" data-a="remon"${r.on?' checked':''}></label>
  <div class="fld"><span>${L('وقت التذكير','Reminder time')}</span><input type="time" data-a="remt" value="${pad(r.h)}:${pad(r.m)}"${r.on?'':' disabled'}></div>${isApp()?'':`<p class="small" style="margin:0">${L('التذكير يعمل في تطبيق الموبايل فقط.','Reminders work in the phone app only.')}</p>`}</div>
  <div class="card"><h3>${L('التهنئة','Celebration')}</h3><label class="sw"><span>${L('صوت تهنئة عند إكمال أهداف اليوم 100%','Play a sound when you finish 100% of the day')}</span><input type="checkbox" data-a="sndon"${S.set.snd===false?'':' checked'}></label></div>
@@ -1252,6 +1381,24 @@ document.addEventListener('click',e=>{
    S.areas=S.areas.filter(z=>z.k!==k);S.goals=S.goals.filter(g=>g.a!==k);if(FA===k)FA='';save();closeSheet();aEd=null;render();toast(L('تم حذف المجال','Area deleted'))});return}
  if(a==='addt'){const t=TM[b.dataset.t];if(!t||S.goals.some(g=>g.tk===t.tk))return;if(t.f==='k'){const g=fromTpl(t);g.id=null;addArea=t.a;ed=g;drawEdit();return}S.goals.push(fromTpl(t));if(t.f==='s'&&STP.av&&!STP.gr)setTimeout(stReq,300);save();if(shOpen)addSheet(addArea);render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`);return}
  if(a==='ftips'){tipSheetK('f');return}
+ if(a==='tsbo'){TSBNEW=false;if(b.dataset.i)S.tsb.s=b.dataset.i;tsbDraw();return}
+ if(a==='tsbs'){S.tsb.s=b.dataset.i;save();tsbDraw();return}
+ if(a==='tsbtap'){tsbTap();return}
+ if(a==='tsbm'){const T=S.tsb,id=T.s,c=T.c[id]||0;if(c>0){T.c[id]=c-1;T.tot[id]=Math.max(0,(T.tot[id]||0)-1);const z=tsbList().find(x=>x.id===id),gl=z&&tsbGoal(z);if(gl){const d=now();put(d,gl.id,Math.max(0,val(d,gl)-1));render()}else save()}tsbDraw();return}
+ if(a==='tsb0'){const T=S.tsb;T.c[T.s]=0;T.p[T.s]=0;save();tsbDraw();return}
+ if(a==='tsbn'){const T=S.tsb;T.n[T.s]=+b.dataset.n;save();tsbDraw();return}
+ if(a==='tsbnset'){const inp=document.querySelector('[data-k="tsbnin"]'),v=Math.round(numIn(inp&&inp.value));if(!(v>=1&&v<=100000)){toast(L('اكتب عددًا صحيحًا','Type a valid number'));return}S.tsb.n[S.tsb.s]=v;save();tsbDraw();return}
+ if(a==='tsbnew'){TSBNEW=true;tsbDraw();const t=document.querySelector('[data-k="tsbt"]');if(t)t.focus();return}
+ if(a==='tsbback'){TSBNEW=false;tsbDraw();return}
+ if(a==='tsbadd'){const ta=document.querySelector('[data-k="tsbt"]'),ni=document.querySelector('[data-k="tsbtn"]');const t=(ta&&ta.value||'').trim().slice(0,300),n=Math.round(numIn(ni&&ni.value));if(!t){toast(L('اكتب نص الذكر','Type the dhikr'));return}if(!(n>=1&&n<=100000)){toast(L('اكتب عددًا صحيحًا','Type a valid number'));return}const id='u'+Date.now().toString(36);S.tsb.cus.push({id,t,n});S.tsb.s=id;TSBNEW=false;save();tsbDraw();toast(L('أضفت الذكر للسبحة','Added to the tasbih'));return}
+ if(a==='tsbdel'){const id=b.dataset.i;ask(L('حذف هذا الذكر من السبحة؟','Delete this dhikr from the tasbih?'),{ok:L('حذف','Delete'),danger:true}).then(r=>{if(!r)return;S.tsb.cus=S.tsb.cus.filter(x=>x.id!==id);delete S.tsb.c[id];delete S.tsb.n[id];S.tsb.s='tsbh';save();tsbDraw()});return}
+ if(a==='mpo'){musOpen(musPage());return}
+ if(a==='mpg'){musPg=Math.max(1,Math.min(QP,musPg+(+b.dataset.n)));musSheet();return}
+ if(a==='mpgset'){const inp=document.querySelector('[data-k="mpgin"]'),v=Math.round(numIn(inp&&inp.value));if(!(v>=1&&v<=QP)){toast(EN?`Type a page from 1 to ${QP}`:`اكتب رقم صفحة من 1 إلى ${QP}`);return}musPg=v;musSheet();return}
+ if(a==='mpsave'){const kp=S.kh.p||0,dl=musPg-kp,T=now();closeSheet();vd=T;
+  if(dl>0){const q=qGoal(),r=rmOf(T);let bf=dayScore(T),c=0,hit=false;if(q||r){c=q?val(T,q):+(rmD(r.y).pg[key(T)]||0);setPages(T,c+dl);if(!q)khDelta(dl);hit=!!q&&c<tgt(q)&&c+dl>=tgt(q)}else khDelta(dl);render();
+   if(hit){buzz(true);afterGoal(q,true,bf)}else toast(EN?`Saved. ${nu(dl,'page')} added, and the mushaf opens at page ${musPage()} next time`:`تم الحفظ، وأضفت ${nu(dl,'صفحة')}. المرة القادمة يفتح المصحف عند صفحة ${musPage()}`)}
+  else{S.kh.p=Math.max(0,Math.min(QP,musPg));save();render();toast(EN?`Saved. The mushaf opens at page ${musPage()} next time`:`تم الحفظ. المرة القادمة يفتح المصحف عند صفحة ${musPage()}`)}return}
  if(a==='edit'){const g=G(b.dataset.g);if(g){addArea=g.a;editSheet(g)}return}
  if(a==='etype'){readEdit();const was=ed.f;ed.f=b.dataset.v;if(was==='k'&&ed.f!=='k'){ed.t=1;ed.u=''}if(ed.f==='s'&&was!=='s'){ed.t=8000;ed.u=L('خطوة','step')}if(ed.f==='k'&&was!=='k'){ed.t=undefined;ed.u=L('كجم','kg')}if(ed.f==='w'||ed.f==='m')ed.t=Math.min(ed.t||1,ed.f==='w'?7:31);drawEdit();return}
  if(a==='eday'){readEdit();const i=+b.dataset.v;let ds=ed.days&&ed.days.length?ed.days.slice():[0,1,2,3,4,5,6];ds=ds.includes(i)?ds.filter(x=>x!==i):ds.concat(i);if(!ds.length){toast(L('اختر يومًا واحدًا على الأقل','Pick at least one day'));return}ed.days=ds.length===7?undefined:ds.sort();drawEdit();return}
@@ -1293,6 +1440,7 @@ document.addEventListener('click',e=>{
  if(a==='ndate'){const w=document.getElementById('ndw'),i=document.querySelector('[data-k="ndin"]');if(!w||!i)return;if(w.hidden){w.hidden=false;b.textContent=L('حفظ التاريخ','Save date');try{i.focus()}catch(e){}return}
   const v=i.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v<=key(now())){toast(L('اختر تاريخًا بعد اليوم','Pick a date after today'));return}g.e=v;delete g.es;save();closeSheet();render();toast(EN?`New end date: ${fmtE(v)}`:`تاريخ النهاية الجديد: ${fmtE(v)}`);return}
  if(a==='garch'){S.goals=S.goals.filter(x=>x!==g);g.ad=key(now());g.es=g.e;S.arch.push(g);save();closeSheet();render();pushWidget();toast(L('نقلت الهدف للأرشيف، وتجده في الإعدادات','Moved to the archive. You can find it in Settings'));return}
+ if(a==='kfy'){closeSheet();vd=now();if(!done(vd,g)){const bf=dayScore(vd);put(vd,g.id,1);buzz(true);justG=g.id;render();afterGoal(g,true,bf)}return}
  if(a==='tick'){const on=!done(vd,g);put(vd,g.id,on?1:0);if(on){buzz(false);justG=g.id}render();afterGoal(g,on,before);return}
  if(a==='zo'){zh=g.id;zUpd();return}
  if(a==='gdet'){detSheet(g);return}
@@ -1303,12 +1451,19 @@ document.addEventListener('click',e=>{
  if(a==='bkfin'){const n=g.cur;if(!n)return;g.bk=(g.bk||[]).concat([{n,d:key(now()),y:yr()}]);delete g.cur;BKE=null;const c=ycV(g),nv=c+1;setYc(g,nv);render();const hit=c<tgt(g)&&nv>=tgt(g);buzz(hit);if(hit){pop();celebrate('y'+g.id)}toast(hit?(EN?`MashaAllah, you reached “${gN(g)}” for this year`:`ما شاء الله، أتممت هدف «${gN(g)}» لهذه السنة`):(EN?`Well done on “${n}”. What is the next book?`:`أحسنت، أنهيت «${n}». ما الكتاب التالي؟`));return}
  if(a==='bkdel'){const i=+b.dataset.i,l=g.bk||[],x=l[i];if(!x)return;l.splice(i,1);g.bk=l;if(bkYr(x)===String(yr()))setYc(g,Math.max(0,ycV(g)-1));else save();render();if(shOpen)detSheet(g);toast(EN?`Removed “${x.n}”`:`حذفت «${x.n}»`);return}
  if(a==='tips'){tipSheet(g);return}
- if(a==='azk'){AZG=g.id;azDraw(g);return}
- if(a==='azc'){const L2=azList(azKind(g)),i=+b.dataset.i,z=L2[i];if(!z)return;const st=azSt(g);const c=st[i]||0;if(c>=z.n)return;st[i]=c+1;save();if(st[i]>=z.n)buzz(false);else{try{const H=plug('Haptics');H&&H.impact({style:'LIGHT'})}catch(e){}}
+ if(a==='azk'){AZG=g.id;AZSD=false;azDraw(g);return}
+ if(a==='azsd'){AZSD=!AZSD;azDraw(g);return}
+ if(a==='azed'){azEdit(g);return}
+ if(a==='azmv'){const kd=azKind(g),C=azCfg(kd),all=azAll(kd).map(z=>z.id),vis=azList(kd).map(z=>z.id),id=b.dataset.i,i=vis.indexOf(id),o=vis[i+(+b.dataset.n)];if(i<0||!o)return;const ia=all.indexOf(id),ib=all.indexOf(o);all[ia]=o;all[ib]=id;C.ord=all;save();azEdit(g);const f=document.querySelector(`[data-a="azmv"][data-i="${CSS.escape(id)}"][data-n="${b.dataset.n}"]`);if(f&&!f.disabled)f.focus();return}
+ if(a==='azhd'){const C=azCfg(azKind(g)),id=b.dataset.i;if(!C.hid.includes(id))C.hid.push(id);save();azEdit(g);toast(L('أزلت الذكر، ويمكنك إرجاعه من أسفل القائمة','Removed. You can bring it back from the bottom of the list'));return}
+ if(a==='azun'){const C=azCfg(azKind(g));C.hid=C.hid.filter(x=>x!==b.dataset.i);save();azEdit(g);return}
+ if(a==='azrs'){const C=azCfg(azKind(g));C.ord=[];save();azEdit(g);toast(L('رجعت الأذكار للترتيب الأصلي','Back to the original order'));return}
+ if(a==='azadd'){const ta=document.querySelector('[data-k="azadd"]'),ni=document.querySelector('[data-k="azaddn"]');const t=(ta&&ta.value||'').trim().slice(0,600),n=Math.round(numIn(ni&&ni.value));if(!t){toast(L('اكتب نص الذكر','Type the dhikr'));return}if(!(n>=1&&n<=1000)){toast(L('اكتب عددًا من 1 إلى 1000','Type a number from 1 to 1000'));return}const C=azCfg(azKind(g)),id='c'+Date.now().toString(36);C.cus.push({id,t,n});if(C.ord.length)C.ord.push(id);save();azEdit(g);toast(L('أضفت الذكر في آخر القائمة','Added at the end of the list'));return}
+ if(a==='azc'){const L2=azList(azKind(g)),i=b.dataset.i,z=L2.find(x=>x.id===i);if(!z)return;const st=azSt(g);const c=st[i]||0;if(c>=z.n)return;st[i]=c+1;save();if(st[i]>=z.n)buzz(false);else{try{const H=plug('Haptics');H&&H.impact({style:'LIGHT'})}catch(e){}}
   if(azDraw(g)){closeSheet();azDone(g);toast(L('تقبّل الله، خلصت الأذكار','May Allah accept it. Azkar done'))}return}
- if(a==='azset'){const L2=azList(azKind(g)),i=+b.dataset.i,z=L2[i];if(!z)return;const inp=document.querySelector(`[data-k="azn-${i}"]`);const v=Math.round(numIn(inp&&inp.value));if(!(v>=0)){toast(L('اكتب رقمًا صحيحًا','Type a valid number'));return}const st=azSt(g);st[i]=Math.min(z.n,v);save();if(st[i]>=z.n)buzz(false);
+ if(a==='azset'){const L2=azList(azKind(g)),i=b.dataset.i,z=L2.find(x=>x.id===i);if(!z)return;const inp=document.querySelector(`[data-k="azn-${CSS.escape(i)}"]`);const v=Math.round(numIn(inp&&inp.value));if(!(v>=0)){toast(L('اكتب رقمًا صحيحًا','Type a valid number'));return}const st=azSt(g);st[i]=Math.min(z.n,v);save();if(st[i]>=z.n)buzz(false);
   if(azDraw(g)){closeSheet();azDone(g);toast(L('تقبّل الله، خلصت الأذكار','May Allah accept it. Azkar done'))}return}
- if(a==='azall'){const L2=azList(azKind(g)),st=azSt(g);L2.forEach((z,i)=>st[i]=z.n);save();closeSheet();azDone(g);toast(L('تقبّل الله، خلصت الأذكار','May Allah accept it. Azkar done'));return}
+ if(a==='azall'){const L2=azList(azKind(g)),st=azSt(g);L2.forEach(z=>st[z.id]=z.n);save();closeSheet();azDone(g);toast(L('تقبّل الله، خلصت الأذكار','May Allah accept it. Azkar done'));return}
  if(a==='gtr'){TRS='g:'+g.id;closeSheet();go('year');setTimeout(()=>{const c=document.querySelector('.trend');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},80);return}
  if(a==='sset'){const inp=document.querySelector(`[data-k="sin-${CSS.escape(g.id)}"]`);const v=Math.round(numIn(inp&&inp.value));if(!(v>=0&&v<=100000)){toast(L('اكتب عدد خطوات صحيحًا','Type a valid number of steps'));return}setCount(g,v);if(!(v>=tgt(g)))toast(EN?`Logged ${fmtN(v)} steps`:`سجّلت ${fmtN(v)} خطوة`);return}
  if(a==='wset'){const inp=document.querySelector(`[data-k="win-${CSS.escape(g.id)}"]`);const v=Math.round(numIn(inp&&inp.value)*10)/10;if(!(v>=20&&v<=400)){toast(L('اكتب وزنًا صحيحًا بالكيلوجرام','Type a valid weight in kilograms'));return}const was=wProg(g);put(vd,g.id,v);const now_=wProg(g);render();if(now_!=null&&now_>=1&&!(was>=1)){buzz(true);pop();celebrate('w'+g.id);toast(L('وصلت إلى وزنك المستهدف، ما شاء الله','You reached your target weight. MashaAllah'))}else{buzz(false);toast(EN?`Logged ${kg(v)} ${wU(g)}`:`سجّلت ${kg(v)} ${wU(g)}`)}return}
@@ -1341,7 +1496,7 @@ let lastDay=key(now());setInterval(()=>{const k=key(now());if(k!==lastDay){if(ke
 function back(){if(dlEnd(null))return true;if(TMR){tmAct('x');return true}if(zh){zh=null;render();return true}if(shOpen){closeSheet();return true}if(!S.onb&&onbStep>0){onbStep=0;render();return true}if(tab!=='today'){go('today');return true}return false}
 async function startNative(){if(!isApp())return;
  const Pr=plug('Preferences');if(Pr){try{const r=await Pr.get({key:SK});if(r&&r.value){const n=norm(JSON.parse(r.value));if((n.t||0)>(S.t||0)){S=n;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}render()}}else if(S.t)flushNative()}catch(e){}}
- const App=plug('App');if(App){try{App.addListener('backButton',()=>{if(!back())App.exitApp()});App.addListener('pause',()=>flushNative());App.addListener('resume',()=>{const k=key(now());if(k!==lastDay){lastDay=k;vd=now();HC={}}render();setTimeout(achCheck,600);pushWidget();if(TMR)tmDraw();wPull().then(n=>{if(n){render();pushWidget()}});stSync(false)})}catch(e){}}
+ const App=plug('App');if(App){try{App.addListener('backButton',()=>{if(!back())App.exitApp()});App.addListener('pause',()=>flushNative());App.addListener('resume',()=>{setTimeout(musBack,700);const k=key(now());if(k!==lastDay){lastDay=k;vd=now();HC={}}render();setTimeout(achCheck,600);pushWidget();if(TMR)tmDraw();wPull().then(n=>{if(n){render();pushWidget()}});stSync(false)})}catch(e){}}
  lastBars='';setBars(effTheme());
  if(S.set.rem.on)syncRem(false);if(await wPull())render();pushWidget();stInit()}
 render();startNative();if(TMR)tmDraw();setTimeout(achCheck,900);
