@@ -363,6 +363,9 @@ body.dragging{-webkit-user-select:none;user-select:none}
 .diet{background:var(--hsoft);border-radius:14px;padding:12px 14px;margin:0 0 14px}.diet>b{display:block;margin-bottom:8px}.dietw{margin:6px 0 0;font-weight:600}.dieth{margin:10px 0 0;color:var(--mint,var(--ok))}.dietn{margin:10px 0 0;font-size:12px}
 @media (prefers-reduced-motion:reduce){.tsbmini{transition:none}.tsbmini:active{transform:none}}
 .tfb{margin:10px 0 4px}.tfn{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:4px;border-radius:10px;background:var(--track);font-size:12px;line-height:18px;text-align:center}
+.kfc{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 18%,var(--card)),var(--card));align-items:flex-start}
+.kfc .kfi{flex:none;margin-top:2px}.kfc .hx small{display:block;margin-top:2px}.kfb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.kfb .fin{margin:0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+a.fin{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;box-sizing:border-box}a.fin.pri{color:var(--onok)}
 </style>
 </head>
 <body>
@@ -383,7 +386,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
 <script>
 {
 'use strict';
-const VER='1.0.24';
+const VER='1.0.25';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -1094,7 +1097,10 @@ const gDoneT=g=>dv(vd,g)>=1||(g.f==='w'&&wCount(wStart(vd),g)>=(g.t||1))||(g.f==
 const tfOk=g=>!TF||(TF==='d'?gDoneT(g):dueOn(g,vd)&&!gDoneT(g));
 function tfBar(){const l=S.goals.filter(g=>g.f!=='y'&&g.f!=='k'&&(!FA||g.a===FA)),dn=l.filter(gDoneT).length,rm=l.filter(g=>dueOn(g,vd)&&!gDoneT(g)).length,fn=x=>EN?x:arN(x);
  return `<div class="chips tfb" role="group" aria-label="${L('عرض أهداف اليوم','Show today’s goals')}"><button data-a="tf" data-v="" aria-pressed="${!TF}">${L('الكل','All')}</button><button data-a="tf" data-v="r" aria-pressed="${TF==='r'}">${L('المتبقية','Remaining')} <span class="tfn">${fn(rm)}</span></button><button data-a="tf" data-v="d" aria-pressed="${TF==='d'}">${L('المكتملة','Completed')} <span class="tfn">${fn(dn)}</span></button></div>`}
-function bodyToday(){let out=rmSection();
+function kahfCard(){const T=now();if(TF||!same(vd,T)||T.getDay()!==5)return '';const g=S.goals.find(isKahf),dn=g&&done(T,g);
+ return `<div class="hb kfc${dn?' on':''}"><span class="kfi" aria-hidden="true">${IC('din')}</span><div class="hx"><b>${L('يوم الجمعة: سورة الكهف','Friday: Surat Al-Kahf')}</b><small>${dn?L('قرأتها اليوم، تقبّل الله منك.','You read it today. May Allah accept it from you.'):L('افتح السورة واقرأها من هنا، وعند رجوعك للتطبيق سيسألك هل أنهيتها.','Open the surah and read it. When you come back, the app will ask if you finished.')}</small>
+ <div class="kfb"><a class="fin pri" data-mus="kahf"${g?` data-g="${g.id}"`:''} href="${KAHF_URL}"${extT()}>${L('افتح سورة الكهف','Open Surat Al-Kahf')}</a>${g?(dn?'':`<button class="fin" data-a="kfy" data-g="${g.id}">${L('قرأتها','I read it')} ✓</button>`):`<button class="fin" data-a="kfadd">${L('أضفها لأهدافي كل جمعة','Add it to my goals every Friday')}</button>`}</div></div></div>`}
+function bodyToday(){let out=rmSection()+kahfCard();
  if(!S.goals.length)return out+`<div class="card"><h3>${L('لا توجد أهداف','No goals')}</h3><p class="small">${L('أضف أهدافك من تبويب الأهداف.','Add your goals from the Goals tab.')}</p><button class="fin pri" data-a="addsheet">${L('أضف هدفًا','Add a goal')}</button></div>`;
  out+=fltBar()+tfBar();let shown=0;
  for(const a of AR){if(FA&&a!==FA)continue;const gs=inA(a).filter(g=>g.f!=='y'&&g.f!=='k'&&tfOk(g)),tc=a==='din'&&!TF?tsbCard():'';shown+=gs.length;if(!gs.length&&!tc)continue;
@@ -1215,7 +1221,7 @@ function setBars(eth){const dk=eth==='light'?'LIGHT':'DARK',col=eth==='light'?'#
 const THS=()=>[['auto',L('أخضر','Green'),'#0c4a40','#e6d5b0'],['light',L('فاتح','Light'),'#efe5cf','#0c4a40'],['dark',L('داكن','Dark'),'#0d1614','#58d0a0'],['ramadan',L('رمضان','Ramadan'),'#13234d','#e9d6a7']];
 function bodyMore(){const r=S.set.rem,th=S.set.theme,hadj=S.set.hadj||0;
  const lg=lang();return `<div class="card"><h3>اللغة · Language</h3><div class="chips"><button data-a="lang" data-v="ar" aria-pressed="${lg==='ar'}" lang="ar">العربية</button><button data-a="lang" data-v="en" aria-pressed="${lg==='en'}" lang="en">English</button></div></div>
- ${archCard()}<div class="card"><h3>${L('السبحة','Tasbih')}</h3><label class="sw"><span>${L('إظهار السبحة أول الأهداف الدينية','Show the tasbih first in religious goals')}</span><input type="checkbox" data-a="tsbvis"${S.set.tsbH?'':' checked'}></label>${S.set.tsbH?`<button class="fin full" data-a="tsbo">${L('افتح السبحة','Open the tasbih')}</button>`:''}</div><div class="card"><h3>${L('الأكل الصحي','Healthy eating')}</h3><p class="small" style="margin:0 0 10px">${L('اختر نظامك (متوازن، صيام متقطع، كيتو) وتابعه كهدف يومي، مع نصائح عامة للأكل.','Pick your plan (balanced, intermittent fasting, keto), track it as a daily goal, and read general eating tips.')}</p><button class="fin full" data-a="ftips">${L('اقرأ النصائح','Read the tips')}</button></div>
+ ${archCard()}<div class="card"><h3>${L('سورة الكهف','Surat Al-Kahf')}</h3><p class="small" style="margin:0 0 10px">${L('تظهر لك أول شاشة اليوم كل جمعة، وتقدر تفتحها من هنا في أي يوم.','It shows at the top of Today every Friday, and you can open it from here on any day.')}</p><a class="fin full" data-mus="kahf" href="${KAHF_URL}"${extT()}>${L('افتح سورة الكهف','Open Surat Al-Kahf')}</a></div><div class="card"><h3>${L('السبحة','Tasbih')}</h3><label class="sw"><span>${L('إظهار السبحة أول الأهداف الدينية','Show the tasbih first in religious goals')}</span><input type="checkbox" data-a="tsbvis"${S.set.tsbH?'':' checked'}></label>${S.set.tsbH?`<button class="fin full" data-a="tsbo">${L('افتح السبحة','Open the tasbih')}</button>`:''}</div><div class="card"><h3>${L('الأكل الصحي','Healthy eating')}</h3><p class="small" style="margin:0 0 10px">${L('اختر نظامك (متوازن، صيام متقطع، كيتو) وتابعه كهدف يومي، مع نصائح عامة للأكل.','Pick your plan (balanced, intermittent fasting, keto), track it as a daily goal, and read general eating tips.')}</p><button class="fin full" data-a="ftips">${L('اقرأ النصائح','Read the tips')}</button></div>
  <div class="card"><h3>${L('التذكير اليومي','Daily reminder')}</h3><label class="sw"><span>${L('ذكّرني بمتابعة أهدافي كل يوم','Remind me to check my goals every day')}</span><input type="checkbox" data-a="remon"${r.on?' checked':''}></label>
  <div class="fld"><span>${L('وقت التذكير','Reminder time')}</span><input type="time" data-a="remt" value="${pad(r.h)}:${pad(r.m)}"${r.on?'':' disabled'}></div>${isApp()?'':`<p class="small" style="margin:0">${L('التذكير يعمل في تطبيق الموبايل فقط.','Reminders work in the phone app only.')}</p>`}</div>
  <div class="card"><h3>${L('التهنئة','Celebration')}</h3><label class="sw"><span>${L('صوت تهنئة عند إكمال أهداف اليوم 100%','Play a sound when you finish 100% of the day')}</span><input type="checkbox" data-a="sndon"${S.set.snd===false?'':' checked'}></label></div>
@@ -1462,6 +1468,7 @@ document.addEventListener('click',e=>{
    S.areas=S.areas.filter(z=>z.k!==k);S.goals=S.goals.filter(g=>g.a!==k);if(FA===k)FA='';save();closeSheet();aEd=null;render();toast(L('تم حذف المجال','Area deleted'))});return}
  if(a==='addt'){const t=TM[b.dataset.t];if(!t||S.goals.some(g=>g.tk===t.tk))return;if(t.f==='k'){const g=fromTpl(t);g.id=null;addArea=t.a;ed=g;drawEdit();return}S.goals.push(fromTpl(t));if(t.f==='s'&&STP.av&&!STP.gr)setTimeout(stReq,300);save();if(shOpen)addSheet(addArea);render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`);return}
  if(a==='ftips'){tipSheetK('f');return}
+ if(a==='kfadd'){const t=TM.kahf;if(t&&!S.goals.some(isKahf)){S.goals.push(fromTpl(t));save();render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`)}return}
  if(a==='tf'){TF=['r','d'].includes(b.dataset.v)?b.dataset.v:'';render();return}
  if(a==='dietp'){const d=dietCfg();if(DIETS[b.dataset.v])d.p=b.dataset.v;save();tipSheetK('f');return}
  if(a==='dietw'){const d=dietCfg(),w=+b.dataset.v;if([12,14,16,18,20].includes(w))d.w=w;save();tipSheetK('f');return}
