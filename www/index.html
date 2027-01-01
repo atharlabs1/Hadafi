@@ -362,6 +362,7 @@ a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
 body.dragging{-webkit-user-select:none;user-select:none}
 .diet{background:var(--hsoft);border-radius:14px;padding:12px 14px;margin:0 0 14px}.diet>b{display:block;margin-bottom:8px}.dietw{margin:6px 0 0;font-weight:600}.dieth{margin:10px 0 0;color:var(--mint,var(--ok))}.dietn{margin:10px 0 0;font-size:12px}
 @media (prefers-reduced-motion:reduce){.tsbmini{transition:none}.tsbmini:active{transform:none}}
+.tfb{margin:10px 0 4px}.tfn{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:4px;border-radius:10px;background:var(--track);font-size:12px;line-height:18px;text-align:center}
 </style>
 </head>
 <body>
@@ -382,7 +383,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
 <script>
 {
 'use strict';
-const VER='1.0.23';
+const VER='1.0.24';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -1088,15 +1089,21 @@ function hdYear(){const T=now(),y=yr(),p=pctY(),el=Math.round((T-D(y,0,1))/864e5
  return `${ring(p,L('إنجاز السنة','This year'))}<div class="hinfo"><p class="big">${L('سنة','Year')} ${y}</p><p class="cheer">${esc(p==null?(el<1?L('استعد لعام جديد','Get ready for a new year'):L('ابدأ اليوم','Start today')):p>=.75?L('سنة مباركة، ما شاء الله','A blessed year, MashaAllah'):p>=.4?L('تقدّم ثابت، استمر','Steady progress, keep going'):L('الطريق طويل والخطوات الصغيرة تصنع الفرق','It is a long road, and small steps make the difference'))}</p><p class="sub">${left>0?(EN?`${y} starts in ${left} day${left===1?'':'s'}. Try ticking your goals until then.`:`يبدأ عام ${y} بعد ${left===1?'يوم واحد':left===2?'يومين':left+(left<=10?' أيام':' يومًا')}. جرّب التسجيل حتى يبدأ.`):(EN?`Day ${el} of ${len}`:`مضى ${el} من ${len} يومًا`)}</p></div>`}
 
 // ---------- bodies ----------
+let TF='';
+const gDoneT=g=>dv(vd,g)>=1||(g.f==='w'&&wCount(wStart(vd),g)>=(g.t||1))||(g.f==='m'&&mCount(vd.getFullYear(),vd.getMonth(),g)>=(g.t||1));
+const tfOk=g=>!TF||(TF==='d'?gDoneT(g):dueOn(g,vd)&&!gDoneT(g));
+function tfBar(){const l=S.goals.filter(g=>g.f!=='y'&&g.f!=='k'&&(!FA||g.a===FA)),dn=l.filter(gDoneT).length,rm=l.filter(g=>dueOn(g,vd)&&!gDoneT(g)).length,fn=x=>EN?x:arN(x);
+ return `<div class="chips tfb" role="group" aria-label="${L('عرض أهداف اليوم','Show today’s goals')}"><button data-a="tf" data-v="" aria-pressed="${!TF}">${L('الكل','All')}</button><button data-a="tf" data-v="r" aria-pressed="${TF==='r'}">${L('المتبقية','Remaining')} <span class="tfn">${fn(rm)}</span></button><button data-a="tf" data-v="d" aria-pressed="${TF==='d'}">${L('المكتملة','Completed')} <span class="tfn">${fn(dn)}</span></button></div>`}
 function bodyToday(){let out=rmSection();
  if(!S.goals.length)return out+`<div class="card"><h3>${L('لا توجد أهداف','No goals')}</h3><p class="small">${L('أضف أهدافك من تبويب الأهداف.','Add your goals from the Goals tab.')}</p><button class="fin pri" data-a="addsheet">${L('أضف هدفًا','Add a goal')}</button></div>`;
- out+=fltBar();
- for(const a of AR){if(FA&&a!==FA)continue;const gs=inA(a).filter(g=>g.f!=='y'&&g.f!=='k'),tc=a==='din'?tsbCard():'';if(!gs.length&&!tc)continue;
+ out+=fltBar()+tfBar();let shown=0;
+ for(const a of AR){if(FA&&a!==FA)continue;const gs=inA(a).filter(g=>g.f!=='y'&&g.f!=='k'&&tfOk(g)),tc=a==='din'&&!TF?tsbCard():'';shown+=gs.length;if(!gs.length&&!tc)continue;
   const dueFirst=gs.slice().sort((x,y)=>(onDay(x,vd)?0:1)-(onDay(y,vd)?0:1));
   out+=`<div class="fs"><h2 class="sec">${IC(a)}${AN[a]}</h2>${tc}${dueFirst.map(g=>fW_(g,goalCard(g))).join('')}</div>`}
- const ys=S.goals.filter(g=>g.f==='y'&&(!FA||g.a===FA));
+ if(TF&&!shown)out+=`<div class="card tfe"><p class="small" style="margin:0">${TF==='r'?L('لا توجد أهداف متبقية لهذا اليوم. أحسنت!','Nothing left for this day. Well done!'):L('لم تُكمل أي هدف في هذا اليوم بعد.','You have not completed any goal on this day yet.')}</p></div>`;
+ const ys=TF?[]:S.goals.filter(g=>g.f==='y'&&(!FA||g.a===FA));
  if(ys.length)out+=`<div class="fs"><h2 class="sec">${IC('ilm')}${L('أهداف السنة','Yearly goals')}</h2>`+ys.map(g=>fW_(g,ycCard(g))).join('')+'</div>';
- const ks=S.goals.filter(g=>g.f==='k'&&(!FA||g.a===FA));
+ const ks=TF?[]:S.goals.filter(g=>g.f==='k'&&(!FA||g.a===FA));
  if(ks.length)out+=`<div class="fs"><h2 class="sec">${IC('sih')}${L('الوزن','Weight')}</h2>`+ks.map(g=>fW_(g,wCard(g))).join('')+'</div>';
  out+=`<p class="small">${L('اضغط أي يوم في شريط الأسبوع أو استخدم الأسهم لتسجيل يوم سابق. الأسبوع يبدأ يوم السبت.','Tap a day in the week strip, or use the arrows, to log an earlier day. Weeks start on Saturday.')}</p>`;
  return out}
@@ -1455,6 +1462,7 @@ document.addEventListener('click',e=>{
    S.areas=S.areas.filter(z=>z.k!==k);S.goals=S.goals.filter(g=>g.a!==k);if(FA===k)FA='';save();closeSheet();aEd=null;render();toast(L('تم حذف المجال','Area deleted'))});return}
  if(a==='addt'){const t=TM[b.dataset.t];if(!t||S.goals.some(g=>g.tk===t.tk))return;if(t.f==='k'){const g=fromTpl(t);g.id=null;addArea=t.a;ed=g;drawEdit();return}S.goals.push(fromTpl(t));if(t.f==='s'&&STP.av&&!STP.gr)setTimeout(stReq,300);save();if(shOpen)addSheet(addArea);render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`);return}
  if(a==='ftips'){tipSheetK('f');return}
+ if(a==='tf'){TF=['r','d'].includes(b.dataset.v)?b.dataset.v:'';render();return}
  if(a==='dietp'){const d=dietCfg();if(DIETS[b.dataset.v])d.p=b.dataset.v;save();tipSheetK('f');return}
  if(a==='dietw'){const d=dietCfg(),w=+b.dataset.v;if([12,14,16,18,20].includes(w))d.w=w;save();tipSheetK('f');return}
  if(a==='dietg'){const d=dietCfg(),t=TM[DIETS[d.p][2]];if(t&&!S.goals.some(g=>g.tk===t.tk)){S.goals.push(fromTpl(t));save();render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`)}tipSheetK('f');return}
