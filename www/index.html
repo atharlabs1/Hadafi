@@ -367,6 +367,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
 .kfc .kfi{flex:none;margin-top:2px}.kfc .hx small{display:block;margin-top:2px}.kfb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.kfb .fin{margin:0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 a.fin{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;box-sizing:border-box}a.fin.pri{color:var(--onok)}
 #mn [data-gid]{-webkit-touch-callout:none}.tdrg{position:relative;z-index:3;transform:scale(1.02);filter:drop-shadow(0 8px 16px rgba(0,0,0,.22));transition:transform .12s}.tdrg .hb{border-color:var(--ok)}
+.fst{margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.fst.on{border-color:var(--ok)}.fsh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.fsh b{font-size:1.5em;font-variant-numeric:tabular-nums}.fsb{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px 0}.fsb i{display:block;height:100%;background:var(--ok);border-radius:8px;transition:width .4s}.fsr{display:flex;flex-wrap:wrap;gap:6px}.fst p.small{margin:4px 0}
 </style>
 </head>
 <body>
@@ -387,7 +388,7 @@ a.fin{display:flex;align-items:center;justify-content:center;text-decoration:non
 <script>
 {
 'use strict';
-const VER='1.0.26';
+const VER='1.0.27';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -610,7 +611,7 @@ const P=x=>x==null?'—':Math.round(x*100)+'%';
 function unit(n,u){if(EN){const w={d:'day',w:'week',m:'month',min:'minute'}[u];return n===0?'0':n+' '+w+(n===1?'':'s')}const W={d:['يوم','يومان','أيام','يومًا'],w:['أسبوع','أسبوعان','أسابيع','أسبوعًا'],m:['شهر','شهران','أشهر','شهرًا'],min:['دقيقة','دقيقتان','دقائق','دقيقة']}[u];if(n===0)return '0';if(n===1)return W[0]+' واحد';if(n===2)return W[1];if(n<=10)return n+' '+W[2];return n+' '+W[3]}
 const su=g=>g.f==='w'||(g.f==='d'&&g.days&&g.days.length===1)?'w':g.f==='m'?'m':'d';
 const PLU={'صفحة':'صفحات','كوب':'أكواب','مرة':'مرات','كتاب':'كتب','رحلة':'رحلات','دورة':'دورات','جزء':'أجزاء','عمرة':'عمرات','فحص':'فحوصات','خطوة':'خطوات'};
-const PLE={page:'pages',cup:'cups',time:'times',book:'books',trip:'trips',course:'courses',juz:'juz',umrah:'umrahs',checkup:'checkups',step:'steps'};
+const PLE={hour:'hours',minute:'minutes',page:'pages',cup:'cups',time:'times',book:'books',trip:'trips',course:'courses',juz:'juz',umrah:'umrahs',checkup:'checkups',step:'steps'};
 const nu=(n,u)=>{u=u||'';if(!u)return fmtN(n);if(EN)return `${fmtN(n)} ${n!==1&&PLE[u]?PLE[u]:u}`;return `${fmtN(n)} ${n>=3&&n<=10&&PLU[u]?PLU[u]:u}`};
 const fmtN=n=>{try{return new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(n)}catch(e){return String(n)}};
 
@@ -747,7 +748,7 @@ function goalCard(g){const on=done(vd,g),id=g.id;
  let off=!onDay(g,vd),meta=metaOf(g);
  if(off){let d=add(vd,1),i=0;while(!onDay(g,d)&&i++<7)d=add(d,1);meta=EN?`Next: ${DN[d.getDay()]}`:`القادم يوم ${DN[d.getDay()]}`}
  const azk=azKind(g),tpk=tipKind(g);
- return `<div class="hb${on?' on':''}${off?' off':''}">${azk?`<button class="icb" data-a="azk" data-g="${id}" aria-label="${L('افتح الأذكار','Open the azkar')}">${IC(g.a)}</button>`:IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${prB(g)}${stkB(g)}${esc(meta)}${off?'':tmB(g)}</small>${azk&&!off?`<button class="azo" data-a="azk" data-g="${id}">${L('اقرأ الأذكار','Read the azkar')}</button>`:''}${tpk?`<button class="azo" data-a="tips" data-g="${id}">${L('أفكار ونصايح','Ideas and tips')}</button>`:''}${isKahf(g)?`<a class="azo" data-mus="kahf" data-g="${id}" href="${KAHF_URL}"${extT()}>${L('افتح سورة الكهف','Open Surat Al-Kahf')}</a>`:''}</div>
+ return `<div class="hb${on?' on':''}${off?' off':''}">${azk?`<button class="icb" data-a="azk" data-g="${id}" aria-label="${L('افتح الأذكار','Open the azkar')}">${IC(g.a)}</button>`:IC(g.a)}<div class="hx"><b>${esc(gN(g))}</b><small>${prB(g)}${stkB(g)}${esc(meta)}${off?'':tmB(g)}</small>${azk&&!off?`<button class="azo" data-a="azk" data-g="${id}">${L('اقرأ الأذكار','Read the azkar')}</button>`:''}${tpk?`<button class="azo" data-a="tips" data-g="${id}">${L('أفكار ونصايح','Ideas and tips')}</button>`:''}${isKahf(g)?`<a class="azo" data-mus="kahf" data-g="${id}" href="${KAHF_URL}"${extT()}>${L('افتح سورة الكهف','Open Surat Al-Kahf')}</a>`:''}${g.tk==='dif'&&!off&&same(vd,now())?fastHtml(g):''}</div>
  <button class="tk" data-a="tick" data-g="${id}" aria-pressed="${on}" aria-label="${esc(gN(g))}"${off?' disabled':''}>${CK}</button></div>`}
 
 // ---------- steps and weight ----------
@@ -933,8 +934,37 @@ function tipSheet(g){tipSheetK(tipKind(g))}
 const DIETS={bal:[L('متوازن','Balanced'),L('أكل متنوع من كل الأصناف بكميات معتدلة. النصائح تحت مكتوبة على هذا الأساس.','Varied food from every group in moderate amounts. The tips below are written for this.'),'food'],
  if:[L('الصيام المتقطع','Intermittent fasting'),L('تأكل في ساعات محددة من اليوم وتصوم باقيه. مثلًا ١٦:٨ يعني ١٦ ساعة صيام و٨ ساعات أكل.','You eat during set hours of the day and fast the rest. For example 16:8 means 16 hours of fasting and 8 hours of eating.'),'dif'],
  keto:[L('الكيتو','Keto'),L('نظام قليل جدًا في النشويات والسكريات، وأغلب طاقته من الدهون مع كمية معتدلة من البروتين.','A plan very low in starch and sugar, with most energy from fat and a moderate amount of protein.'),'keto']};
-function dietCfg(){const d=S.set.diet&&typeof S.set.diet==='object'?S.set.diet:(S.set.diet={});if(!DIETS[d.p])d.p='bal';if(![12,14,16,18,20].includes(d.w))d.w=16;if(!/^\d\d:\d\d$/.test(d.s||''))d.s='12:00';return d}
+function dietCfg(){const d=S.set.diet&&typeof S.set.diet==='object'?S.set.diet:(S.set.diet={});if(!DIETS[d.p])d.p='bal';if(![12,14,16,18,20].includes(d.w))d.w=16;if(!/^\d\d:\d\d$/.test(d.s||''))d.s='12:00';if(d.fs!=null&&!(typeof d.fs==='number'&&d.fs>0&&d.fs<=Date.now()+6e4))delete d.fs;return d}
 const hm12=(h,m)=>EN?`${(h%12)||12}:${pad(m)} ${h<12?'AM':'PM'}`:`${arN((h%12)||12)}:${arN(pad(m))} ${h<12?'ص':'م'}`;
+// ---------- intermittent fasting timer on Today ----------
+const FH=3600000;
+const hmD=ms=>{const t=Math.max(0,Math.floor(ms/60000)),h=Math.floor(t/60),m=t%60;return EN?`${h}:${pad(m)}`:`${arN(h)}:${arN(pad(m))}`};
+const clk=ms=>{const x=new Date(ms);return hm12(x.getHours(),x.getMinutes())};
+const hrsTxt=ms=>{const t=Math.max(0,Math.round(ms/60000)),h=Math.floor(t/60),m=t%60;return EN?`${nu(h,'hour')}${m?` ${nu(m,'minute')}`:''}`:`${arN(h)} ساعة${m?` و${arN(m)} دقيقة`:''}`};
+function fastPlan(){const d=dietCfg(),[h,m]=d.s.split(':').map(Number),e=new Date();e.setHours((h+24-d.w)%24,m,0,0);if(e.getTime()>Date.now())e.setDate(e.getDate()-1);return e.getTime()}
+function fastHtml(g){const d=dietCfg(),W=d.w*FH,id=g.id;
+ if(d.fs){const el=Date.now()-d.fs,ok=el>=W;
+  return `<div class="fst${ok?' on':''}" data-fst="${id}" role="timer" aria-live="off"><div class="fsh"><span>${EN?`Fasting since ${clk(d.fs)}`:`صايم من ${clk(d.fs)}`}</span><b data-fsv>${hmD(el)}</b></div>
+  <div class="fsb"><i data-fsp style="width:${Math.round(Math.min(1,el/W)*100)}%"></i></div>
+  <p class="small" data-fsm>${ok?(EN?`✓ You reached your ${d.w}-hour goal.`:`✓ وصلت لهدفك ${arN(d.w)} ساعة.`):(EN?`Goal: ${d.w} hours, reached at ${clk(d.fs+W)}`:`الهدف ${arN(d.w)} ساعة، وتوصله الساعة ${clk(d.fs+W)}`)}</p>
+  <button class="azo" data-a="fend" data-g="${id}">${L('أنهيت الصيام','I broke my fast')}</button></div>`}
+ const pl=fastPlan(),lf=d.lf&&d.lf.ms>0?d.lf:null,near=Date.now()-pl<10*60000||Date.now()-pl>d.w*FH;
+ return `<div class="fst" data-fst="${id}">${lf?`<p class="small">${EN?`Last fast: ${hrsTxt(lf.ms)}`:`آخر صيام: ${hrsTxt(lf.ms)}`}</p>`:''}
+ <div class="fsr"><button class="azo" data-a="fgo" data-v="now" data-g="${id}">${L('ابدأ الصيام الآن','Start fasting now')}</button>${near?'':`<button class="azo" data-a="fgo" data-v="plan" data-g="${id}">${EN?`I started at ${clk(pl)}`:`بدأت الساعة ${clk(pl)}`}</button>`}</div>
+ <p class="small">${EN?`Your goal is ${d.w} hours. I count them for you and tick the goal when you reach it.`:`هدفك ${arN(d.w)} ساعة. هعدّها لك وأسجّل الهدف لما توصل.`}</p></div>`}
+async function fastNote(on){const LN=plug('LocalNotifications');if(!LN)return;try{await LN.cancel({notifications:[{id:78}]})}catch(e){}
+ const d=dietCfg();if(!on||!d.fs)return;const at=d.fs+d.w*FH;if(at<=Date.now())return;
+ try{let pm=await LN.checkPermissions();if(pm.display!=='granted')pm=await LN.requestPermissions();if(pm.display!=='granted')return;
+  await LN.schedule({notifications:[{id:78,title:L('هدفي','Hadafi'),body:EN?`You reached ${d.w} hours of fasting. Well done!`:`وصلت لـ ${arN(d.w)} ساعة صيام، أحسنت!`,schedule:{at:new Date(at),allowWhileIdle:true}}]})}catch(e){}}
+function fastHit(){const d=dietCfg();if(!d.fs||d.hit===d.fs||Date.now()-d.fs<d.w*FH)return false;d.hit=d.fs;save();
+ const g=S.goals.find(x=>x.tk==='dif'),T=now();buzz(true);
+ if(g&&g.f==='d'&&onDay(g,T)&&!done(T,g)){const before=dayScore(T),ov=vd;vd=T;put(T,g.id,1);justG=g.id;render();afterGoal(g,true,before);vd=ov}
+ toast(EN?`You reached your ${d.w}-hour fasting goal`:`وصلت لهدف الصيام ${arN(d.w)} ساعة، أحسنت`);return true}
+function fastTick(){try{const d=S&&S.set&&S.set.diet;if(!d||!d.fs)return;if(fastHit()){render();return}
+ const el=Date.now()-d.fs,W=d.w*FH;document.querySelectorAll('[data-fst]').forEach(z=>{const v=z.querySelector('[data-fsv]'),p=z.querySelector('[data-fsp]');if(v)v.textContent=hmD(el);if(p)p.style.width=Math.round(Math.min(1,el/W)*100)+'%'})}catch(e){}}
+setInterval(()=>{if(document.visibilityState!=='hidden')fastTick()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(fastTick,300)});
+setTimeout(fastTick,2000);
 function dietHtml(){const d=dietCfg(),P2=DIETS[d.p],tk=P2[2],has=S.goals.some(g=>g.tk===tk),t=TM[tk];let x='';
  if(d.p==='if'){const [h,m]=d.s.split(':').map(Number),eh=(h+24-d.w)%24;x=`<div class="chips" role="group" aria-label="${L('ساعات الصيام','Fasting hours')}" style="margin-top:8px">${[12,14,16,18,20].map(w=>`<button data-a="dietw" data-v="${w}" aria-pressed="${d.w===w}">${EN?`${w}:${24-w}`:`${arN(w)}:${arN(24-w)}`}</button>`).join('')}</div>
   <div class="fld"><span>${L('أول وجبة الساعة','First meal at')}</span><input type="time" data-a="diets" value="${d.s}"></div><p class="small dietw">${EN?`You eat from ${hm12(h,m)} to ${hm12((h+24-d.w)%24,m)}, then fast until ${hm12(h,m)} the next day.`:`تأكل من ${hm12(h,m)} إلى ${hm12(eh,m)}، ثم تصوم حتى ${hm12(h,m)} اليوم التالي.`}</p>`}
@@ -1551,6 +1581,8 @@ document.addEventListener('click',e=>{
  if(a==='ndate'){const w=document.getElementById('ndw'),i=document.querySelector('[data-k="ndin"]');if(!w||!i)return;if(w.hidden){w.hidden=false;b.textContent=L('حفظ التاريخ','Save date');try{i.focus()}catch(e){}return}
   const v=i.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v<=key(now())){toast(L('اختر تاريخًا بعد اليوم','Pick a date after today'));return}g.e=v;delete g.es;save();closeSheet();render();toast(EN?`New end date: ${fmtE(v)}`:`تاريخ النهاية الجديد: ${fmtE(v)}`);return}
  if(a==='garch'){S.goals=S.goals.filter(x=>x!==g);g.ad=key(now());g.es=g.e;S.arch.push(g);save();closeSheet();render();pushWidget();toast(L('نقلت الهدف للأرشيف، وتجده في الإعدادات','Moved to the archive. You can find it in Settings'));return}
+ if(a==='fgo'){const d=dietCfg();d.fs=b.dataset.v==='plan'?fastPlan():Date.now();delete d.hit;save();buzz(false);render();fastNote(true);if(!fastHit())toast(EN?`Fasting started. Goal: ${d.w} hours`:`بدأ الصيام. الهدف ${arN(d.w)} ساعة`);else render();return}
+ if(a==='fend'){const d=dietCfg();if(!d.fs)return;const el=Date.now()-d.fs;fastHit();d.lf={ms:el,d:key(now())};delete d.fs;delete d.hit;save();fastNote(false);render();toast(EN?`You fasted ${hrsTxt(el)}`:`صمت ${hrsTxt(el)}`);return}
  if(a==='kfy'){closeSheet();vd=now();if(!done(vd,g)){const bf=dayScore(vd);put(vd,g.id,1);buzz(true);justG=g.id;render();afterGoal(g,true,bf)}return}
  if(a==='tick'){const on=!done(vd,g);put(vd,g.id,on?1:0);if(on){buzz(false);justG=g.id}render();afterGoal(g,on,before);return}
  if(a==='zo'){zh=g.id;zUpd();return}
