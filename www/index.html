@@ -54,8 +54,8 @@ h1{font-size:22px;margin:0;font-weight:700;line-height:1.2}
 .big{font-size:20px;font-weight:600;margin:0;line-height:1.35}
 .cheer{margin:10px 0 0;font-size:15px;color:var(--mint)}
 .sub{margin:4px 0 0;font-size:14px;opacity:.85}
-.msg{margin:16px 0 0;border-radius:14px;padding:12px 14px;background:var(--hsoft);border-inline-start:4px solid var(--gold)}
-.msg small{font-size:12px;opacity:.75}.msg p{margin:2px 0 0;font-size:17px;line-height:1.6}.msg cite{display:block;font-style:normal;font-size:13px;color:var(--mint);margin-top:2px}
+.msg{margin:16px 0 0;border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 26%,var(--hsoft)),color-mix(in srgb,var(--gold) 10%,var(--hsoft)));border-inline-start:4px solid var(--gold);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.msg small{font-size:13px;opacity:1;letter-spacing:.2px}.msg small b{font-weight:800}.msg p{margin:2px 0 0;font-size:17px;line-height:1.6}.msg cite{display:block;font-style:normal;font-size:13px;color:var(--mint);margin-top:2px}
 main{padding:4px 16px}
 .sec{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:22px 4px 8px;font-weight:600}
 .sec .ic{width:28px;height:28px;border-radius:9px}.sec .ic svg{width:17px;height:17px}
@@ -348,6 +348,20 @@ a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
 .tsbf p{margin:6px 0;line-height:1.9}
 .tsbf small{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.tsbb{transition:none}.tsbb:active{transform:none}}
+.tsb3d{background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--card) 70%,#fff),var(--card) 52%,color-mix(in srgb,var(--card) 82%,#000));box-shadow:0 10px 26px rgba(0,0,0,.18),inset 0 -8px 16px rgba(0,0,0,.12),inset 0 5px 12px rgba(255,255,255,.22);border:none}
+.tsbb .tsbrg{transform:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.22))}
+.tsbbd svg circle.bon,.tsbbd svg circle.boff{stroke:none}.tsbbd svg{filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.28))}.tsbbd .bcur{stroke:none}
+.tsbkey{background:radial-gradient(circle at 35% 28%,var(--k1,#c9f7df),var(--k2,var(--ok)) 52%,var(--k3,#06402a))}
+.tsbsw{display:inline-block;width:16px;height:16px;border-radius:50%;margin-inline-end:6px;vertical-align:-3px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tsbcd{gap:14px}.tsbmini{all:unset;cursor:pointer;position:relative;flex:none;width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.tsbmini:active{transform:scale(.95)}.tsbmini:focus-visible{outline:3px solid var(--focus,var(--ok));outline-offset:3px}
+.tsbmini svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}.tsbmini b{position:relative;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}.tsbmini small{position:relative;font-size:11px;color:var(--mute)}
+.tsbcd .hx small{display:block}.tsbcn{font-size:13px;line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.azdh{flex:none;width:40px;height:44px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;color:var(--mute);border-radius:10px;-webkit-user-select:none;user-select:none}
+.azdh svg{width:22px;height:22px;fill:currentColor}.aze.drg{background:color-mix(in srgb,var(--ok) 14%,var(--card));border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);position:relative;z-index:2}.aze.drg .azdh{cursor:grabbing;color:var(--ok)}
+body.dragging{-webkit-user-select:none;user-select:none}
+.diet{background:var(--hsoft);border-radius:14px;padding:12px 14px;margin:0 0 14px}.diet>b{display:block;margin-bottom:8px}.dietw{margin:6px 0 0;font-weight:600}.dieth{margin:10px 0 0;color:var(--mint,var(--ok))}.dietn{margin:10px 0 0;font-size:12px}
+@media (prefers-reduced-motion:reduce){.tsbmini{transition:none}.tsbmini:active{transform:none}}
 </style>
 </head>
 <body>
@@ -368,7 +382,7 @@ a.musb{display:block;text-align:center;text-decoration:none;margin:10px 0 2px}
 <script>
 {
 'use strict';
-const VER='1.0.22';
+const VER='1.0.23';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -463,6 +477,8 @@ const TPL=[
 {tk:'sleep',a:'sih',n:'النوم مبكرًا',f:'d',e:'Sleep early'},
 {tk:'food',a:'sih',n:'أكل صحي',f:'d',e:'Eat healthy'},
 {tk:'nosug',a:'sih',n:'يوم بدون سكريات',f:'d',e:'Sugar-free day'},
+{tk:'dif',a:'sih',n:'الصيام المتقطع',f:'d',e:'Intermittent fasting'},
+{tk:'keto',a:'sih',n:'نظام الكيتو',f:'d',e:'Keto plan'},
 {tk:'check',a:'sih',n:'الفحص الطبي الدوري',f:'y',t:1,u:'فحص',e:'Regular medical checkup',ue:'checkup'},
 {tk:'parents',a:'ail',n:'بر الوالدين (اتصال أو زيارة)',f:'d',def:1,e:'Honour parents (call or visit)'},
 {tk:'rahim',a:'ail',n:'صلة الرحم',f:'w',t:1,def:1,e:'Keep family ties'},
@@ -494,7 +510,7 @@ const fresh=()=>({v:1,t:0,goals:[],arch:[],areas:[],ax:{},log:{},yc:{},rm:{},sh:
 function norm(s){const f=fresh();if(!s||typeof s!=='object')return f;for(const k in f)if(s[k]==null||typeof s[k]!==typeof f[k])s[k]=f[k];
  s.set=Object.assign(fresh().set,s.set);s.set.rem=Object.assign({on:false,h:7,m:0},s.set.rem);if(!s.set.rem.v){if(s.set.rem.h===21&&s.set.rem.m===0)s.set.rem.h=7;s.set.rem.v=1}if(!Array.isArray(s.goals))s.goals=[];
  if(!Array.isArray(s.areas))s.areas=[];s.areas=s.areas.filter(x=>x&&typeof x.k==='string'&&typeof x.n==='string'&&x.n.trim()&&!BASE.includes(x.k)).slice(0,12);if(Array.isArray(s.ax))s.ax={};
- const okA=new Set([...BASE,...s.areas.map(x=>x.k)]);s.goals=s.goals.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);if(!Array.isArray(s.arch))s.arch=[];for(const k of ['m','e']){const c=s.azc[k];if(!c)continue;if(typeof c!=='object'){delete s.azc[k];continue}c.ord=Array.isArray(c.ord)?c.ord.filter(x=>typeof x==='string'):[];c.hid=Array.isArray(c.hid)?c.hid.filter(x=>typeof x==='string'):[];c.cus=Array.isArray(c.cus)?c.cus.filter(x=>x&&typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()&&x.n>=1).map(x=>({id:x.id,t:x.t.slice(0,600),n:Math.min(1000,Math.round(x.n))})):[]}{const T=s.tsb;if(!T.c||typeof T.c!=='object')T.c={};if(!T.p||typeof T.p!=='object')T.p={};if(!T.n||typeof T.n!=='object')T.n={};if(!T.tot||typeof T.tot!=='object')T.tot={};if(!['r','b','c'].includes(T.st))delete T.st;T.cus=Array.isArray(T.cus)?T.cus.filter(x=>x&&typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()&&x.n>=1):[]}if(s.mo&&(typeof s.mo!=='object'||!(s.mo.t>0)))delete s.mo;s.arch=s.arch.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);return s}
+ const okA=new Set([...BASE,...s.areas.map(x=>x.k)]);s.goals=s.goals.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);if(!Array.isArray(s.arch))s.arch=[];for(const k of ['m','e']){const c=s.azc[k];if(!c)continue;if(typeof c!=='object'){delete s.azc[k];continue}c.ord=Array.isArray(c.ord)?c.ord.filter(x=>typeof x==='string'):[];c.hid=Array.isArray(c.hid)?c.hid.filter(x=>typeof x==='string'):[];c.cus=Array.isArray(c.cus)?c.cus.filter(x=>x&&typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()&&x.n>=1).map(x=>({id:x.id,t:x.t.slice(0,600),n:Math.min(1000,Math.round(x.n))})):[]}{const T=s.tsb;if(!T.c||typeof T.c!=='object')T.c={};if(!T.p||typeof T.p!=='object')T.p={};if(!T.n||typeof T.n!=='object')T.n={};if(!T.tot||typeof T.tot!=='object')T.tot={};if(!['r','b','c'].includes(T.st))delete T.st;if(!['emr','amb','prl','blu'].includes(T.cl))delete T.cl;T.cus=Array.isArray(T.cus)?T.cus.filter(x=>x&&typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()&&x.n>=1):[]}if(s.mo&&(typeof s.mo!=='object'||!(s.mo.t>0)))delete s.mo;s.arch=s.arch.filter(g=>g&&g.id&&okA.has(g.a)&&FN[g.f]);return s}
 let S=fresh();
 try{S=norm(JSON.parse(localStorage.getItem(SK)||'null'))}catch(e){S=fresh()}
 
@@ -660,7 +676,7 @@ const DM=[
 ['راجع تقدمك كل أسبوع، وابدأ الأسبوع بخطة واضحة','']];
 const DM_EN=[["“And that there is not for man except that for which he strives”", "Quran 53:39"], ["“The most beloved deeds to Allah are the most consistent, even if small”", "Al-Bukhari and Muslim"], ["Every tick you make today is a step toward the year you want", ""], ["“So remember Me; I will remember you”", "Quran 2:152"], ["“Strive for what benefits you, seek help from Allah, and do not give up”", "Muslim"], ["Don’t wait for motivation. Start small and motivation will follow", ""], ["“Verily, in the remembrance of Allah do hearts find rest”", "Quran 13:28"], ["“Actions are judged by intentions”", "Al-Bukhari and Muslim"], ["An incomplete day is better than a wasted one. Do what you can", ""], ["“And those who strive for Us, We will surely guide them to Our ways”", "Quran 29:69"], ["“Two blessings many people lose out on: health and free time”", "Al-Bukhari"], ["Habits are built by repetition, not perfection", ""], ["“For indeed, with hardship comes ease”", "Quran 94:5"], ["“The strong believer is better and more beloved to Allah than the weak believer”", "Muslim"], ["Look at your streak, and don’t let today be the day it breaks", ""], ["“Allah does not change the condition of a people until they change what is in themselves”", "Quran 13:11"], ["“And say: My Lord, increase me in knowledge”", "Quran 20:114"], ["Big success is the sum of ordinary days you showed up for", ""], ["“And whoever relies upon Allah, then He is sufficient for him”", "Quran 65:3"], ["“A good word is charity”", "Al-Bukhari and Muslim"], ["Start with your hardest goal today; the rest is easier", ""], ["“So race to all that is good”", "Quran 2:148"], ["“And seek help through patience and prayer”", "Quran 2:45"], ["If you miss one day, don’t miss two", ""], ["“And when you have decided, then rely upon Allah”", "Quran 3:159"], ["“Indeed, Allah does not allow the reward of the doers of good to be lost”", "Quran 9:120"], ["A little done consistently beats a lot done once", ""], ["Make every goal for the sake of Allah, and your whole day becomes worship", ""], ["Review your progress each week and start the week with a clear plan", ""]];
 const doy=d=>Math.round((d-D(d.getFullYear(),0,1))/864e5);
-function dmsg(d){const ix=(doy(d)+d.getFullYear()*7)%DM.length,m=EN?DM_EN[ix]:DM[ix];return `<div class="msg"><small>${L('رسالة اليوم','Today’s reminder')}</small><p>${esc(m[0])}</p>${m[1]?`<cite>${esc(m[1])}</cite>`:''}</div>`}
+function dmsg(d){const ix=(doy(d)+d.getFullYear()*7)%DM.length,m=EN?DM_EN[ix]:DM[ix];return `<div class="msg"><small><b>${L('رسالة اليوم','Today’s reminder')}</b></small><p>${esc(m[0])}</p>${m[1]?`<cite>${esc(m[1])}</cite>`:''}</div>`}
 
 // ---------- cards ----------
 const WS_AR=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],WS_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -789,7 +805,7 @@ const AZK=[
 {m:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',
  e:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',n:1},
 {m:'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',e:'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ',n:1},
-{h:'سيد الاستغفار',t:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',n:1},
+{h:'سيد الاستغفار',t:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',n:1},
 {m:'اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',e:'اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',n:4},
 {m:'اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ',e:'اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ',n:1},
 {t:'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ',n:3},
@@ -816,14 +832,25 @@ const azList=k=>{const h=new Set((S.azc[k]||{}).hid||[]);return azAll(k).filter(
 let AZSD=false;
 function azEdit(g){const kd=azKind(g),C=azCfg(kd),l=azList(kd),hid=azAll(kd).filter(z=>C.hid.includes(z.id));
  const nm=z=>esc(z.h||((z.t||'').replace(/\n/g,' ').slice(0,80)+((z.t||'').length>80?'…':'')));
- const rows=l.map((z,i)=>`<div class="aze"><span class="azet" lang="ar" dir="rtl">${nm(z)}</span><span class="azec">×${EN?z.n:arN(z.n)}</span><button class="fin" data-a="azmv" data-g="${g.id}" data-i="${z.id}" data-n="-1" aria-label="${L('تحريك لأعلى','Move up')}"${i?'':' disabled'}>↑</button><button class="fin" data-a="azmv" data-g="${g.id}" data-i="${z.id}" data-n="1" aria-label="${L('تحريك لأسفل','Move down')}"${i<l.length-1?'':' disabled'}>↓</button><button class="fin" data-a="azhd" data-g="${g.id}" data-i="${z.id}" aria-label="${L('إزالة','Remove')}">✕</button></div>`).join('');
+ const rows=l.map((z,i)=>`<div class="aze"><span class="azdh" data-g="${g.id}" data-i="${z.id}" role="img" aria-label="${L('اسحب لتغيير الترتيب','Drag to reorder')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span><span class="azet" lang="ar" dir="rtl">${nm(z)}</span><span class="azec">×${EN?z.n:arN(z.n)}</span><button class="fin" data-a="azhd" data-g="${g.id}" data-i="${z.id}" aria-label="${L('إزالة','Remove')}">✕</button></div>`).join('');
  const hr=hid.map(z=>`<div class="aze off"><span class="azet" lang="ar" dir="rtl">${nm(z)}</span><button class="azo" data-a="azun" data-g="${g.id}" data-i="${z.id}">${L('إرجاع','Bring back')}</button></div>`).join('');
- openSheet(L('ترتيب وتعديل الأذكار','Reorder and edit azkar'),`<p class="small" style="margin:0 0 6px">${L('غيّر الترتيب بالأسهم، وأزل أي ذكر بعلامة ✕، أو أضف ذكرًا جديدًا. الأذكار التي تزيلها يمكنك إرجاعها في أي وقت.','Change the order with the arrows, remove a dhikr with ✕, or add a new one. You can bring back removed azkar any time.')}</p>
+ openSheet(L('ترتيب وتعديل الأذكار','Reorder and edit azkar'),`<p class="small" style="margin:0 0 6px">${L('اسحب أي ذكر من النقاط ⠿ وانقله لمكانه، وأزل أي ذكر بعلامة ✕، أو أضف ذكرًا جديدًا. الأذكار التي تزيلها يمكنك إرجاعها في أي وقت.','Drag a dhikr by its ⠿ handle to move it, remove one with ✕, or add a new one. You can bring back removed azkar any time.')}</p>
  <div class="azel">${rows||`<p class="small">${L('لا توجد أذكار في القائمة','The list is empty')}</p>`}</div>
  ${hid.length?`<h3 class="azh3">${L('أذكار أزلتها','Removed azkar')}</h3><div class="azel">${hr}</div>`:''}
  <h3 class="azh3">${L('إضافة ذكر','Add a dhikr')}</h3><textarea class="azta" data-k="azadd" rows="3" maxlength="600" dir="auto" placeholder="${L('اكتب نص الذكر','Type the dhikr')}" aria-label="${L('نص الذكر','Dhikr text')}"></textarea>
  <div class="wr"><input type="number" inputmode="numeric" min="1" max="1000" value="1" data-k="azaddn" aria-label="${L('عدد المرات','Number of times')}"><button class="fin pri" style="margin-top:0" data-a="azadd" data-g="${g.id}">${L('أضف','Add')}</button></div>
  <div class="row2" style="margin-top:14px"><button class="fin" data-a="azk" data-g="${g.id}">${L('رجوع للأذكار','Back to the azkar')}</button><button class="fin" data-a="azrs" data-g="${g.id}">${L('الترتيب الأصلي','Original order')}</button></div>`)}
+let DRG=null;
+function azDragAt(y){const {row,list}=DRG;let bef=null;for(const r of list.querySelectorAll('.aze')){if(r===row)continue;const b=r.getBoundingClientRect();if(y<b.top+b.height/2){bef=r;break}}
+ if(bef){if(row.nextElementSibling!==bef)list.insertBefore(row,bef)}else if(list.lastElementChild!==row)list.appendChild(row);
+ const sb=document.getElementById('shb');if(sb&&sb.getBoundingClientRect){const br=sb.getBoundingClientRect();if(y<br.top+70)sb.scrollTop-=12;else if(y>br.bottom-70)sb.scrollTop+=12}}
+function azDragEnd(e){if(!DRG||(e&&e.pointerId!=null&&e.pointerId!==DRG.pid))return;const {row,list,g}=DRG;DRG=null;row.classList.remove('drg');document.body.classList.remove('dragging');
+ const G0=G(g);if(!G0)return;const ids=[...list.querySelectorAll('.azdh')].map(h=>h.dataset.i),kd=azKind(G0),C=azCfg(kd),all=azAll(kd).map(z=>z.id),nw=ids.concat(all.filter(id=>!ids.includes(id)));
+ if(nw.join('|')!==all.join('|')){C.ord=nw;save();buzz(false)}azEdit(G0)}
+document.addEventListener('pointerdown',e=>{const h=e.target&&e.target.closest&&e.target.closest('.azdh');if(!h)return;const row=h.closest('.aze');if(!row||!row.parentNode)return;e.preventDefault();
+ DRG={row,list:row.parentNode,g:h.dataset.g,pid:e.pointerId};row.classList.add('drg');document.body.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(x){}buzz(false)});
+document.addEventListener('pointermove',e=>{if(!DRG||e.pointerId!==DRG.pid)return;e.preventDefault();azDragAt(e.clientY)},{passive:false});
+document.addEventListener('pointerup',azDragEnd);document.addEventListener('pointercancel',azDragEnd);
 const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 let AZG=null;
 function azSt(g){const k=key(vd);if(!S.azp||S.azp.d!==k)S.azp={d:k};return S.azp[g.id]||(S.azp[g.id]={})}
@@ -880,10 +907,22 @@ r:{t:L('أفكار لصلة الرحم','Ideas to keep family ties'),v:'«مَن
  L('ساعد المحتاج منهم بهدوء ومن غير ما تحرجه.','Help a relative in need quietly, without embarrassing them.'),
  L('عرّف أولادك على أقاربهم، وخدهم معاك في الزيارات.','Introduce your children to their relatives and take them on visits.'),
  L('«لَيْسَ الوَاصِلُ بِالْمُكَافِئِ، وَلَكِنِ الوَاصِلُ الَّذِي إِذَا قُطِعَتْ رَحِمُهُ وَصَلَهَا» (البخاري)','“The one who keeps ties is not the one who only returns the favour, but the one who reconnects when ties are cut.” (Bukhari)')]}};
-const tipKind=g=>(g.tk==='food'||g.tk==='nosug'||(!g.tk&&/أكل|طعام|غذا|سكر|food|eat|diet|sugar/i.test(g.n||g.e||'')))?'f':g.tk==='parents'||(!g.tk&&/الوالدين|parents/i.test(g.n||g.e||''))?'p':(g.tk==='rahim'||g.tk==='visit'||(!g.tk&&/الرحم|الأهل|family ties|relatives/i.test(g.n||g.e||'')))?'r':null;
+const tipKind=g=>(g.tk==='food'||g.tk==='nosug'||g.tk==='dif'||g.tk==='keto'||(!g.tk&&/أكل|طعام|غذا|سكر|food|eat|diet|sugar/i.test(g.n||g.e||'')))?'f':g.tk==='parents'||(!g.tk&&/الوالدين|parents/i.test(g.n||g.e||''))?'p':(g.tk==='rahim'||g.tk==='visit'||(!g.tk&&/الرحم|الأهل|family ties|relatives/i.test(g.n||g.e||'')))?'r':null;
 function tipSheet(g){tipSheetK(tipKind(g))}
+const DIETS={bal:[L('متوازن','Balanced'),L('أكل متنوع من كل الأصناف بكميات معتدلة. النصائح تحت مكتوبة على هذا الأساس.','Varied food from every group in moderate amounts. The tips below are written for this.'),'food'],
+ if:[L('الصيام المتقطع','Intermittent fasting'),L('تأكل في ساعات محددة من اليوم وتصوم باقيه. مثلًا ١٦:٨ يعني ١٦ ساعة صيام و٨ ساعات أكل.','You eat during set hours of the day and fast the rest. For example 16:8 means 16 hours of fasting and 8 hours of eating.'),'dif'],
+ keto:[L('الكيتو','Keto'),L('نظام قليل جدًا في النشويات والسكريات، وأغلب طاقته من الدهون مع كمية معتدلة من البروتين.','A plan very low in starch and sugar, with most energy from fat and a moderate amount of protein.'),'keto']};
+function dietCfg(){const d=S.set.diet&&typeof S.set.diet==='object'?S.set.diet:(S.set.diet={});if(!DIETS[d.p])d.p='bal';if(![12,14,16,18,20].includes(d.w))d.w=16;if(!/^\d\d:\d\d$/.test(d.s||''))d.s='12:00';return d}
+const hm12=(h,m)=>EN?`${(h%12)||12}:${pad(m)} ${h<12?'AM':'PM'}`:`${arN((h%12)||12)}:${arN(pad(m))} ${h<12?'ص':'م'}`;
+function dietHtml(){const d=dietCfg(),P2=DIETS[d.p],tk=P2[2],has=S.goals.some(g=>g.tk===tk),t=TM[tk];let x='';
+ if(d.p==='if'){const [h,m]=d.s.split(':').map(Number),eh=(h+24-d.w)%24;x=`<div class="chips" role="group" aria-label="${L('ساعات الصيام','Fasting hours')}" style="margin-top:8px">${[12,14,16,18,20].map(w=>`<button data-a="dietw" data-v="${w}" aria-pressed="${d.w===w}">${EN?`${w}:${24-w}`:`${arN(w)}:${arN(24-w)}`}</button>`).join('')}</div>
+  <div class="fld"><span>${L('أول وجبة الساعة','First meal at')}</span><input type="time" data-a="diets" value="${d.s}"></div><p class="small dietw">${EN?`You eat from ${hm12(h,m)} to ${hm12((h+24-d.w)%24,m)}, then fast until ${hm12(h,m)} the next day.`:`تأكل من ${hm12(h,m)} إلى ${hm12(eh,m)}، ثم تصوم حتى ${hm12(h,m)} اليوم التالي.`}</p>`}
+ return `<div class="diet"><b>${L('نظامك الغذائي','Your eating plan')}</b><div class="chips" role="group" aria-label="${L('نظامك الغذائي','Your eating plan')}">${Object.keys(DIETS).map(k=>`<button data-a="dietp" data-v="${k}" aria-pressed="${d.p===k}">${DIETS[k][0]}</button>`).join('')}</div>
+ <p class="small" style="margin:8px 0 0">${P2[1]}</p>${x}
+ ${has?`<p class="small dieth">✓ ${EN?`“${esc(tN(t))}” is in your daily goals.`:`«${esc(tN(t))}» موجود في أهدافك اليومية.`}</p>`:`<button class="fin full" data-a="dietg">${EN?`Add “${esc(tN(t))}” to my daily goals`:`أضف «${esc(tN(t))}» لأهدافي اليومية`}</button>`}
+ <p class="small dietn">${L('هدفي لا يقدّم نصيحة طبية. استشر طبيبك قبل أي نظام غذائي، خاصة إن كان لديك مرض مزمن مثل السكري، أو تتناول أدوية، أو في حالة الحمل.','Hadafi does not give medical advice. Talk to your doctor before starting any eating plan, especially if you have a long-term condition such as diabetes, take medicines, or are pregnant.')}</p></div>`}
 function tipSheetK(k){const T2=TIPS[k];if(!T2)return;const st=dayIdx(now())%T2.l.length;
- openSheet(T2.t,`<p class="tipv" lang="ar" dir="rtl">${esc(T2.v)}</p><p class="small" style="text-align:center;margin:-4px 0 12px">${esc(T2.vs)}</p>
+ openSheet(T2.t,`${k==='f'?dietHtml():''}<p class="tipv" lang="ar" dir="rtl">${esc(T2.v)}</p><p class="small" style="text-align:center;margin:-4px 0 12px">${esc(T2.vs)}</p>
  <div class="tipd"><b>${L('فكرة النهارده','Today’s idea')}</b><span>${esc(T2.l[st])}</span></div>
  <ol class="tipl">${T2.l.map((x,i)=>i===st?'':`<li>${esc(x)}</li>`).join('')}</ol>`)}
 const dayIdx=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
@@ -940,6 +979,9 @@ const TSB=[
 {id:'juw',t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',s:'سبحان الله وبحمده عدد خلقه…',n:3,e:'SubhanAllahi wa bihamdihi, adada khalqihi…',
  f:'قال النبي ﷺ لجويرية رضي الله عنها: «لقد قلتُ بعدكِ أربع كلمات، ثلاث مرات، لو وُزنت بما قلتِ منذ اليوم لوزنتهن: سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته»',src:'رواه مسلم',
  fe:'The Prophet ﷺ told Juwayriyah: “After leaving you I said four phrases three times. If they were weighed against all you have said since this morning, they would outweigh it.”',se:'Muslim'},
+{id:'ktm',t:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',n:3,e:'A‘udhu bi kalimatillahit-tammati min sharri ma khalaq',
+ f:'«من نزل منزلًا ثم قال: أعوذ بكلمات الله التامات من شر ما خلق، لم يضرّه شيء حتى يرتحل من منزله ذلك»',src:'رواه مسلم',
+ fe:'“Whoever stops at a place and says: I seek refuge in the perfect words of Allah from the evil of what He has created, nothing will harm him until he leaves that place.”',se:'Muslim'},
 {id:'dub',s:'تسبيح دبر الصلاة',e:'Tasbih after prayer (33, 33, 33, 1)',ph:[{t:'سُبْحَانَ اللَّهِ',n:33},{t:'الْحَمْدُ لِلَّهِ',n:33},{t:'اللَّهُ أَكْبَرُ',n:33},{t:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',n:1}],
  f:'«من سبّح الله في دبر كل صلاة ثلاثًا وثلاثين، وحمد الله ثلاثًا وثلاثين، وكبّر الله ثلاثًا وثلاثين، فتلك تسعة وتسعون، وقال تمام المائة: لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، غُفرت خطاياه وإن كانت مثل زبد البحر»',src:'رواه مسلم',
  fe:'“Whoever glorifies Allah 33 times after every prayer, praises Him 33 times and declares His greatness 33 times, that is 99, and completes the hundred with La ilaha illallah wahdahu la sharika lah…, his sins are forgiven even if they are like the foam of the sea.”',se:'Muslim'}];
@@ -957,6 +999,7 @@ function tsbDraw(){const T=S.tsb;tsbDay();const l=tsbList();let z=l.find(x=>x.id
  <p class="tsbt" lang="ar" dir="rtl">${esc(txt)}</p>${ph?`<p class="small tsbph">${EN?`Part ${pi+1} of ${ph.length}`:`الجزء ${arN(pi+1)} من ${arN(ph.length)}`}</p>`:''}
  ${tsbFace(c,tg,EN?`Count. ${c} of ${tg}`:`سبّح. ${c} من ${tg}`,R,C2,pc)}
  <div class="chips tsbsty" role="group" aria-label="${L('شكل السبحة','Tasbih style')}">${[['r',L('دائرة','Ring')],['b',L('سبحة','Beads')],['c',L('عدّاد','Counter')]].map(([k,n])=>`<button data-a="tsbst" data-v="${k}" aria-pressed="${(S.tsb.st||'r')===k}">${n}</button>`).join('')}</div>
+ <div class="chips tsbsty tsbcl" role="group" aria-label="${L('لون السبحة','Tasbih colour')}">${[['emr',L('زمردي','Emerald')],['amb',L('كهرماني','Amber')],['prl',L('لؤلؤي','Pearl')],['blu',L('أزرق','Blue')]].map(([k,n])=>`<button data-a="tsbcl" data-v="${k}" aria-pressed="${(TSBC[S.tsb.cl]?S.tsb.cl:'emr')===k}"><i class="tsbsw" style="background:radial-gradient(circle at 35% 30%,${TSBC[k][0]},${TSBC[k][1]} 55%,${TSBC[k][2]})"></i>${n}</button>`).join('')}</div>
  <div class="row2" style="margin-top:10px"><button class="fin" style="margin-top:0" data-a="tsbm" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="fin" style="margin-top:0" data-a="tsb0">${L('من الأول','Start over')}</button></div>
  ${ph?'':`<div class="chips" role="group" aria-label="${L('العدد','Count')}" style="justify-content:center;margin-top:12px">${[33,100,1000].map(k=>`<button data-a="tsbn" data-n="${k}" aria-pressed="${tsbN(z)===k}">${EN?k:arN(k)}</button>`).join('')}</div><div class="wr"><input type="number" inputmode="numeric" min="1" max="100000" data-k="tsbnin" placeholder="${L('أو اكتب عددًا آخر','Or type another count')}" aria-label="${L('العدد','Count')}"><button class="fin" style="margin-top:0" data-a="tsbnset">${L('تمام','OK')}</button></div>`}
  <p class="small tsbtot">${EN?`Today: ${T.tot[z.id]||0}`:`اليوم: ${arN(T.tot[z.id]||0)}`}${gl?(EN?` · counts toward “${esc(gN(gl))}”`:` · يُحسب في هدف «${esc(gN(gl))}»`):''}</p>
@@ -964,11 +1007,19 @@ function tsbDraw(){const T=S.tsb;tsbDay();const l=tsbList();let z=l.find(x=>x.id
  ${z.cu?`<button class="fin dan full" data-a="tsbdel" data-i="${z.id}">${L('حذف هذا الذكر','Delete this dhikr')}</button>`:''}`;
  const sb=document.getElementById('shb'),sc=shOpen&&sb.querySelector('.tsbb')?sb.scrollTop:null;
  openSheet(L('السبحة','Tasbih'),body);if(sc!=null)sb.scrollTop=sc}
-function tsbFace(c,tg,al,R,C2,pc){const st=S.tsb.st||'r';
- if(st==='b'){const N=33,k=c>0&&c%N===0?N:c%N,Rb=40;let bs='';for(let i=0;i<N;i++){const a=Math.PI/2+(i+1)*2*Math.PI/(N+1),x=(50+Rb*Math.cos(a)).toFixed(2),y=(50+Rb*Math.sin(a)).toFixed(2);bs+=`<circle cx="${x}" cy="${y}" r="3.5" class="${i<k?'bon':'boff'}${i===k-1?' bcur':''}"/>`}
-  return `<button class="tsbb tsbbd" data-a="tsbtap" aria-label="${esc(al)}"><svg viewBox="0 0 100 110" aria-hidden="true"><circle cx="50" cy="50" r="${Rb}" fill="none" stroke="var(--line)" stroke-width=".8"/>${bs}<path d="M50 96 L50 104 M47 104 L44 109 M50 104 L50 110 M53 104 L56 109" stroke="var(--gold,var(--ok))" stroke-width="1.4" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="91" rx="3.8" ry="5.6" fill="var(--gold,var(--ok))"/></svg><b>${c}</b><small>${L('من','of')} ${tg}</small></button>`}
- if(st==='c')return `<button class="tsbb tsbct" data-a="tsbtap" aria-label="${esc(al)}"><span class="tsblcd" dir="ltr">${String(c).padStart(4,'0')}</span><small>${L('من','of')} ${tg}</small><span class="tsbkey" aria-hidden="true"></span></button>`;
- return `<button class="tsbb" data-a="tsbtap" aria-label="${esc(al)}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--track)" stroke-width="5"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C2.toFixed(2)}" stroke-dashoffset="${(C2*(1-pc)).toFixed(2)}"/></svg><b>${c}</b><small>${L('من','of')} ${tg}</small></button>`}
+const TSBC={emr:['#c9f7df','#1c9a68','#06402a'],amb:['#ffe8b0','#d9891b','#6b3904'],prl:['#ffffff','#e6dfd1','#8e8677'],blu:['#d2e9ff','#2f6fd6','#0f285f']};
+const tsbCl=()=>TSBC[S.tsb.cl]||TSBC.emr;
+function tsbDefs(p){const [l,m,d]=tsbCl();return `<defs><radialGradient id="${p}b" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${l}"/><stop offset=".5" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient><radialGradient id="${p}o" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${l}" stop-opacity=".55"/><stop offset=".55" stop-color="${m}" stop-opacity=".22"/><stop offset="1" stop-color="${d}" stop-opacity=".38"/></radialGradient><linearGradient id="${p}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${l}"/><stop offset=".45" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>`}
+function tsbRing(p,R,C2,pc,w){const a=-Math.PI/2+2*Math.PI*pc,x=(50+R*Math.cos(a)).toFixed(2),y=(50+R*Math.sin(a)).toFixed(2);
+ return `<svg viewBox="0 0 100 100" aria-hidden="true" class="tsbrg">${tsbDefs(p)}<circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--track)" stroke-width="${w}"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="url(#${p}r)" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C2.toFixed(2)}" stroke-dashoffset="${(C2*(1-pc)).toFixed(2)}" transform="rotate(-90 50 50)"/><circle cx="${x}" cy="${y}" r="${(w*.85).toFixed(1)}" fill="url(#${p}b)" class="tsbdot"/></svg>`}
+function tsbCard(){if(S.set.tsbH)return '';const T=S.tsb;tsbDay();const l=tsbList(),z=l.find(x=>x.id===T.s)||l[0],ph=z.ph,pi=ph?Math.min(T.p[z.id]||0,ph.length-1):0,c=T.c[z.id]||0,tg=ph?ph[pi].n:tsbN(z),R=42,C2=2*Math.PI*R,pc=Math.min(1,c/tg);
+ let tot=0;for(const k in T.tot)tot+=+T.tot[k]||0;const nm=EN?(z.e||z.t):(z.s||z.t),nm2=nm.length>46?nm.slice(0,46)+'…':nm,fn=x=>EN?x:arN(x);
+ return `<div data-q="${esc(qn('السبحة تسبيح tasbih '+nm))}"><div class="hb tsbcd"><button class="tsbmini tsb3d" data-a="tsbo" aria-label="${esc(L('افتح السبحة','Open the tasbih')+'. '+nm+'. '+c+' / '+tg)}">${tsbRing('tc',R,C2,pc,8)}<b>${fn(c)}</b><small>${L('من','of')} ${fn(tg)}</small></button><div class="hx"><b>${L('السبحة','Tasbih')}</b><small class="tsbcn" lang="${z.cu?'':'ar'}" dir="auto">${esc(nm2)}</small><small>${EN?`Today: ${tot}`:`اليوم: ${arN(tot)} تسبيحة`}</small></div><button class="ed" data-a="tsbo">${L('سبّح','Count')}</button></div></div>`}
+function tsbFace(c,tg,al,R,C2,pc){const st=S.tsb.st||'r',[l,m,d]=tsbCl();
+ if(st==='b'){const N=33,k=c>0&&c%N===0?N:c%N,Rb=40;let bs='';for(let i=0;i<N;i++){const a=Math.PI/2+(i+1)*2*Math.PI/(N+1),x=(50+Rb*Math.cos(a)).toFixed(2),y=(50+Rb*Math.sin(a)).toFixed(2);bs+=`<circle cx="${x}" cy="${y}" r="${i===k-1?4.3:3.7}" fill="url(#ts${i<k?'b':'o'})" class="${i<k?'bon':'boff'}${i===k-1?' bcur':''}"/>`}
+  return `<button class="tsbb tsbbd" data-a="tsbtap" aria-label="${esc(al)}"><svg viewBox="0 0 100 110" aria-hidden="true">${tsbDefs('ts')}<circle cx="50" cy="50" r="${Rb}" fill="none" stroke="${d}" stroke-opacity=".45" stroke-width=".7"/>${bs}<path d="M50 96 L50 104 M47 104 L44 109 M50 104 L50 110 M53 104 L56 109" stroke="${m}" stroke-width="1.4" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="90.5" rx="4" ry="6" fill="url(#tsb)"/></svg><b>${c}</b><small>${L('من','of')} ${tg}</small></button>`}
+ if(st==='c')return `<button class="tsbb tsbct" data-a="tsbtap" aria-label="${esc(al)}" style="--k1:${l};--k2:${m};--k3:${d}"><span class="tsblcd" dir="ltr">${String(c).padStart(4,'0')}</span><small>${L('من','of')} ${tg}</small><span class="tsbkey" aria-hidden="true"></span></button>`;
+ return `<button class="tsbb tsb3d" data-a="tsbtap" aria-label="${esc(al)}">${tsbRing('ts',R,C2,pc,6)}<b>${c}</b><small>${L('من','of')} ${tg}</small></button>`}
 function tsbVib(end){const H=plug('Haptics');try{if(H){H.vibrate({duration:end?500:250});if(end)setTimeout(()=>{try{H.vibrate({duration:500})}catch(e){}},700);return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(end?[500,200,500]:[250])}catch(e){}}
 function tsbTap(){const T=S.tsb;tsbDay();const l=tsbList(),z=l.find(x=>x.id===T.s)||l[0];T.s=z.id;
  const ph=z.ph,pi=ph?Math.min(T.p[z.id]||0,ph.length-1):0,tg=ph?ph[pi].n:tsbN(z),c=(T.c[z.id]||0)+1;
@@ -1040,9 +1091,9 @@ function hdYear(){const T=now(),y=yr(),p=pctY(),el=Math.round((T-D(y,0,1))/864e5
 function bodyToday(){let out=rmSection();
  if(!S.goals.length)return out+`<div class="card"><h3>${L('لا توجد أهداف','No goals')}</h3><p class="small">${L('أضف أهدافك من تبويب الأهداف.','Add your goals from the Goals tab.')}</p><button class="fin pri" data-a="addsheet">${L('أضف هدفًا','Add a goal')}</button></div>`;
  out+=fltBar();
- for(const a of AR){if(FA&&a!==FA)continue;const gs=inA(a).filter(g=>g.f!=='y'&&g.f!=='k');if(!gs.length)continue;
+ for(const a of AR){if(FA&&a!==FA)continue;const gs=inA(a).filter(g=>g.f!=='y'&&g.f!=='k'),tc=a==='din'?tsbCard():'';if(!gs.length&&!tc)continue;
   const dueFirst=gs.slice().sort((x,y)=>(onDay(x,vd)?0:1)-(onDay(y,vd)?0:1));
-  out+=`<div class="fs"><h2 class="sec">${IC(a)}${AN[a]}</h2>${dueFirst.map(g=>fW_(g,goalCard(g))).join('')}</div>`}
+  out+=`<div class="fs"><h2 class="sec">${IC(a)}${AN[a]}</h2>${tc}${dueFirst.map(g=>fW_(g,goalCard(g))).join('')}</div>`}
  const ys=S.goals.filter(g=>g.f==='y'&&(!FA||g.a===FA));
  if(ys.length)out+=`<div class="fs"><h2 class="sec">${IC('ilm')}${L('أهداف السنة','Yearly goals')}</h2>`+ys.map(g=>fW_(g,ycCard(g))).join('')+'</div>';
  const ks=S.goals.filter(g=>g.f==='k'&&(!FA||g.a===FA));
@@ -1091,7 +1142,7 @@ function goalRow(g){const p=pctG(g);let meta;
  return `<div class="gl"><div class="gt"><span>${g.pr?'★ ':''}${esc(gN(g))}</span><b>${P(p)}</b></div>${bar(p)}<div class="gm"><span>${esc(meta)}</span><span class="gbt">${gEnded(g)?`<button class="ed" data-a="gach" data-g="${g.id}">${L('النتيجة','Result')}</button>`:''}<button class="ed mv" data-a="gup" data-g="${g.id}" aria-label="${L('تحريك لأعلى','Move up')}: ${esc(gN(g))}"${gi<=0?' disabled':''}>↑</button><button class="ed mv" data-a="gdn" data-g="${g.id}" aria-label="${L('تحريك لأسفل','Move down')}: ${esc(gN(g))}"${gi>=grp.length-1?' disabled':''}>↓</button><button class="ed" data-a="gdet" data-g="${g.id}" aria-label="${L('تفاصيل','Details of')} ${esc(gN(g))}">${L('التفاصيل','Details')}</button><button class="ed" data-a="edit" data-g="${g.id}" aria-label="${L('تعديل','Edit')} ${esc(gN(g))}">${L('تعديل','Edit')}</button></span></div>${g.f==='y'?`<div class="cr"><button data-a="yc" data-g="${g.id}" data-n="-1" aria-label="${L('إنقاص','Minus')}">−1</button><button class="cbig" data-a="${g.amt?'yaddp':'yc'}" data-g="${g.id}" data-n="1">${g.amt?L('أضف مبلغًا','Add amount'):'+1'}</button></div>`:''}</div>`}
 function bodyGoals(){let out=`<button class="fin pri full" data-a="addsheet" style="margin-top:14px">＋ ${L('إضافة هدف','Add a goal')}</button>`+fltBar();
  for(const a of AR){if(FA&&a!==FA)continue;const gs=inA(a),p=pctA(a);
-  out+=`<section class="area fs"><div class="ah"><h2>${IC(a)}<span>${esc(AN[a])}</span><button class="aed" data-a="area" data-ar="${a}" aria-label="${EN?`Edit the ${esc(AN[a])} area`:`تعديل مجال ${esc(AN[a])}`}"><svg viewBox="0 0 24 24"><path d="M15 4.5 19.5 9 8 20.5H3.5V16z"/></svg></button></h2><b>${P(p)}</b></div>${bar(p)}${gs.length?gs.map(g=>fW_(g,goalRow(g))).join(''):`<p class="small">${L('لا أهداف هنا بعد.','No goals here yet.')}</p>`}<button class="ed" data-a="addsheet" data-ar="${a}">＋ ${!BASE.includes(a)?L('أضف هدفًا هنا','Add a goal here'):EN?`Add a ${AN[a].toLowerCase()} goal`:`أضف هدفًا ${a==='mal'?'ماليًا':AN[a].replace(/ة$/,'ًا')}`}</button></section>`}
+  out+=`<section class="area fs"><div class="ah"><h2>${IC(a)}<span>${esc(AN[a])}</span><button class="aed" data-a="area" data-ar="${a}" aria-label="${EN?`Edit the ${esc(AN[a])} area`:`تعديل مجال ${esc(AN[a])}`}"><svg viewBox="0 0 24 24"><path d="M15 4.5 19.5 9 8 20.5H3.5V16z"/></svg></button></h2><b>${P(p)}</b></div>${bar(p)}${a==='din'?tsbCard():''}${gs.length?gs.map(g=>fW_(g,goalRow(g))).join(''):`<p class="small">${L('لا أهداف هنا بعد.','No goals here yet.')}</p>`}<button class="ed" data-a="addsheet" data-ar="${a}">＋ ${!BASE.includes(a)?L('أضف هدفًا هنا','Add a goal here'):EN?`Add a ${AN[a].toLowerCase()} goal`:`أضف هدفًا ${a==='mal'?'ماليًا':AN[a].replace(/ة$/,'ًا')}`}</button></section>`}
  if(!FA)out+=`<button class="fin full newa" data-a="area">＋ ${L('مجال جديد','New area')}</button><p class="small">${L('أضف مجالًا خاصًا بك مثل العمل أو السفر، واختر له أيقونة ولونًا. ويمكنك تغيير أيقونة أي مجال من زر القلم.','Add your own area, like work or travel, and pick its icon and colour. You can change any area’s icon with the pencil button.')}</p>`;
  return out}
 // progress of one goal between two dates (null when there is nothing to measure)
@@ -1157,7 +1208,7 @@ function setBars(eth){const dk=eth==='light'?'LIGHT':'DARK',col=eth==='light'?'#
 const THS=()=>[['auto',L('أخضر','Green'),'#0c4a40','#e6d5b0'],['light',L('فاتح','Light'),'#efe5cf','#0c4a40'],['dark',L('داكن','Dark'),'#0d1614','#58d0a0'],['ramadan',L('رمضان','Ramadan'),'#13234d','#e9d6a7']];
 function bodyMore(){const r=S.set.rem,th=S.set.theme,hadj=S.set.hadj||0;
  const lg=lang();return `<div class="card"><h3>اللغة · Language</h3><div class="chips"><button data-a="lang" data-v="ar" aria-pressed="${lg==='ar'}" lang="ar">العربية</button><button data-a="lang" data-v="en" aria-pressed="${lg==='en'}" lang="en">English</button></div></div>
- ${archCard()}<div class="card"><h3>${L('السبحة','Tasbih')}</h3><p class="small" style="margin:0 0 10px">${L('سبحة فيها أذكار مع فضل كل ذكر، وتقدر تغيّر العدد أو تضيف ذكرك.','A tasbih with azkar and the virtue of each one. You can change the count or add your own.')}</p><button class="fin full" data-a="tsbo">${L('افتح السبحة','Open the tasbih')}</button></div><div class="card"><h3>${L('الأكل الصحي','Healthy eating')}</h3><p class="small" style="margin:0 0 10px">${L('نصائح عامة تساعدك على أكل متوازن.','General tips for balanced eating.')}</p><button class="fin full" data-a="ftips">${L('اقرأ النصائح','Read the tips')}</button></div>
+ ${archCard()}<div class="card"><h3>${L('السبحة','Tasbih')}</h3><label class="sw"><span>${L('إظهار السبحة أول الأهداف الدينية','Show the tasbih first in religious goals')}</span><input type="checkbox" data-a="tsbvis"${S.set.tsbH?'':' checked'}></label>${S.set.tsbH?`<button class="fin full" data-a="tsbo">${L('افتح السبحة','Open the tasbih')}</button>`:''}</div><div class="card"><h3>${L('الأكل الصحي','Healthy eating')}</h3><p class="small" style="margin:0 0 10px">${L('اختر نظامك (متوازن، صيام متقطع، كيتو) وتابعه كهدف يومي، مع نصائح عامة للأكل.','Pick your plan (balanced, intermittent fasting, keto), track it as a daily goal, and read general eating tips.')}</p><button class="fin full" data-a="ftips">${L('اقرأ النصائح','Read the tips')}</button></div>
  <div class="card"><h3>${L('التذكير اليومي','Daily reminder')}</h3><label class="sw"><span>${L('ذكّرني بمتابعة أهدافي كل يوم','Remind me to check my goals every day')}</span><input type="checkbox" data-a="remon"${r.on?' checked':''}></label>
  <div class="fld"><span>${L('وقت التذكير','Reminder time')}</span><input type="time" data-a="remt" value="${pad(r.h)}:${pad(r.m)}"${r.on?'':' disabled'}></div>${isApp()?'':`<p class="small" style="margin:0">${L('التذكير يعمل في تطبيق الموبايل فقط.','Reminders work in the phone app only.')}</p>`}</div>
  <div class="card"><h3>${L('التهنئة','Celebration')}</h3><label class="sw"><span>${L('صوت تهنئة عند إكمال أهداف اليوم 100%','Play a sound when you finish 100% of the day')}</span><input type="checkbox" data-a="sndon"${S.set.snd===false?'':' checked'}></label></div>
@@ -1198,7 +1249,7 @@ function fromTpl(t){const g={id:newId(),tk:t.tk,a:t.a,n:tN(t),f:t.f,c:key(now())
 
 // ---------- sheets (add / edit) ----------
 let shOpen=false,ed=null,addArea=null;
-function openSheet(title,html){const b=document.getElementById('shb');b.innerHTML=`<div class="shh"><h2>${esc(title)}</h2><button class="x" data-a="shx" aria-label="${L('إغلاق','Close')}">✕</button></div>${html}`;document.getElementById('sh').hidden=false;shOpen=true}
+function openSheet(title,html){const b=document.getElementById('shb'),CS=shOpen?chipsSave():null;b.innerHTML=`<div class="shh"><h2>${esc(title)}</h2><button class="x" data-a="shx" aria-label="${L('إغلاق','Close')}">✕</button></div>${html}`;document.getElementById('sh').hidden=false;shOpen=true;chipsCenter(CS)}
 function closeSheet(){document.getElementById('sh').hidden=true;shOpen=false;ed=null}
 function addSheet(area){addArea=area||null;const list=AR.filter(a=>!area||a===area).map(a=>{const ts=TPL.filter(t=>t.a===a&&!S.goals.some(g=>g.tk===t.tk));
   return ts.length?`<div class="sec">${IC(a)}${AN[a]}</div>${ts.map(t=>`<div class="addrow"><div class="hx"><b>${esc(tN(t))}</b><small data-dsc="${t.tk}">${esc(tplDesc(tvT(t)))}</small></div>${stp(t)}<button class="addbtn" data-a="addt" data-t="${t.tk}">${L('أضف','Add')}</button></div>`).join('')}`:''}).join('');
@@ -1284,7 +1335,10 @@ function setCount(g,n){const before=dayScore(vd),cur=val(vd,g),nv=Math.max(0,Mat
  put(vd,g.id,nv);const hit=cur<tgt(g)&&nv>=tgt(g);buzz(hit);if(hit)justG=g.id;render();if(hit)afterGoal(g,true,before)}
 
 // ---------- render ----------
-function render(){
+function chipsSave(){const m=[];try{document.querySelectorAll('.chips').forEach(c=>m.push(c.scrollLeft||0))}catch(e){}return m}
+function chipsCenter(prev){try{document.querySelectorAll('.chips').forEach((c,i)=>{if(!(c.scrollWidth>c.clientWidth+2))return;if(prev&&prev[i]!=null)c.scrollLeft=prev[i];const b=c.querySelector('[aria-pressed="true"]');if(!b)return;
+ const cr=c.getBoundingClientRect(),br=b.getBoundingClientRect(),inv=br.left>=cr.left+8&&br.right<=cr.right-8,dx=(br.left+br.width/2)-(cr.left+cr.width/2);if(!inv||prev==null)c.scrollBy({left:dx,behavior:prev&&!RMO()?'smooth':'auto'})})}catch(e){}}
+function render(){const CS=chipsSave();
  applyLang();syncAreas();const root=document.documentElement,eth=effTheme();if(eth==='auto')root.removeAttribute('data-theme');else root.dataset.theme=eth;applyLook(root,eth);setBars(eth);
  if(!S.onb){onbRender();return}
  document.body.classList.remove('onb');document.getElementById('hdr').hidden=false;
@@ -1296,6 +1350,7 @@ function render(){
  zUpd();applyQ();
  try{const bd=document.body;bd.classList.toggle('enter',enterNext);clearTimeout(window.__enT);if(enterNext)window.__enT=setTimeout(()=>bd.classList.remove('enter'),1200);animRing(enterNext);enterNext=false;
   if(justG){const x=document.querySelector(`#mn [data-g="${CSS.escape(justG)}"]`),c=x&&x.closest('.hb');if(c)c.classList.add('jst')}justG=null}catch(e){}
+ chipsCenter(CS);
  if(ak){const el=document.querySelector(`[data-k="${CSS.escape(ak)}"]`);if(el){el.focus({preventScroll:true});if(ak==='fq'){try{const n=el.value.length;el.setSelectionRange(n,n)}catch(e){}}}}}
 function animRing(fresh){if(RMO())return;const c=document.querySelector('#hd .ring circle.p'),b=document.querySelector('#hd .ring .c b');if(!c||!b||!c.style)return;
  const C=2*Math.PI*52,to=+c.getAttribute('stroke-dashoffset'),from=fresh||!(tab in ringMem)?C:ringMem[tab];ringMem[tab]=to;if(Math.abs(from-to)<.5)return;
@@ -1400,7 +1455,11 @@ document.addEventListener('click',e=>{
    S.areas=S.areas.filter(z=>z.k!==k);S.goals=S.goals.filter(g=>g.a!==k);if(FA===k)FA='';save();closeSheet();aEd=null;render();toast(L('تم حذف المجال','Area deleted'))});return}
  if(a==='addt'){const t=TM[b.dataset.t];if(!t||S.goals.some(g=>g.tk===t.tk))return;if(t.f==='k'){const g=fromTpl(t);g.id=null;addArea=t.a;ed=g;drawEdit();return}S.goals.push(fromTpl(t));if(t.f==='s'&&STP.av&&!STP.gr)setTimeout(stReq,300);save();if(shOpen)addSheet(addArea);render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`);return}
  if(a==='ftips'){tipSheetK('f');return}
+ if(a==='dietp'){const d=dietCfg();if(DIETS[b.dataset.v])d.p=b.dataset.v;save();tipSheetK('f');return}
+ if(a==='dietw'){const d=dietCfg(),w=+b.dataset.v;if([12,14,16,18,20].includes(w))d.w=w;save();tipSheetK('f');return}
+ if(a==='dietg'){const d=dietCfg(),t=TM[DIETS[d.p][2]];if(t&&!S.goals.some(g=>g.tk===t.tk)){S.goals.push(fromTpl(t));save();render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`)}tipSheetK('f');return}
  if(a==='tsbo'){TSBNEW=false;if(b.dataset.i)S.tsb.s=b.dataset.i;tsbDraw();return}
+ if(a==='tsbcl'){S.tsb.cl=TSBC[b.dataset.v]?b.dataset.v:'emr';save();tsbDraw();render();return}
  if(a==='tsbst'){S.tsb.st=['r','b','c'].includes(b.dataset.v)?b.dataset.v:'r';save();tsbDraw();return}
  if(a==='tsbs'){S.tsb.s=b.dataset.i;save();tsbDraw();return}
  if(a==='tsbtap'){tsbTap();return}
@@ -1501,6 +1560,8 @@ document.addEventListener('change',e=>{const i=e.target;
  if(i.dataset.a==='trs'){TRS=i.value||'';render();return}
  if(i.dataset.a==='amoled'){S.set.amoled=i.checked;save();lastBars='x';render();return}
  if(i.dataset.a==='rmauto'){S.set.rmAuto=i.checked;if(i.checked)delete S.set.rmSkip;save();render();return}
+ if(i.dataset.a==='diets'){const v=i.value||'';if(/^\d\d:\d\d$/.test(v)){dietCfg().s=v;save();tipSheetK('f')}return}
+ if(i.dataset.a==='tsbvis'){if(i.checked)delete S.set.tsbH;else S.set.tsbH=1;save();render();return}
  if(i.dataset.a==='sndon'){S.set.snd=i.checked;save();if(i.checked)chime();return}
  if(i.dataset.a==='remon'){S.set.rem.on=i.checked;save();render();syncRem(true);return}
  if(i.dataset.a==='remt'){const p=(i.value||'').split(':');const h=+p[0],m=+p[1];if(h>=0&&h<24&&m>=0&&m<60){S.set.rem.h=h;S.set.rem.m=m;save();syncRem(true)}return}
