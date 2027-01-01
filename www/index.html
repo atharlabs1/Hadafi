@@ -366,6 +366,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
 .kfc{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 18%,var(--card)),var(--card));align-items:flex-start}
 .kfc .kfi{flex:none;margin-top:2px}.kfc .hx small{display:block;margin-top:2px}.kfb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.kfb .fin{margin:0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 a.fin{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;box-sizing:border-box}a.fin.pri{color:var(--onok)}
+#mn [data-gid]{-webkit-touch-callout:none}.tdrg{position:relative;z-index:3;transform:scale(1.02);filter:drop-shadow(0 8px 16px rgba(0,0,0,.22));transition:transform .12s}.tdrg .hb{border-color:var(--ok)}
 </style>
 </head>
 <body>
@@ -386,7 +387,7 @@ a.fin{display:flex;align-items:center;justify-content:center;text-decoration:non
 <script>
 {
 'use strict';
-const VER='1.0.25';
+const VER='1.0.26';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -699,7 +700,23 @@ function applyQ(){const r=document.getElementById('mn');if(!r||!r.querySelectorA
  r.querySelectorAll('[data-q]').forEach(el=>{const m=!q||el.dataset.q.includes(q);el.hidden=!m;if(m)any=true});
  r.querySelectorAll('.fs').forEach(x=>{x.hidden=!!q&&!x.querySelector('[data-q]:not([hidden])')});
  const nr=r.querySelector('.fnr');if(nr)nr.hidden=!q||any}
-const fW_=(g,h)=>`<div data-q="${esc(gQ(g))}">${h}</div>`;
+const fW_=(g,h)=>`<div data-q="${esc(gQ(g))}" data-gid="${g.id}">${h}</div>`;
+// long-press and drag to reorder goals on Today
+let TDR=null,TDRskip=0;
+function tdReorder(ids){const sl=ids.map(id=>S.goals.findIndex(g=>g.id===id)).filter(i=>i>=0).sort((a,b)=>a-b);if(sl.length!==ids.length)return false;const gs=ids.map(id=>S.goals.find(g=>g.id===id)),before=S.goals.map(g=>g.id).join('|');sl.forEach((ix,k)=>{S.goals[ix]=gs[k]});return S.goals.map(g=>g.id).join('|')!==before}
+function tdAt(y){const {w,box}=TDR;let bef=null;for(const r of box.querySelectorAll(':scope>[data-gid]')){if(r===w)continue;const b=r.getBoundingClientRect();if(y<b.top+b.height/2){bef=r;break}}
+ if(bef){if(w.nextElementSibling!==bef)box.insertBefore(w,bef)}else{const l=box.querySelectorAll(':scope>[data-gid]'),last=l[l.length-1];if(last&&last!==w)box.insertBefore(w,last.nextSibling)}
+ if(y<90)window.scrollBy(0,-14);else if(y>innerHeight-110)window.scrollBy(0,14)}
+function tdEnd(e){if(!TDR||(e&&e.pointerId!=null&&e.pointerId!==TDR.pid))return;clearTimeout(TDR.tm);const t=TDR;TDR=null;if(!t.on)return;
+ t.w.classList.remove('tdrg');document.body.classList.remove('dragging');TDRskip=Date.now();const ids=[...t.box.querySelectorAll(':scope>[data-gid]')].map(x=>x.dataset.gid);if(tdReorder(ids)){save();buzz(false)}render()}
+document.addEventListener('pointerdown',e=>{if(tab!=='today'||TDR||shOpen||(e.button!=null&&e.button>0))return;const w=e.target&&e.target.closest&&e.target.closest('#mn [data-gid]');if(!w||e.target.closest('input,textarea,select'))return;
+ const box=w.parentNode;if(!box||box.querySelectorAll(':scope>[data-gid]').length<2)return;
+ TDR={w,box,pid:e.pointerId,x:e.clientX,y:e.clientY,on:false};TDR.tm=setTimeout(()=>{if(!TDR)return;TDR.on=true;w.classList.add('tdrg');document.body.classList.add('dragging');buzz(true)},450)});
+document.addEventListener('pointermove',e=>{if(!TDR||e.pointerId!==TDR.pid)return;if(!TDR.on){if(Math.abs(e.clientX-TDR.x)>10||Math.abs(e.clientY-TDR.y)>10){clearTimeout(TDR.tm);TDR=null}return}e.preventDefault();tdAt(e.clientY)},{passive:false});
+document.addEventListener('touchmove',e=>{if(TDR&&TDR.on)e.preventDefault()},{passive:false});
+document.addEventListener('pointerup',tdEnd);document.addEventListener('pointercancel',e=>{if(TDR&&!TDR.on){clearTimeout(TDR.tm);TDR=null;return}tdEnd(e)});
+document.addEventListener('contextmenu',e=>{if(TDR)e.preventDefault()});
+document.addEventListener('click',e=>{if(Date.now()-TDRskip<400){e.stopPropagation();e.preventDefault()}},true);
 // week strip on Today
 function wkStrip(T,MIN){const e0=add(vd,3),s0=add(e0>T?T:e0,-6),WS=EN?WS_EN:WS_AR;let h=`<div class="wk" role="group" aria-label="${L('أيام الأسبوع','Days of the week')}">`;
  for(let i=0;i<7;i++){const d=add(s0,i),td=same(d,T),fut=d>T&&!td,dis=fut||d<MIN,sc=fut?null:dayScore(d),sel=same(d,vd);
@@ -1111,7 +1128,7 @@ function bodyToday(){let out=rmSection()+kahfCard();
  if(ys.length)out+=`<div class="fs"><h2 class="sec">${IC('ilm')}${L('أهداف السنة','Yearly goals')}</h2>`+ys.map(g=>fW_(g,ycCard(g))).join('')+'</div>';
  const ks=TF?[]:S.goals.filter(g=>g.f==='k'&&(!FA||g.a===FA));
  if(ks.length)out+=`<div class="fs"><h2 class="sec">${IC('sih')}${L('الوزن','Weight')}</h2>`+ks.map(g=>fW_(g,wCard(g))).join('')+'</div>';
- out+=`<p class="small">${L('اضغط أي يوم في شريط الأسبوع أو استخدم الأسهم لتسجيل يوم سابق. الأسبوع يبدأ يوم السبت.','Tap a day in the week strip, or use the arrows, to log an earlier day. Weeks start on Saturday.')}</p>`;
+ out+=`<p class="small">${L('اضغط أي يوم في شريط الأسبوع أو استخدم الأسهم لتسجيل يوم سابق. الأسبوع يبدأ يوم السبت. ولتغيير ترتيب أهدافك، اضغط مطولًا على أي هدف واسحبه لمكانه.','Tap a day in the week strip, or use the arrows, to log an earlier day. Weeks start on Saturday. To reorder your goals, press and hold a goal, then drag it into place.')}</p>`;
  return out}
 const isBook=g=>g.f==='y'&&!g.amt&&(g.tk==='books'||/كتاب|كتب|book/i.test((g.u||'')+' '+(g.ue||'')));
 const bkYr=b=>String(b.y||(b.d||'').slice(0,4));
