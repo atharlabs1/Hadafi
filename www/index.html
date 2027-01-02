@@ -390,7 +390,7 @@ a.fin{display:flex;align-items:center;justify-content:center;text-decoration:non
 <script>
 {
 'use strict';
-const VER='1.0.31';
+const VER='1.0.32';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -507,7 +507,7 @@ const TM=Object.fromEntries(TPL.map(t=>[t.tk,t]));
 // names of goals made from a template follow the app language unless the user renamed them
 const tN=t=>EN?t.e:t.n;
 const tU=t=>t.u==null?t.u:(EN&&t.ue!=null?t.ue:t.u);
-const PARN={m:['بر الوالدة (اتصال أو زيارة)','Honour your mother (call or visit)'],f:['بر الوالد (اتصال أو زيارة)','Honour your father (call or visit)'],n:['بر الوالدين (دعاء وصدقة)','Honour parents (prayer and charity)']};
+const PARN={m:['بر الوالدة (اتصال أو زيارة)','Honour your mother (call or visit)'],f:['بر الوالد (اتصال أو زيارة)','Honour your father (call or visit)'],n:['بر الوالدين (دعاء وصدقة)','Honour parents (prayer and charity)'],x:['بر الوالدين','Honour your parents']};
 const gN=g=>{const t=g&&g.tk&&TM[g.tk];if(t&&(g.n===t.n||g.n===t.e)){const q=g.tk==='parents'&&PARN[S.set&&S.set.par];return q?(EN?q[1]:q[0]):tN(t)}return g?g.n:''};
 const plU=(u,n)=>{if(!EN||!u||n===1||/[sz]$/i.test(u)||/\s/.test(u))return u;if(/[^aeiou]y$/i.test(u))return u.slice(0,-1)+'ies';if(/(x|ch|sh)$/i.test(u))return u+'es';return u+'s'};
 const gU=g=>{const t=g&&g.tk&&TM[g.tk];return t&&t.u!=null&&(g.u===t.u||g.u===t.ue)?tU(t):(g?g.u:'')};
