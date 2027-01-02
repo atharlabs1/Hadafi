@@ -369,6 +369,7 @@ a.fin{display:flex;align-items:center;justify-content:center;text-decoration:non
 #mn [data-gid]{-webkit-touch-callout:none}.tdrg{position:relative;z-index:3;transform:scale(1.02);filter:drop-shadow(0 8px 16px rgba(0,0,0,.22));transition:transform .12s}.tdrg .hb{border-color:var(--ok)}
 .fst{margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.fst.on{border-color:var(--ok)}.fsh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.fsh b{font-size:1.5em;font-variant-numeric:tabular-nums}.fsb{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px 0}.fsb i{display:block;height:100%;background:var(--ok);border-radius:8px;transition:width .4s}.fsr{display:flex;flex-wrap:wrap;gap:6px}.fst p.small{margin:4px 0}
 .parc .hx{width:100%}.parq{margin:8px 0 2px;flex-wrap:wrap}.parh{margin:8px 0 0;font-size:.95em;line-height:1.8}.parh small{display:block;opacity:.75}
+.fsd{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.fsd span{flex:1}.fsd button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:inherit;font-size:1.2em}.fsd button:disabled{opacity:.35}.fsd b{min-width:64px;text-align:center}.fsi{margin:6px 0}
 </style>
 </head>
 <body>
@@ -389,7 +390,7 @@ a.fin{display:flex;align-items:center;justify-content:center;text-decoration:non
 <script>
 {
 'use strict';
-const VER='1.0.28';
+const VER='1.0.29';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -935,7 +936,7 @@ function tipSheet(g){tipSheetK(tipKind(g))}
 const DIETS={bal:[L('متوازن','Balanced'),L('أكل متنوع من كل الأصناف بكميات معتدلة. النصائح تحت مكتوبة على هذا الأساس.','Varied food from every group in moderate amounts. The tips below are written for this.'),'food'],
  if:[L('الصيام المتقطع','Intermittent fasting'),L('تأكل في ساعات محددة من اليوم وتصوم باقيه. مثلًا ١٦:٨ يعني ١٦ ساعة صيام و٨ ساعات أكل.','You eat during set hours of the day and fast the rest. For example 16:8 means 16 hours of fasting and 8 hours of eating.'),'dif'],
  keto:[L('الكيتو','Keto'),L('نظام قليل جدًا في النشويات والسكريات، وأغلب طاقته من الدهون مع كمية معتدلة من البروتين.','A plan very low in starch and sugar, with most energy from fat and a moderate amount of protein.'),'keto']};
-function dietCfg(){const d=S.set.diet&&typeof S.set.diet==='object'?S.set.diet:(S.set.diet={});if(!DIETS[d.p])d.p='bal';if(![12,14,16,18,20].includes(d.w))d.w=16;if(!/^\d\d:\d\d$/.test(d.s||''))d.s='12:00';if(d.fs!=null&&!(typeof d.fs==='number'&&d.fs>0&&d.fs<=Date.now()+6e4))delete d.fs;return d}
+function dietCfg(){const d=S.set.diet&&typeof S.set.diet==='object'?S.set.diet:(S.set.diet={});if(!DIETS[d.p])d.p='bal';if(!(Number.isInteger(d.w)&&d.w>=8&&d.w<=23))d.w=16;if(!/^\d\d:\d\d$/.test(d.s||''))d.s='12:00';if(d.fs!=null&&!(typeof d.fs==='number'&&d.fs>0&&d.fs<=Date.now()+6e4))delete d.fs;return d}
 const hm12=(h,m)=>EN?`${(h%12)||12}:${pad(m)} ${h<12?'AM':'PM'}`:`${arN((h%12)||12)}:${arN(pad(m))} ${h<12?'ص':'م'}`;
 // ---------- intermittent fasting timer on Today ----------
 const FH=3600000;
@@ -943,15 +944,20 @@ const hmD=ms=>{const t=Math.max(0,Math.floor(ms/60000)),h=Math.floor(t/60),m=t%6
 const clk=ms=>{const x=new Date(ms);return hm12(x.getHours(),x.getMinutes())};
 const hrsTxt=ms=>{const t=Math.max(0,Math.round(ms/60000)),h=Math.floor(t/60),m=t%60;return EN?`${nu(h,'hour')}${m?` ${nu(m,'minute')}`:''}`:`${arN(h)} ساعة${m?` و${arN(m)} دقيقة`:''}`};
 function fastPlan(){const d=dietCfg(),[h,m]=d.s.split(':').map(Number),e=new Date();e.setHours((h+24-d.w)%24,m,0,0);if(e.getTime()>Date.now())e.setDate(e.getDate()-1);return e.getTime()}
+const p2=n=>String(n).padStart(2,'0');
+const hhmm=ms=>{const x=new Date(ms);return `${p2(x.getHours())}:${p2(x.getMinutes())}`};
+function fastDur(sh){const d=dietCfg();return `<div class="fsd"><span>${L('مدة الصيام','Fasting length')}</span><button data-a="fdur" data-n="-1"${sh?' data-s="1"':''} aria-label="${L('ساعة أقل','One hour less')}"${d.w<=8?' disabled':''}>−</button><b>${EN?nu(d.w,'hour'):`${d.w} ساعة`}</b><button data-a="fdur" data-n="1"${sh?' data-s="1"':''} aria-label="${L('ساعة أكثر','One hour more')}"${d.w>=23?' disabled':''}>+</button></div>`}
 function fastHtml(g){const d=dietCfg(),W=d.w*FH,id=g.id;
  if(d.fs){const el=Date.now()-d.fs,ok=el>=W;
   return `<div class="fst${ok?' on':''}" data-fst="${id}" role="timer" aria-live="off"><div class="fsh"><span>${EN?`Fasting since ${clk(d.fs)}`:`صايم من ${clk(d.fs)}`}</span><b data-fsv>${hmD(el)}</b></div>
   <div class="fsb"><i data-fsp style="width:${Math.round(Math.min(1,el/W)*100)}%"></i></div>
   <p class="small" data-fsm>${ok?(EN?`✓ You reached your ${d.w}-hour goal.`:`✓ وصلت لهدفك ${arN(d.w)} ساعة.`):(EN?`Goal: ${d.w} hours, reached at ${clk(d.fs+W)}`:`الهدف ${arN(d.w)} ساعة، وتوصله الساعة ${clk(d.fs+W)}`)}</p>
-  <button class="azo" data-a="fend" data-g="${id}">${L('أنهيت الصيام','I broke my fast')}</button></div>`}
+  ${fastDur()}<label class="fld fsi"><span>${L('وقت بداية الصيام','Fast started at')}</span><input type="time" data-a="fstt" value="${hhmm(d.fs)}"></label>
+  <div class="fsr"><button class="azo" data-a="fend" data-g="${id}">${L('أنهيت الصيام','I broke my fast')}</button><button class="azo" data-a="fre" data-g="${id}">${L('أكلت، ابدأ من جديد','I ate, start again')}</button></div></div>`}
  const pl=fastPlan(),lf=d.lf&&d.lf.ms>0?d.lf:null,near=Date.now()-pl<10*60000||Date.now()-pl>d.w*FH;
  return `<div class="fst" data-fst="${id}">${lf?`<p class="small">${EN?`Last fast: ${hrsTxt(lf.ms)}`:`آخر صيام: ${hrsTxt(lf.ms)}`}</p>`:''}
  <div class="fsr"><button class="azo" data-a="fgo" data-v="now" data-g="${id}">${L('ابدأ الصيام الآن','Start fasting now')}</button>${near?'':`<button class="azo" data-a="fgo" data-v="plan" data-g="${id}">${EN?`I started at ${clk(pl)}`:`بدأت الساعة ${clk(pl)}`}</button>`}</div>
+ <label class="fld fsi"><span>${L('أو اختر وقت البداية','Or pick when you started')}</span><input type="time" data-a="fstt" value=""></label>${fastDur()}
  <p class="small">${EN?`Your goal is ${d.w} hours. I count them for you and tick the goal when you reach it.`:`هدفك ${arN(d.w)} ساعة. هعدّها لك وأسجّل الهدف لما توصل.`}</p></div>`}
 async function fastNote(on){const LN=plug('LocalNotifications');if(!LN)return;try{await LN.cancel({notifications:[{id:78}]})}catch(e){}
  const d=dietCfg();if(!on||!d.fs)return;const at=d.fs+d.w*FH;if(at<=Date.now())return;
@@ -968,7 +974,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(fastTick,2000);
 function dietHtml(){const d=dietCfg(),P2=DIETS[d.p],tk=P2[2],has=S.goals.some(g=>g.tk===tk),t=TM[tk];let x='';
  if(d.p==='if'){const [h,m]=d.s.split(':').map(Number),eh=(h+24-d.w)%24;x=`<div class="chips" role="group" aria-label="${L('ساعات الصيام','Fasting hours')}" style="margin-top:8px">${[12,14,16,18,20].map(w=>`<button data-a="dietw" data-v="${w}" aria-pressed="${d.w===w}">${EN?`${w}:${24-w}`:`${arN(w)}:${arN(24-w)}`}</button>`).join('')}</div>
-  <div class="fld"><span>${L('أول وجبة الساعة','First meal at')}</span><input type="time" data-a="diets" value="${d.s}"></div><p class="small dietw">${EN?`You eat from ${hm12(h,m)} to ${hm12((h+24-d.w)%24,m)}, then fast until ${hm12(h,m)} the next day.`:`تأكل من ${hm12(h,m)} إلى ${hm12(eh,m)}، ثم تصوم حتى ${hm12(h,m)} اليوم التالي.`}</p>`}
+  ${fastDur(1)}<div class="fld"><span>${L('أول وجبة الساعة','First meal at')}</span><input type="time" data-a="diets" value="${d.s}"></div><p class="small dietw">${EN?`You eat from ${hm12(h,m)} to ${hm12((h+24-d.w)%24,m)}, then fast until ${hm12(h,m)} the next day.`:`تأكل من ${hm12(h,m)} إلى ${hm12(eh,m)}، ثم تصوم حتى ${hm12(h,m)} اليوم التالي.`}</p>`}
  return `<div class="diet"><b>${L('نظامك الغذائي','Your eating plan')}</b><div class="chips" role="group" aria-label="${L('نظامك الغذائي','Your eating plan')}">${Object.keys(DIETS).map(k=>`<button data-a="dietp" data-v="${k}" aria-pressed="${d.p===k}">${DIETS[k][0]}</button>`).join('')}</div>
  <p class="small" style="margin:8px 0 0">${P2[1]}</p>${x}
  ${has?`<p class="small dieth">✓ ${EN?`“${esc(tN(t))}” is in your daily goals.`:`«${esc(tN(t))}» موجود في أهدافك اليومية.`}</p>`:`<button class="fin full" data-a="dietg">${EN?`Add “${esc(tN(t))}” to my daily goals`:`أضف «${esc(tN(t))}» لأهدافي اليومية`}</button>`}
@@ -1544,7 +1550,7 @@ document.addEventListener('click',e=>{
  if(a==='kfadd'){const t=TM.kahf;if(t&&!S.goals.some(isKahf)){S.goals.push(fromTpl(t));save();render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`)}return}
  if(a==='tf'){TF=['r','d'].includes(b.dataset.v)?b.dataset.v:'';render();return}
  if(a==='dietp'){const d=dietCfg();if(DIETS[b.dataset.v])d.p=b.dataset.v;save();tipSheetK('f');return}
- if(a==='dietw'){const d=dietCfg(),w=+b.dataset.v;if([12,14,16,18,20].includes(w))d.w=w;save();tipSheetK('f');return}
+ if(a==='dietw'){const d=dietCfg(),w=+b.dataset.v;if(Number.isInteger(w)&&w>=8&&w<=23)d.w=w;save();tipSheetK('f');return}
  if(a==='dietg'){const d=dietCfg(),t=TM[DIETS[d.p][2]];if(t&&!S.goals.some(g=>g.tk===t.tk)){S.goals.push(fromTpl(t));save();render();toast(EN?`Added “${tN(t)}”`:`أضفت «${tN(t)}»`)}tipSheetK('f');return}
  if(a==='tsbo'){TSBNEW=false;if(b.dataset.i)S.tsb.s=b.dataset.i;tsbDraw();return}
  if(a==='tsbcl'){S.tsb.cl=TSBC[b.dataset.v]?b.dataset.v:'emr';save();tsbDraw();render();return}
@@ -1607,6 +1613,8 @@ document.addEventListener('click',e=>{
  if(a==='ndate'){const w=document.getElementById('ndw'),i=document.querySelector('[data-k="ndin"]');if(!w||!i)return;if(w.hidden){w.hidden=false;b.textContent=L('حفظ التاريخ','Save date');try{i.focus()}catch(e){}return}
   const v=i.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v<=key(now())){toast(L('اختر تاريخًا بعد اليوم','Pick a date after today'));return}g.e=v;delete g.es;save();closeSheet();render();toast(EN?`New end date: ${fmtE(v)}`:`تاريخ النهاية الجديد: ${fmtE(v)}`);return}
  if(a==='garch'){S.goals=S.goals.filter(x=>x!==g);g.ad=key(now());g.es=g.e;S.arch.push(g);save();closeSheet();render();pushWidget();toast(L('نقلت الهدف للأرشيف، وتجده في الإعدادات','Moved to the archive. You can find it in Settings'));return}
+ if(a==='fdur'){const d=dietCfg(),w=Math.max(8,Math.min(23,d.w+(+b.dataset.n||0)));if(w===d.w)return;d.w=w;if(d.fs&&d.hit===d.fs&&Date.now()-d.fs<w*FH)delete d.hit;save();fastNote(true);if(b.dataset.s)tipSheetK('f');else if(!fastHit())render();else render();return}
+ if(a==='fre'){const d=dietCfg();if(d.fs){d.lf={ms:Date.now()-d.fs,d:key(now())}}d.fs=Date.now();delete d.hit;save();fastNote(true);buzz(false);render();toast(EN?`Fasting started again. Goal: ${d.w} hours`:`بدأ الصيام من جديد. الهدف ${d.w} ساعة`);return}
  if(a==='fgo'){const d=dietCfg();d.fs=b.dataset.v==='plan'?fastPlan():Date.now();delete d.hit;save();buzz(false);render();fastNote(true);if(!fastHit())toast(EN?`Fasting started. Goal: ${d.w} hours`:`بدأ الصيام. الهدف ${arN(d.w)} ساعة`);else render();return}
  if(a==='fend'){const d=dietCfg();if(!d.fs)return;const el=Date.now()-d.fs;fastHit();d.lf={ms:el,d:key(now())};delete d.fs;delete d.hit;save();fastNote(false);render();toast(EN?`You fasted ${hrsTxt(el)}`:`صمت ${hrsTxt(el)}`);return}
  if(a==='kfy'){closeSheet();vd=now();if(!done(vd,g)){const bf=dayScore(vd);put(vd,g.id,1);buzz(true);justG=g.id;render();afterGoal(g,true,bf)}return}
@@ -1650,6 +1658,7 @@ document.addEventListener('change',e=>{const i=e.target;
  if(i.dataset.a==='trs'){TRS=i.value||'';render();return}
  if(i.dataset.a==='amoled'){S.set.amoled=i.checked;save();lastBars='x';render();return}
  if(i.dataset.a==='rmauto'){S.set.rmAuto=i.checked;if(i.checked)delete S.set.rmSkip;save();render();return}
+ if(i.dataset.a==='fstt'){const v=i.value||'';if(!/^\d\d:\d\d$/.test(v))return;const [h,m]=v.split(':').map(Number),x=new Date();x.setHours(h,m,0,0);if(x.getTime()>Date.now()+6e4)x.setDate(x.getDate()-1);const d=dietCfg(),was=!!d.fs;d.fs=x.getTime();delete d.hit;save();fastNote(true);if(!fastHit())toast(EN?`Fast start set to ${clk(d.fs)}`:`وقت بداية الصيام: ${clk(d.fs)}`);render();return}
  if(i.dataset.a==='diets'){const v=i.value||'';if(/^\d\d:\d\d$/.test(v)){dietCfg().s=v;save();tipSheetK('f')}return}
  if(i.dataset.a==='paroff'){if(i.checked)delete S.set.parOff;else S.set.parOff=1;save();render();return}
  if(i.dataset.a==='parn'){S.set.parN=i.checked;save();parNote();return}
