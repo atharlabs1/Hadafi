@@ -390,7 +390,7 @@ a.fin{display:flex;align-items:center;justify-content:center;text-decoration:non
 <script>
 {
 'use strict';
-const VER='1.0.29';
+const VER='1.0.30';
 // ---------- dates ----------
 const pad=n=>String(n).padStart(2,'0');
 const D=(y,m,d)=>new Date(y,m,d,12);
@@ -1058,7 +1058,7 @@ function tsbDraw(){const T=S.tsb;tsbDay();const l=tsbList();let z=l.find(x=>x.id
  ${tsbFace(c,tg,EN?`Count. ${c} of ${tg}`:`سبّح. ${c} من ${tg}`,R,C2,pc)}
  <div class="chips tsbsty" role="group" aria-label="${L('شكل السبحة','Tasbih style')}">${[['r',L('دائرة','Ring')],['b',L('سبحة','Beads')],['c',L('عدّاد','Counter')]].map(([k,n])=>`<button data-a="tsbst" data-v="${k}" aria-pressed="${(S.tsb.st||'r')===k}">${n}</button>`).join('')}</div>
  <div class="chips tsbsty tsbcl" role="group" aria-label="${L('لون السبحة','Tasbih colour')}">${[['emr',L('زمردي','Emerald')],['amb',L('كهرماني','Amber')],['prl',L('لؤلؤي','Pearl')],['blu',L('أزرق','Blue')]].map(([k,n])=>`<button data-a="tsbcl" data-v="${k}" aria-pressed="${(TSBC[S.tsb.cl]?S.tsb.cl:'emr')===k}"><i class="tsbsw" style="background:radial-gradient(circle at 35% 30%,${TSBC[k][0]},${TSBC[k][1]} 55%,${TSBC[k][2]})"></i>${n}</button>`).join('')}</div>
- <div class="row2" style="margin-top:10px"><button class="fin" style="margin-top:0" data-a="tsbm" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="fin" style="margin-top:0" data-a="tsb0">${L('من الأول','Start over')}</button></div>
+ <div class="row2" style="margin-top:10px"><button class="fin" style="margin-top:0" data-a="tsbm" dir="ltr" aria-label="${L('إنقاص واحد','Minus one')}">−1</button><button class="fin" style="margin-top:0" data-a="tsb0">${L('من الأول','Start over')}</button></div>
  ${ph?'':`<div class="chips" role="group" aria-label="${L('العدد','Count')}" style="justify-content:center;margin-top:12px">${[33,100,1000].map(k=>`<button data-a="tsbn" data-n="${k}" aria-pressed="${tsbN(z)===k}">${EN?k:arN(k)}</button>`).join('')}</div><div class="wr"><input type="number" inputmode="numeric" min="1" max="100000" data-k="tsbnin" placeholder="${L('أو اكتب عددًا آخر','Or type another count')}" aria-label="${L('العدد','Count')}"><button class="fin" style="margin-top:0" data-a="tsbnset">${L('تمام','OK')}</button></div>`}
  <p class="small tsbtot">${EN?`Today: ${T.tot[z.id]||0}`:`اليوم: ${arN(T.tot[z.id]||0)}`}${gl?(EN?` · counts toward “${esc(gN(gl))}”`:` · يُحسب في هدف «${esc(gN(gl))}»`):''}</p>
  ${z.f?`<div class="tsbf"><b>${L('فضله','Its virtue')}</b><p lang="ar" dir="rtl">${esc(z.f)}</p>${EN?`<p class="small">${esc(z.fe)}</p>`:''}<small>${esc(EN?z.se:z.src)}</small></div>`:''}
@@ -1073,18 +1073,19 @@ function tsbRing(p,R,C2,pc,w){const a=-Math.PI/2+2*Math.PI*pc,x=(50+R*Math.cos(a
 function tsbCard(){if(S.set.tsbH)return '';const T=S.tsb;tsbDay();const l=tsbList(),z=l.find(x=>x.id===T.s)||l[0],ph=z.ph,pi=ph?Math.min(T.p[z.id]||0,ph.length-1):0,c=T.c[z.id]||0,tg=ph?ph[pi].n:tsbN(z),R=42,C2=2*Math.PI*R,pc=Math.min(1,c/tg);
  let tot=0;for(const k in T.tot)tot+=+T.tot[k]||0;const nm=EN?(z.e||z.t):(z.s||z.t),nm2=nm.length>46?nm.slice(0,46)+'…':nm,fn=x=>EN?x:arN(x);
  return `<div data-q="${esc(qn('السبحة تسبيح tasbih '+nm))}"><div class="hb tsbcd"><button class="tsbmini tsb3d" data-a="tsbo" aria-label="${esc(L('افتح السبحة','Open the tasbih')+'. '+nm+'. '+c+' / '+tg)}">${tsbRing('tc',R,C2,pc,8)}<b>${fn(c)}</b><small>${L('من','of')} ${fn(tg)}</small></button><div class="hx"><b>${L('السبحة','Tasbih')}</b><small class="tsbcn" lang="${z.cu?'':'ar'}" dir="auto">${esc(nm2)}</small><small>${EN?`Today: ${tot}`:`اليوم: ${arN(tot)} تسبيحة`}</small></div><button class="ed" data-a="tsbo">${L('سبّح','Count')}</button></div></div>`}
-function tsbFace(c,tg,al,R,C2,pc){const st=S.tsb.st||'r',[l,m,d]=tsbCl();
+function tsbFace(c,tg,al,R,C2,pc){const st=S.tsb.st||'r',[l,m,d]=tsbCl(),ok=c>=tg?' ✓':'';
  if(st==='b'){const N=33,k=c>0&&c%N===0?N:c%N,Rb=40;let bs='';for(let i=0;i<N;i++){const a=Math.PI/2+(i+1)*2*Math.PI/(N+1),x=(50+Rb*Math.cos(a)).toFixed(2),y=(50+Rb*Math.sin(a)).toFixed(2);bs+=`<circle cx="${x}" cy="${y}" r="${i===k-1?4.3:3.7}" fill="url(#ts${i<k?'b':'o'})" class="${i<k?'bon':'boff'}${i===k-1?' bcur':''}"/>`}
-  return `<button class="tsbb tsbbd" data-a="tsbtap" aria-label="${esc(al)}"><svg viewBox="0 0 100 110" aria-hidden="true">${tsbDefs('ts')}<circle cx="50" cy="50" r="${Rb}" fill="none" stroke="${d}" stroke-opacity=".45" stroke-width=".7"/>${bs}<path d="M50 96 L50 104 M47 104 L44 109 M50 104 L50 110 M53 104 L56 109" stroke="${m}" stroke-width="1.4" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="90.5" rx="4" ry="6" fill="url(#tsb)"/></svg><b>${c}</b><small>${L('من','of')} ${tg}</small></button>`}
- if(st==='c')return `<button class="tsbb tsbct" data-a="tsbtap" aria-label="${esc(al)}" style="--k1:${l};--k2:${m};--k3:${d}"><span class="tsblcd" dir="ltr">${String(c).padStart(4,'0')}</span><small>${L('من','of')} ${tg}</small><span class="tsbkey" aria-hidden="true"></span></button>`;
- return `<button class="tsbb tsb3d" data-a="tsbtap" aria-label="${esc(al)}">${tsbRing('ts',R,C2,pc,6)}<b>${c}</b><small>${L('من','of')} ${tg}</small></button>`}
+  return `<button class="tsbb tsbbd" data-a="tsbtap" aria-label="${esc(al)}"><svg viewBox="0 0 100 110" aria-hidden="true">${tsbDefs('ts')}<circle cx="50" cy="50" r="${Rb}" fill="none" stroke="${d}" stroke-opacity=".45" stroke-width=".7"/>${bs}<path d="M50 96 L50 104 M47 104 L44 109 M50 104 L50 110 M53 104 L56 109" stroke="${m}" stroke-width="1.4" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="90.5" rx="4" ry="6" fill="url(#tsb)"/></svg><b>${c}</b><small>${L('من','of')} ${tg}${ok}</small></button>`}
+ if(st==='c')return `<button class="tsbb tsbct" data-a="tsbtap" aria-label="${esc(al)}" style="--k1:${l};--k2:${m};--k3:${d}"><span class="tsblcd" dir="ltr">${c}</span><small>${L('من','of')} ${tg}${ok}</small><span class="tsbkey" aria-hidden="true"></span></button>`;
+ return `<button class="tsbb tsb3d" data-a="tsbtap" aria-label="${esc(al)}">${tsbRing('ts',R,C2,pc,6)}<b>${c}</b><small>${L('من','of')} ${tg}${ok}</small></button>`}
 function tsbVib(end){const H=plug('Haptics');try{if(H){H.vibrate({duration:end?500:250});if(end)setTimeout(()=>{try{H.vibrate({duration:500})}catch(e){}},700);return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(end?[500,200,500]:[250])}catch(e){}}
 function tsbTap(){const T=S.tsb;tsbDay();const l=tsbList(),z=l.find(x=>x.id===T.s)||l[0];T.s=z.id;
  const ph=z.ph,pi=ph?Math.min(T.p[z.id]||0,ph.length-1):0,tg=ph?ph[pi].n:tsbN(z),c=(T.c[z.id]||0)+1;
  T.c[z.id]=c;T.tot[z.id]=(T.tot[z.id]||0)+1;
  const gl=tsbGoal(z);let hit=false,bf=0;if(gl){const d=now(),v=val(d,gl);bf=dayScore(d);put(d,gl.id,v+1);hit=v<tgt(gl)&&v+1>=tgt(gl)}else save();
  let msg='';
- if(c>=tg){if(ph&&pi<ph.length-1){T.p[z.id]=pi+1;T.c[z.id]=0;tsbVib(false)}else{T.p[z.id]=0;T.c[z.id]=0;tsbVib(true);chime();msg=EN?`Done, ${tsbN(z)}. May Allah accept it`:`تمّت ${arN(tsbN(z))}، تقبّل الله منك`}save()}else if(c%100===0||((S.tsb.st||'r')==='b'&&c%33===0))tsbVib(false);else buzz(false);
+ if(ph&&c>=tg){if(pi<ph.length-1){T.p[z.id]=pi+1;T.c[z.id]=0;tsbVib(false)}else{T.p[z.id]=0;T.c[z.id]=0;tsbVib(true);chime();msg=EN?`Done, ${tsbN(z)}. May Allah accept it`:`تمّت ${tsbN(z)}، تقبّل الله منك`}save()}
+ else if(!ph&&c%tg===0){tsbVib(true);chime();msg=c===tg?(EN?`Done, ${c}. May Allah accept it. Keep going if you like`:`تمّت ${c}، تقبّل الله منك. كمّل لو حابب`):(EN?`${c} done. May Allah accept it`:`تمّت ${c}، تقبّل الله منك`)}else if(c%100===0||((S.tsb.st||'r')==='b'&&c%33===0))tsbVib(false);else buzz(false);
  tsbDraw();
  if(gl&&hit){vd=now();render();afterGoal(gl,true,bf)}else if(gl)render();
  if(msg)toast(msg)}
